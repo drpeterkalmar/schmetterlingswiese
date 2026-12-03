@@ -4,6 +4,9 @@
 # Aufruf (Arbeitsbaum, nach git push):  tal/tools/rog_kette.sh fotos tempo_D tempo_H hebel1 hebel2 diag
 # Bricht ab, sobald der rog nicht erreichbar ist (keine Warteschleifen).
 cd "$(dirname "$0")/../.." || exit 1
+# GESPERRT seit 03.12.2026 ~20:48: der rog ist dreimal ausgefallen (17:37, 20:37, 20:48), jeweils während oder kurz nach
+# Grafik-Läufen (TAL_BERICHT.md 2.8). Nur nach ausdrücklicher Freigabe durch den Auftraggeber: ROG_FREIGABE=1 setzen.
+[ "$ROG_FREIGABE" = 1 ] || { echo "rog gesperrt (TAL_BERICHT.md 2.8) - Lauf nicht gestartet"; exit 4; }
 SPERRE=/home/hermes/.hermes/profiles/fable/rogwait/rog-gpu
 befehl() {
   case "$1" in
