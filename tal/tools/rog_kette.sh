@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.." || exit 1
 SPERRE=/home/hermes/.hermes/profiles/fable/rogwait/rog-gpu
 befehl() {
   case "$1" in
-    fotos|tempo_D|tempo_H|hebel1|hebel2|gebacken|haenger) echo "python tal\\tools\\probe.py tal\\tools\\jobs_$1.json tal\\out\\$1" ;;
+    fotos|tempo_D|tempo_H|tempo_D2|tempo_H2|hebel1|hebel2|gebacken|haenger) echo "python tal\\tools\\probe.py tal\\tools\\jobs_$1.json tal\\out\\$1" ;;
     diag) echo "python tal\\tools\\shot_url.py tal\\tools\\jobs_diag_pv.json tal\\out\\diag" ;;
     backen) echo "python tal\\tools\\backen.py handy_1530 'q=handy&stunde=15.5'" ;;
     *) return 1 ;;

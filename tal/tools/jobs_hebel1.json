@@ -1,7 +1,7 @@
 [
  {
   "name": "hebel_laufzeit",
-  "url": "tal/index.html?q=hoch&foto=a",
+  "url": "tal/index.html?q=hoch&foto=a&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -72,7 +72,7 @@
  },
  {
   "name": "hebel_basis",
-  "url": "tal/index.html?q=hoch&foto=a",
+  "url": "tal/index.html?q=hoch&foto=a&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -84,11 +84,12 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  },
  {
   "name": "hebel_samples0",
-  "url": "tal/index.html?q=hoch&foto=a&samples=0",
+  "url": "tal/index.html?q=hoch&foto=a&samples=0&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -100,6 +101,7 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  }
 ]

@@ -16,8 +16,11 @@ FLUG = "__game.start('1-1','leicht'); await new Promise(r=>setTimeout(r,2500)); 
 FENSTER = 2.6
 
 
-def tal(name, q, fmt=D, fps=FENSTER, messungen=3, foto=True, settle=1200, **kw):
-    j = {'name': name, 'url': 'tal/index.html?' + q, 'fps': fps, 'messungen': messungen, 'runden': 1, 'foto': foto, 'settle': settle, 'timeout': 150, **fmt}
+def tal(name, q, fmt=D, fps=FENSTER, messungen=3, foto=True, settle=1200, diag=False, **kw):
+    # diag=True: gl.finish() nach jedem Durchgang (tal.js ?diag=1). Ohne diese Synchronisierung lief im ersten Lauf
+    # (tempo_D) die GPU-Warteschlange in Stufen ohne Kantenglättung voll: Bildzeiten von 1,5 ms, dann 3-s-Hänger,
+    # einmal Kontextverlust. Mit diag=1 in 20 Fenstern kein einziger Hänger (haenger-Lauf).
+    j = {'name': name, 'url': 'tal/index.html?' + q + ('&diag=1' if diag else ''), 'fps': fps, 'messungen': messungen, 'runden': 1, 'foto': foto, 'settle': settle, 'timeout': 150, **fmt}
     j.update(kw)
     return j
 
@@ -47,10 +50,13 @@ tempo_H = [tal('tal_hoch_H', 'q=hoch&foto=g', M), tal('tal_mittel_H', 'q=mittel&
 B = "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;"
 WECHSEL = [('basis', ''), ('paint0', 'f.paint=0;'), ('paint1', 'f.paint=1;'), ('tusche0', 'f.ink=false;'), ('bloom0', 'f.bloom=0;'), ('skala07', 'f.scale=0.7;')]
 fenster = [[n, B + js] for _ in range(2) for n, js in WECHSEL] + [['basis', B]]
-hebel1 = [tal('hebel_laufzeit', 'q=hoch&foto=a', fenster=fenster, foto=False, start_fenster=False),
-          tal('hebel_basis', 'q=hoch&foto=a', foto=False), tal('hebel_samples0', 'q=hoch&foto=a&samples=0')]
-hebel2 = [tal('hebel_dichte04', 'q=hoch&foto=a&dichte=0.4'), tal('hebel_ringe_handy', 'q=hoch&foto=a&ringe=handy'),
-          tal('hebel_ringe_knapp', 'q=hoch&foto=a&ringe=knapp'), tal('hebel_basis2', 'q=hoch&foto=a', foto=False)]
+HB = dict(diag=True, start_fenster=False)
+hebel1 = [tal('hebel_laufzeit', 'q=hoch&foto=a', fenster=fenster, foto=False, **HB),
+          tal('hebel_basis', 'q=hoch&foto=a', foto=False, **HB), tal('hebel_samples0', 'q=hoch&foto=a&samples=0', **HB)]
+hebel2 = [tal('hebel_dichte04', 'q=hoch&foto=a&dichte=0.4', **HB), tal('hebel_ringe_handy', 'q=hoch&foto=a&ringe=handy', **HB),
+          tal('hebel_ringe_knapp', 'q=hoch&foto=a&ringe=knapp', **HB), tal('hebel_basis2', 'q=hoch&foto=a', foto=False, **HB),
+          tal('hebel_wolkenlive0', 'q=hoch&foto=a&wolkenLive=0', foto=False, **HB),
+          tal('hebel_basis_ohne_diag', 'q=hoch&foto=a', foto=False, start_fenster=False)]
 # 2b) Hänger-Diagnose (?diag=1: gl.finish nach jedem Durchgang, Durchgänge > 40 ms mit Ziel): niedrig wiederholt,
 #     niedrig mit Kantenglättung, mittel ohne Kantenglättung, handy wiederholt, hoch ohne Live-Wolken; dazu Abendfoto 20:12
 haenger = [tal('hg_niedrig', 'q=niedrig&foto=a&diag=1', foto=False), tal('hg_niedrig_samples4', 'q=niedrig&foto=a&diag=1&samples=4', foto=False),
@@ -76,7 +82,10 @@ diag = [{'name': n, 'url': PV + q, 'wait': 'window.__tg && __tg.ready', 'timeout
                           ('pv_medium_paint0_D', 'dpr=1&quality=medium&paint=0', D), ('pv_medium_D', 'dpr=1&quality=medium', D),
                           ('pv_low_H', 'quality=low', M)]]
 
-for n, js in [('jobs_haenger.json', haenger), ('jobs_fotos.json', fotos), ('jobs_tempo_D.json', tempo_D), ('jobs_tempo_H.json', tempo_H), ('jobs_hebel1.json', hebel1),
+# 2c) Tempo mit diag=1 (Messverfahren nach dem haenger-Lauf), Wiese unverändert
+tempo_D2 = [tal(j['name'], j['url'].split('?', 1)[1], {k: j[k] for k in ('size', 'dpr', 'mobile')}, foto=j['foto'], diag=True) if j['url'].startswith('tal/') else j for j in tempo_D]
+tempo_H2 = [tal(j['name'], j['url'].split('?', 1)[1], {k: j[k] for k in ('size', 'dpr', 'mobile')}, foto=j['foto'], diag=True) if j['url'].startswith('tal/') else j for j in tempo_H]
+for n, js in [('jobs_tempo_D2.json', tempo_D2), ('jobs_tempo_H2.json', tempo_H2), ('jobs_haenger.json', haenger), ('jobs_fotos.json', fotos), ('jobs_tempo_D.json', tempo_D), ('jobs_tempo_H.json', tempo_H), ('jobs_hebel1.json', hebel1),
               ('jobs_hebel2.json', hebel2), ('jobs_gebacken.json', gebacken), ('jobs_diag_pv.json', diag)]:
     for j in js:
         assert j['size'][0] * j['size'][1] <= 1280 * 720 and j.get('dpr', 1) <= 1.5 and j.get('fps', 0) <= FENSTER, j['name']

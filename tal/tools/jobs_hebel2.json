@@ -1,7 +1,7 @@
 [
  {
   "name": "hebel_dichte04",
-  "url": "tal/index.html?q=hoch&foto=a&dichte=0.4",
+  "url": "tal/index.html?q=hoch&foto=a&dichte=0.4&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -13,11 +13,12 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  },
  {
   "name": "hebel_ringe_handy",
-  "url": "tal/index.html?q=hoch&foto=a&ringe=handy",
+  "url": "tal/index.html?q=hoch&foto=a&ringe=handy&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -29,11 +30,12 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  },
  {
   "name": "hebel_ringe_knapp",
-  "url": "tal/index.html?q=hoch&foto=a&ringe=knapp",
+  "url": "tal/index.html?q=hoch&foto=a&ringe=knapp&diag=1",
   "fps": 2.6,
   "messungen": 3,
   "runden": 1,
@@ -45,10 +47,45 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  },
  {
   "name": "hebel_basis2",
+  "url": "tal/index.html?q=hoch&foto=a&diag=1",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false,
+  "start_fenster": false
+ },
+ {
+  "name": "hebel_wolkenlive0",
+  "url": "tal/index.html?q=hoch&foto=a&wolkenLive=0&diag=1",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false,
+  "start_fenster": false
+ },
+ {
+  "name": "hebel_basis_ohne_diag",
   "url": "tal/index.html?q=hoch&foto=a",
   "fps": 2.6,
   "messungen": 3,
@@ -61,6 +98,7 @@
    720
   ],
   "dpr": 1,
-  "mobile": false
+  "mobile": false,
+  "start_fenster": false
  }
 ]
