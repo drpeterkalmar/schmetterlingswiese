@@ -25,7 +25,8 @@ with sync_playwright() as p:
             w, h = j.get('size', [1280, 720])
             cx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=j.get('dpr', 1), has_touch=bool(j.get('mobile')), is_mobile=bool(j.get('mobile')))
             pg = cx.new_page()
-            pg.on('console', lambda m, r=r: r['console'].append(m.text[:200]) if m.type == 'error' and len(r['console']) < 8 else None)
+            alle = j.get('konsole') == 'alle'
+            pg.on('console', lambda m, r=r, alle=alle: r['console'].append((m.type + ': ' if alle else '') + m.text[:300]) if (alle or m.type == 'error') and len(r['console']) < (40 if alle else 8) else None)
             pg.on('pageerror', lambda e, r=r: r['console'].append('pageerror ' + str(e)[:200]) if len(r['console']) < 8 else None)
             pg.goto(j['url'], wait_until='domcontentloaded', timeout=90000)
             try:
@@ -45,6 +46,11 @@ with sync_playwright() as p:
             f = os.path.join(out, j['name'] + '.png')
             pg.screenshot(path=f)
             r['foto'] = f
+            if j.get('nach_foto'):
+                try:
+                    r['nach_foto'] = pg.evaluate('(async()=>{' + j['nach_foto'] + '})()')
+                except Exception as e:
+                    r['nach_foto'] = 'FEHLER ' + str(e)[:200]
             if j.get('fps'):
                 pg.evaluate(MEASURE, 2)
                 r['fps'] = pg.evaluate(MEASURE, j['fps'])
