@@ -1,0 +1,167 @@
+[
+ {
+  "name": "foto_a",
+  "url": "tal/index.html?q=hoch&foto=a",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_b",
+  "url": "tal/index.html?q=hoch&foto=b",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_c",
+  "url": "tal/index.html?q=hoch&foto=c",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_d",
+  "url": "tal/index.html?q=hoch&foto=d",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_e",
+  "url": "tal/index.html?q=hoch&foto=e&stunde=19.7",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_g",
+  "url": "tal/index.html?q=handy&foto=g",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 3,
+  "mobile": true
+ },
+ {
+  "name": "foto_b_cel",
+  "url": "tal/index.html?q=hoch&foto=b&tinte=1",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_b_ohne_tinte",
+  "url": "tal/index.html?q=hoch&foto=b&tinte=0",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_b_tallicht",
+  "url": "tal/index.html?q=hoch&foto=b&figlicht=tal",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_b_handy",
+  "url": "tal/index.html?q=handy&foto=b",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_a_punkte_alt",
+  "url": "tal/index.html?q=hoch&foto=a&punkte=alt",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ }
+]

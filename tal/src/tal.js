@@ -229,6 +229,10 @@ if (!punkteAlt) {
   }
 }
 
+// Hebel „bodenmalen=0“: die Tupfen-/Büschel-Malerei des fernen Bodens (heroPaint, zwei Zellrauschen je Pixel) weglassen
+if (Q.get('bodenmalen') === '0') patchShader(field.ground.mesh.material, 'g = heroPaint(g, vWorld, hq, fwidth(hq), dist);', '/* TAL: heroPaint aus */');
+if (Q.get('komp') === '1') frame.alwaysCompose = true; // Zusammensetz-Pass wie im Original (Diagnose)
+
 // ---- das Spiel ------------------------------------------------------------------------------------------------
 // Spiel-Ursprung im Tal: am Startpunkt des Spenders (Hangschulter, großer Baum, Blick ins Tal) oder am Bergsee
 const ORTE = { start: fromValley(-14, 22), teich: fromValley(352, 30) };
