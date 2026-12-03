@@ -92,6 +92,13 @@ def warte_frei(eigene=0):
 def main():
     jobs = json.load(open(sys.argv[1], encoding='utf-8'))
     out = sys.argv[2]
+    if '--teil' in sys.argv:  # z. B. --teil 1/2: erste Hälfte der Jobs (kurze SSH-Läufe)
+        i, n = map(int, sys.argv[sys.argv.index('--teil') + 1].split('/'))
+        k = -(-len(jobs) // n)
+        jobs = jobs[(i - 1) * k:i * k]
+    if '--nur' in sys.argv:
+        nur = set(sys.argv[sys.argv.index('--nur') + 1].split(','))
+        jobs = [j for j in jobs if j['name'] in nur]
     runden_default = int(sys.argv[sys.argv.index('--runden') + 1]) if '--runden' in sys.argv else 1
     os.makedirs(out, exist_ok=True)
     srv = Server(('127.0.0.1', 0), functools.partial(Leise, directory=ROOT))
@@ -172,7 +179,8 @@ def main():
             print(json.dumps({'name': j['name'], 'median': r['median']}, ensure_ascii=True), flush=True)
             res.append(r)
     srv.shutdown()
-    json.dump(res, open(os.path.join(out, 'bericht.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    name = 'bericht.json' if '--teil' not in sys.argv else 'bericht_teil%s.json' % sys.argv[sys.argv.index('--teil') + 1].replace('/', 'von')
+    json.dump(res, open(os.path.join(out, name), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
 if __name__ == '__main__':

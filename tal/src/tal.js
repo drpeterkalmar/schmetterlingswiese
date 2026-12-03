@@ -386,10 +386,10 @@ function aufstellen(x, z, hoehe, yaw, sekunden = 1.2) {
   for (let i = 0; i < Math.round(sekunden * 60); i++) simuliere(1 / 60);
 }
 // Flügel für ein Standbild offen zeigen (beim Einfrieren stehen sie sonst zufällig hoch im V)
-function fluegelOffen() {
+function fluegelOffen(phase = Math.PI + 0.36) {
   const c = player.critter;
   if (!c) return;
-  c.flapT = Math.PI + 0.36;
+  c.flapT = phase;
   c.update(0, clock, { speed01: 0.7, landed: false });
 }
 function fotoAnsicht(name) {
@@ -424,19 +424,19 @@ function fotoAnsicht(name) {
       });
       for (let i = 0; i < 60; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
     }
-    view.aktiv = true; view.fov = 40;
+    view.aktiv = true; view.fov = 43;
     view.pos.set(kx, height(kx, kz) + 0.95, kz);
-    view.ziel.set(mx, height(mx, mz) + 0.4, mz);
+    view.ziel.set(mx, height(mx, mz) + 0.6, mz);
   } else if (name === 'd') {
     // Nahaufnahme: die fünf Arten dicht vor der Kamera (2–3 m), dazu die Spielfigur am rechten Rand zum Vergleich
     const [cx, cz] = am(7, -6);
     const cy = height(cx, cz) + 1.05;
     const at = (v, r, h) => [cx + VORN[0] * v + RECHTS[0] * r, cy + h, cz + VORN[1] * v + RECHTS[1] * r];
-    const NAH = { monarch: [2.7, -0.95, 0.3, 0.5], hummel: [2.0, -0.4, -0.12, -0.5], biene: [2.1, 0.3, 0.12, 0.6], marienkaefer: [1.75, -0.02, -0.3, -0.3], libelle: [2.9, 0.95, 0.42, 0.9] };
-    const [px, py, pz] = at(3.3, 1.75, 0.05);
-    aufstellen(px, pz, py - height(px, pz), YAW_TAL + Math.PI - 0.5, 0.05);
+    const NAH = { monarch: [2.0, -0.6, 0.18, 0.9], hummel: [1.45, -0.3, -0.1, -0.5], biene: [1.5, 0.2, 0.06, 0.6], marienkaefer: [1.25, -0.02, -0.22, -0.3], libelle: [2.4, 0.45, 0.45, 1.2] };
+    const [px, py, pz] = at(2.8, 1.2, -0.16);
+    aufstellen(px, pz, py - height(px, pz), YAW_TAL + Math.PI - 0.6, 0.05);
     player.pos.set(px, py, pz); player.update(0, clock, null);
-    fluegelOffen();
+    fluegelOffen(0.6); // Flügel halb oben (von vorn sonst nur ein Strich)
     for (const it of insekten.list) {
       const n = NAH[it.A.id];
       if (!n) continue;
@@ -444,9 +444,9 @@ function fotoAnsicht(name) {
       it.home.set(x, y, z); it.turn.position.set(x, y, z);
       it.turn.rotation.y = it.yaw0 = YAW_TAL + Math.PI + n[3];
     }
-    view.aktiv = true; view.fov = 42;
+    view.aktiv = true; view.fov = 36;
     view.pos.set(cx, cy, cz);
-    const [zx, zy, zz] = at(3, 0.1, -0.05);
+    const [zx, zy, zz] = at(2, 0.15, -0.02);
     view.ziel.set(zx, zy, zz);
   }
   frei = true;
