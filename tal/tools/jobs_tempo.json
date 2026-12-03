@@ -1,7 +1,7 @@
 [
  {
   "name": "wiese_start_D",
-  "url": "index.html?nosw&takt=0",
+  "url": "index.html?nosw",
   "fps": 4,
   "runden": 3,
   "foto": true,
@@ -17,7 +17,7 @@
  },
  {
   "name": "wiese_flug_D",
-  "url": "index.html?nosw&takt=0",
+  "url": "index.html?nosw",
   "fps": 4,
   "runden": 3,
   "foto": true,
@@ -109,7 +109,7 @@
  },
  {
   "name": "wiese_start_H",
-  "url": "index.html?nosw&takt=0",
+  "url": "index.html?nosw",
   "fps": 4,
   "runden": 3,
   "foto": true,
@@ -125,7 +125,7 @@
  },
  {
   "name": "wiese_flug_H",
-  "url": "index.html?nosw&takt=0",
+  "url": "index.html?nosw",
   "fps": 4,
   "runden": 3,
   "foto": true,

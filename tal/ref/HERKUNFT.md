@@ -15,12 +15,14 @@ Nicht mit abgelegt (alles andere ist Byte für Byte das Original):
 | `public/textures/Ground048_*.jpg`, `Ground103_*.jpg` | Echte Dateien (ambientCG, CC0) liegen unter `tal/assets/textures/` (über die Patch-API aus dem LFS geholt). |
 | `public/audio/footstepOnGrass*.ogg` | Kenney (CC0), nicht gebraucht: der Ton bleibt der der Wiese. Die fünf Sonniss-Aufnahmen sind ohnehin nicht im Spender-Repo und werden nicht verwendet. |
 
-Eigene Änderungen liegen getrennt unter `tal/src/pv/` (je Datei ein Kopfkommentar „Geändert gegenüber …“) und werden
-in `tal/index.html` per Import-Map an die Stelle der Originale gesetzt.
+Eigene Änderungen liegen getrennt unter `tal/src/pv/` (je Datei ein Kopfkommentar mit Herkunft, jede Änderung mit
+„TAL:“ markiert): `frame.js` (Bild-Abschluss: interne Auflösung, Bloom/Zusammensetzen/Tusche abschaltbar) wird in
+`tal/index.html` per Import-Map an die Stelle des Originals gesetzt; `floor_worker.js` und `bake.worker.js` sind Kopien
+für den Arbeits-Thread mit relativen Importpfaden (Module-Worker kennen keine Import-Map).
 
 ## Insect World (tal/src/insektenwelt/)
 
-Aus https://github.com/xr843/insect-world (MIT, Copyright (c) 2026 xr843), Stand vom 03.12.2026: die Builder
+Aus https://github.com/xr843/insect-world (MIT, Copyright (c) 2026 xr843), Commit `f140a541239c16ac70fe774d077d4d1d8083a9dd` (geholt am 03.12.2026): die Builder
 `kit`, `surface`, `eyes`, `venation`, `monarch-butterfly`, `bumblebee`, `honeybee`, `ladybird`, `dragonfly`.
 Portiert mit `tal/tools/port_insektenwelt.mjs`: nur die TypeScript-Typen entfernt (`node:module`
 `stripTypeScriptTypes`) und Import-Pfade für den Browser ohne Bundler angepasst. Keine Fotos übernommen

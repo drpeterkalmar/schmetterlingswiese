@@ -17,7 +17,7 @@ def tal(name, q, fmt=D, fps=4, runden=3, foto=True, settle=1200, **kw):
 
 
 def wiese(name, flug, fmt=D, runden=3):
-    j = {'name': name, 'url': 'index.html?nosw&takt=0', 'fps': 4, 'runden': runden, 'foto': True, 'settle': 2500 if not flug else 800, 'timeout': 90, 'wait': W_SPIEL, **fmt}
+    j = {'name': name, 'url': 'index.html?nosw', 'fps': 4, 'runden': runden, 'foto': True, 'settle': 2500 if not flug else 800, 'timeout': 90, 'wait': W_SPIEL, **fmt}
     if flug:
         j['pre'] = FLUG
     return j
