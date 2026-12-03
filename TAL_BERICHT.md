@@ -26,7 +26,11 @@ diesem Auftrag **nicht** behoben (eigener Folgeauftrag); hier stehen nur Befund 
 | d – Insect-World-Insekten nah | `tal/fotos/d_insekten.jpg` | **4/10**: Monarch und Hummel klar, Libelle und Biene **durchdringen sich**, Marienkäfer kaum erkennbar (keine Punkte, „zeckenartig“), angeschnittenes Objekt am linken Rand, ein flaches grünes Rechteck vor dem Gesicht der Comic-Figur und dunkle Linien über ihren Flügeln; „die Comic-Figur passt besser zum gemalten Hintergrund als die naturgetreuen Insekten“ |
 | e – Abendstimmung (19:42) | `tal/fotos/e_abend.jpg` | **4/10 als Abend** (als Taglandschaft 7): lila Wolken mit hellen Oberkanten, Gras mittagshell, keine langen Schatten → „wirkt wie ein bewölkter Nachmittag“; Figur „zu unbeleuchtet“, kein warmes Randlicht |
 
-<!-- ABSCHNITT_3_E2 -->
+Nachfoto 20:12 (`tal/fotos/e_abend_2012.jpg`, kurz vor Sonnenuntergang 20:24): **4/10** – „der Himmel sagt Abend
+(lila/rosa Wolken, Alpenglühen am Gipfel), der Boden sagt Mittag“ (Wiese hell und gesättigt grün, keine langen Schatten);
+die Figur „wirkt aufgeklebt“, Flügel „fast selbstleuchtend“. Das Tal-Licht des Spenders kommt an (`sky.setHour` →
+`field.setLight`, gleicher Weg wie im Spender) – die Abendwirkung trägt dort vor allem der Himmel [belegt: Fotos e, e 20:12;
+Weg im Code abgeleitet].
 
 **Was daraus folgt [abgeleitet aus Fotos + `tal.js`].** Die Landschaft trägt, die Figuren nicht: In allen drei
 Figuren-Fotos nennt der Bildprüfer unabhängig dieselben drei Punkte – (1) kein Kontaktschatten, (2) harte dunkle Kontur
