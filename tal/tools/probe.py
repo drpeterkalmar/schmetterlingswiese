@@ -21,7 +21,13 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # rog (Windows, AMD-Radeon): echte Grafikkarte über ANGLE/D3D11, vsync aus. Anderswo (Server ohne Grafikkarte):
 # SwiftShader – nur für Fehlersuche und Bildaufbau, NICHT für Bildraten.
-BROWSER_ARGS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] if os.name == 'nt' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) + ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio', '--enable-precise-memory-info']
+BROWSER_BASIS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] if os.name == 'nt' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) + ['--mute-audio', '--enable-precise-memory-info']
+# vsync aus NUR für Jobs mit Messfenstern (fps > 0). Fotos, Startzeiten und Backen laufen mit vsync (60 Hz): der rog ist am
+# 03.12. um 20:37 hart ausgefallen (Kernel-Power 41), als ein Handy-Job ohne Synchronisierung mit vsync aus lief; davor
+# Kontextverluste in den Stufen ohne Kantenglättung.
+VSYNC_AUS = ['--disable-gpu-vsync', '--disable-frame-rate-limit']
+BROWSER_ARGS = BROWSER_BASIS + VSYNC_AUS
+VERLOREN = "(()=>{try{const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r);return !!(R&&R.getContext().isContextLost())}catch(e){return false}})()"
 FENSTER_MAX = 2.6  # s Messung (+ 0,4 s Anlauf) = höchstens 3 s am Stück
 
 # Ein Messfenster: Anlauf (verworfen), dann je Bild gl.finish() und Zeitstempel. Für jeden Hänger (> 50 ms) wird
@@ -178,8 +184,12 @@ def main():
     res = []
     t_lauf = time.time()
     print(json.dumps({'vorab_gewartet_s': warte_frei()}), flush=True)
+    stopp = False
     with sync_playwright() as p:
         for j in jobs:
+            if stopp:
+                print(json.dumps({'abbruch': 'Kontextverlust im vorigen Job, Lauf beendet', 'uebersprungen': j['name']}), flush=True)
+                continue
             runden = j.get('runden', 1)
             r = {'name': j['name'], 'url': j['url'], 'size': j.get('size', [1280, 720]), 'dpr': j.get('dpr', 1), 'mobile': bool(j.get('mobile')), 'runden': []}
             for k in range(runden):
@@ -191,14 +201,15 @@ def main():
                 # Wiederkehr mit dem Shader-Cache auf der Platte, wie beim zweiten Öffnen am Handy)
                 w, h = r['size']
                 opts = dict(viewport={'width': w, 'height': h}, device_scale_factor=r['dpr'], has_touch=r['mobile'], is_mobile=r['mobile'])
+                args = BROWSER_ARGS if j.get('fps', 0) else BROWSER_BASIS
                 if j.get('profil'):
                     import shutil
                     pdir = os.path.join(out, 'profil_' + j['profil'])
                     if k == 0:
                         shutil.rmtree(pdir, ignore_errors=True)
-                    br = p.chromium.launch_persistent_context(pdir, headless=True, args=BROWSER_ARGS, **opts)
+                    br = p.chromium.launch_persistent_context(pdir, headless=True, args=args, **opts)
                 else:
-                    br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
+                    br = p.chromium.launch(headless=True, args=args)
                 t0 = time.time()
                 try:
                     cx = br if j.get('profil') else br.new_context(**opts)
@@ -224,6 +235,8 @@ def main():
                     sek = j.get('fps', 0)
                     if sek and j.get('start_fenster', True):
                         rr['start'] = fenster(pg, sch, sek)  # direkt nach dem Laden: Hänger beim Anlauf
+                        if pg.evaluate(VERLOREN):
+                            raise RuntimeError('Kontextverlust im Startfenster')
                         sch.weiter()
                         pg.wait_for_timeout(300)
                     else:
@@ -252,6 +265,8 @@ def main():
                             m = fenster(pg, sch, sek, js)
                             m['name'], m['bilder_in_pause'] = nm, ruhe
                             rr['messungen'].append(m)
+                            if pg.evaluate(VERLOREN):
+                                raise RuntimeError('Kontextverlust nach Fenster ' + nm)
                             print(json.dumps({'job': j['name'], 'fenster': nm, 'fps': m.get('fps'), 'p50': m.get('p50'), 'p99': m.get('p99'), 'haenger': m.get('haenger'), 'calls': m.get('calls'), 'ruhe': ruhe}, ensure_ascii=True), flush=True)
                         rr['fps'] = zusammen([m for m in rr['messungen'] if not j.get('fenster')] or rr['messungen'])
                     rr['info'] = pg.evaluate('window.__tal ? __tal.info() : null')
@@ -269,6 +284,8 @@ def main():
                     pass
                 rr['t'] = round(time.time() - t0, 1)
                 r['runden'].append(rr)
+                if 'Kontextverlust' in str(rr.get('fehler')) or any('CONTEXT_LOST' in c for c in rr['console']):
+                    stopp = True  # Schutz des rog: nach einem Kontextverlust keine weiteren Seiten in diesem Lauf
                 st = rr.get('start') or {}
                 print(json.dumps({'name': j['name'], 'runde': k, 'wait': rr.get('wait'), 'bereit_s': rr.get('bereit_s'), 'bereitMs': (rr.get('timings') or {}).get('bereitMs'), 'gpu': (rr.get('gpu') or '')[:60],
                                   'fps': {x: (rr.get('fps') or {}).get(x) for x in ('fps', 'p50', 'p99', 'haenger', 'calls')}, 'start': {x: st.get(x) for x in ('fps', 'haenger', 'max')},

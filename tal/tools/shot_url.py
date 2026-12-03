@@ -19,7 +19,8 @@ res = []
 with sync_playwright() as p:
     for j in jobs:
         # je Seite ein frischer Browser (ein gemeinsamer GPU-Prozess sammelt sonst den Grafikspeicher aller Seiten an)
-        br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio'])
+        # vsync aus nur für Bildraten-Messungen (Schutz des rog nach dem Ausfall am 03.12. 20:37)
+        br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio'] + (['--disable-gpu-vsync', '--disable-frame-rate-limit'] if j.get('fps') else []))
         r = {'name': j['name'], 'url': j['url'], 'console': []}
         t0 = time.time()
         try:

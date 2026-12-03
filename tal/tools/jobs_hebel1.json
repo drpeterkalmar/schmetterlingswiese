@@ -88,6 +88,22 @@
   "start_fenster": false
  },
  {
+  "name": "tal_mittel_D2",
+  "url": "tal/index.html?q=mittel&foto=a&diag=1",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
   "name": "hebel_samples0",
   "url": "tal/index.html?q=hoch&foto=a&samples=0&diag=1",
   "fps": 2.6,

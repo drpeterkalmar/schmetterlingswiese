@@ -83,22 +83,5 @@
   "dpr": 1,
   "mobile": false,
   "start_fenster": false
- },
- {
-  "name": "hebel_basis_ohne_diag",
-  "url": "tal/index.html?q=hoch&foto=a",
-  "fps": 2.6,
-  "messungen": 3,
-  "runden": 1,
-  "foto": false,
-  "settle": 1200,
-  "timeout": 150,
-  "size": [
-   1280,
-   720
-  ],
-  "dpr": 1,
-  "mobile": false,
-  "start_fenster": false
  }
 ]

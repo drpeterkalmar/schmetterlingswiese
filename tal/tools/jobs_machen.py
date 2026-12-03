@@ -52,11 +52,11 @@ WECHSEL = [('basis', ''), ('paint0', 'f.paint=0;'), ('paint1', 'f.paint=1;'), ('
 fenster = [[n, B + js] for _ in range(2) for n, js in WECHSEL] + [['basis', B]]
 HB = dict(diag=True, start_fenster=False)
 hebel1 = [tal('hebel_laufzeit', 'q=hoch&foto=a', fenster=fenster, foto=False, **HB),
-          tal('hebel_basis', 'q=hoch&foto=a', foto=False, **HB), tal('hebel_samples0', 'q=hoch&foto=a&samples=0', **HB)]
+          tal('hebel_basis', 'q=hoch&foto=a', foto=False, **HB), tal('tal_mittel_D2', 'q=mittel&foto=a', foto=False, diag=True),
+          tal('hebel_samples0', 'q=hoch&foto=a&samples=0', **HB)]
 hebel2 = [tal('hebel_dichte04', 'q=hoch&foto=a&dichte=0.4', **HB), tal('hebel_ringe_handy', 'q=hoch&foto=a&ringe=handy', **HB),
           tal('hebel_ringe_knapp', 'q=hoch&foto=a&ringe=knapp', **HB), tal('hebel_basis2', 'q=hoch&foto=a', foto=False, **HB),
-          tal('hebel_wolkenlive0', 'q=hoch&foto=a&wolkenLive=0', foto=False, **HB),
-          tal('hebel_basis_ohne_diag', 'q=hoch&foto=a', foto=False, start_fenster=False)]
+          tal('hebel_wolkenlive0', 'q=hoch&foto=a&wolkenLive=0', foto=False, **HB)]
 # 2b) Hänger-Diagnose (?diag=1: gl.finish nach jedem Durchgang, Durchgänge > 40 ms mit Ziel): niedrig wiederholt,
 #     niedrig mit Kantenglättung, mittel ohne Kantenglättung, handy wiederholt, hoch ohne Live-Wolken; dazu Abendfoto 20:12
 haenger = [tal('hg_niedrig', 'q=niedrig&foto=a&diag=1', foto=False), tal('hg_niedrig_samples4', 'q=niedrig&foto=a&diag=1&samples=4', foto=False),
@@ -84,7 +84,8 @@ diag = [{'name': n, 'url': PV + q, 'wait': 'window.__tg && __tg.ready', 'timeout
 
 # 2c) Tempo mit diag=1 (Messverfahren nach dem haenger-Lauf), Wiese unverändert
 tempo_D2 = [tal(j['name'], j['url'].split('?', 1)[1], {k: j[k] for k in ('size', 'dpr', 'mobile')}, foto=j['foto'], diag=True) if j['url'].startswith('tal/') else j for j in tempo_D]
-tempo_H2 = [tal(j['name'], j['url'].split('?', 1)[1], {k: j[k] for k in ('size', 'dpr', 'mobile')}, foto=j['foto'], diag=True) if j['url'].startswith('tal/') else j for j in tempo_H]
+tempo_H2 = [tal(j['name'], j['url'].split('?', 1)[1], {k: j[k] for k in ('size', 'dpr', 'mobile')}, foto=j['foto'], diag=True) if j['url'].startswith('tal/') else j
+            for j in [tempo_H[i] for i in (5, 0, 1, 2, 3)]]  # Wiese, hoch, mittel, dann die Stufen ohne Kantenglättung
 for n, js in [('jobs_tempo_D2.json', tempo_D2), ('jobs_tempo_H2.json', tempo_H2), ('jobs_haenger.json', haenger), ('jobs_fotos.json', fotos), ('jobs_tempo_D.json', tempo_D), ('jobs_tempo_H.json', tempo_H), ('jobs_hebel1.json', hebel1),
               ('jobs_hebel2.json', hebel2), ('jobs_gebacken.json', gebacken), ('jobs_diag_pv.json', diag)]:
     for j in js:
