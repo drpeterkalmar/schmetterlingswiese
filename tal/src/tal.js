@@ -41,7 +41,7 @@ const stage = async (label) => { const el = $('laden'); if (el) el.textContent =
 window.__errors = window.__errors || [];
 
 // ---- Qualitätsstufen -----------------------------------------------------------------------------------------
-// hoch/mittel/niedrig = die drei Stufen des Spenders (main.js), niedrig mit behobenem Fehler; handy = neu
+// hoch/mittel/niedrig = die drei Stufen des Spenders (main.js), niedrig auf rog noch nicht fotografiert (Leerbild der Spender-Stufe low ungeklärt); handy = neu
 export const STUFEN = {
   hoch: { samples: 4, paint: 3, dichte: 1, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 2048, schritte: 240, wolkenLive: 1, berge: 12288, boden: 1536, karten: 1, flaum: 320, pvblumen: 1, blumen: 1100, tusche: 1 },
   mittel: { samples: 4, paint: 2, dichte: 0.7, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 1024, schritte: 240, wolkenLive: 1, berge: 4096, boden: 1536, karten: 0.8, flaum: 200, pvblumen: 1, blumen: 1100, tusche: 1 },
