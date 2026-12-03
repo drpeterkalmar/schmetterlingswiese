@@ -134,7 +134,15 @@ def main():
                         except Exception as e:
                             rr['pre'] = 'FEHLER ' + str(e)[:200]
                     pg.wait_for_timeout(j.get('settle', 1500))
-                    if j.get('foto', True) and k == 0:
+                    if j.get('canvas_foto') and k == 0:
+                        # ohne Grafikkarte (SwiftShader): Bildschirm-Abgriff wartet ewig auf ein Bild, deshalb die
+                        # Zeichenfläche direkt auslesen (Seite mit ?bild = preserveDrawingBuffer)
+                        import base64
+                        url = pg.evaluate("(async()=>{__tal.stop(); __tal.einBild(); await new Promise(r=>setTimeout(r,50)); return document.getElementById('view').toDataURL('image/png');})()")
+                        f = os.path.join(out, j['name'] + '.png')
+                        open(f, 'wb').write(base64.b64decode(url.split(',', 1)[1]))
+                        rr['foto'] = f
+                    elif j.get('foto', True) and k == 0:
                         f = os.path.join(out, j['name'] + '.png')
                         pg.screenshot(path=f)
                         rr['foto'] = f

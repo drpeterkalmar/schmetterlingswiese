@@ -293,7 +293,7 @@ input.mode = 'zones';
 let zufall = 7;
 const rnd = () => ((zufall = (zufall * 16807) % 2147483647) / 2147483647);
 const tiere = new Animals(null);
-const TIERE = [{ kind: 'baer', x: am(13, 6)[0], z: am(13, 6)[1], roam: 2.5, scale: 1.1 }, { kind: 'capy', x: am(14.5, 8.2)[0], z: am(14.5, 8.2)[1], roam: 2.5, scale: 1.1 }];
+const TIERE = [{ kind: 'baer', x: am(13.5, 6.2)[0], z: am(13.5, 6.2)[1], roam: 2.5, scale: 1.1 }, { kind: 'capy', x: am(13.5, 7.8)[0], z: am(13.5, 7.8)[1], roam: 2.5, scale: 1.1 }];
 const mitTieren = Q.get('tiere') !== '0';
 if (mitTieren) { tiere.setup(TIERE, rnd); spiel.add(tiere.group); }
 let blumen = null;
@@ -409,27 +409,45 @@ function fotoAnsicht(name) {
     view.pos.set(P.x + Math.sin(yaw + 2.45) * 2.5, P.y + 0.6, P.z + Math.cos(yaw + 2.45) * 2.5);
     view.ziel.set(P.x, P.y + 0.02, P.z);
   } else if (name === 'c') {
-    const [ax, az] = am(10, 3);
-    aufstellen(ax, az, 1.6, YAW_TAL + 0.6, 0.15);
+    // Bär und Capybara nebeneinander im Gras, Blick talwärts (Dorf dahinter); die Spielfigur schwebt hinter der
+    // Kamera, damit die Tiere (Kopf zum Spieler) in die Kamera schauen
+    const [mx, mz] = am(13.5, 7);
+    const [kx, kz] = [mx - VORN[0] * 3.4, mz - VORN[1] * 3.4];
+    aufstellen(mx - VORN[0] * 4.6, mz - VORN[1] * 4.6, 1.3, YAW_TAL, 0.1);
     fluegelOffen();
-    if (mitTieren) for (let i = 0; i < 90; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
-    const a = tiere.list[0]?.pos || new THREE.Vector3(...am(13, 6), 0), b = tiere.list[1]?.pos || a;
-    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-    const [cx, cz] = [mx - VORN[0] * 3.6 + RECHTS[0] * 0.8, mz - VORN[1] * 3.6 + RECHTS[1] * 0.8];
-    view.aktiv = true; view.fov = 44;
-    view.pos.set(cx, height(cx, cz) + 1.25, cz);
-    view.ziel.set(mx, height(mx, mz) + 0.45, mz);
+    if (mitTieren) {
+      tiere.list.forEach((a, i) => {
+        const s = i === 0 ? -0.8 : 0.8;
+        a.pos.set(mx + RECHTS[0] * s, 0, mz + RECHTS[1] * s);
+        a.home.copy(a.pos); a.tgt = null; a.wait = 999;
+        a.yaw = Math.atan2(kx - a.pos.x, kz - a.pos.z);
+      });
+      for (let i = 0; i < 60; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
+    }
+    view.aktiv = true; view.fov = 40;
+    view.pos.set(kx, height(kx, kz) + 0.95, kz);
+    view.ziel.set(mx, height(mx, mz) + 0.4, mz);
   } else if (name === 'd') {
-    const m = insekten.list[2].home;
-    // die Spielfigur schwebt am Ende der Reihe, zum Größenvergleich
-    const [px, pz] = am(10.2, -2.8);
-    aufstellen(px - fx * 0.5, pz - fz * 0.5, 1.4, YAW_TAL + Math.PI + 0.75, 0.05);
-    player.pos.set(px, height(px, pz) + 1.35, pz); player.update(0, clock, null);
+    // Nahaufnahme: die fünf Arten dicht vor der Kamera (2–3 m), dazu die Spielfigur am rechten Rand zum Vergleich
+    const [cx, cz] = am(7, -6);
+    const cy = height(cx, cz) + 1.05;
+    const at = (v, r, h) => [cx + VORN[0] * v + RECHTS[0] * r, cy + h, cz + VORN[1] * v + RECHTS[1] * r];
+    const NAH = { monarch: [2.7, -0.95, 0.3, 0.5], hummel: [2.0, -0.4, -0.12, -0.5], biene: [2.1, 0.3, 0.12, 0.6], marienkaefer: [1.75, -0.02, -0.3, -0.3], libelle: [2.9, 0.95, 0.42, 0.9] };
+    const [px, py, pz] = at(3.3, 1.75, 0.05);
+    aufstellen(px, pz, py - height(px, pz), YAW_TAL + Math.PI - 0.5, 0.05);
+    player.pos.set(px, py, pz); player.update(0, clock, null);
     fluegelOffen();
-    const [cx, cz] = [m.x - VORN[0] * 3.3, m.z - VORN[1] * 3.3];
-    view.aktiv = true; view.fov = 46;
-    view.pos.set(cx + RECHTS[0] * 0.6, m.y + 0.25, cz + RECHTS[1] * 0.6);
-    view.ziel.set(m.x + RECHTS[0] * 0.6, m.y - 0.1, m.z + RECHTS[1] * 0.6);
+    for (const it of insekten.list) {
+      const n = NAH[it.A.id];
+      if (!n) continue;
+      const [x, y, z] = at(n[0], n[1], n[2]);
+      it.home.set(x, y, z); it.turn.position.set(x, y, z);
+      it.turn.rotation.y = it.yaw0 = YAW_TAL + Math.PI + n[3];
+    }
+    view.aktiv = true; view.fov = 42;
+    view.pos.set(cx, cy, cz);
+    const [zx, zy, zz] = at(3, 0.1, -0.05);
+    view.ziel.set(zx, zy, zz);
   }
   frei = true;
 }
@@ -515,6 +533,9 @@ window.__tal = {
   frei: (on = true) => { frei = on; },
   setHour: (h) => setHour(h),
   view,
+  // für Fotos ohne Bildschirm-Abgriff (Server ohne Grafikkarte, ?bild): Schleife anhalten, ein Bild zeichnen
+  stop: () => renderer.setAnimationLoop(null),
+  einBild: () => tick(0),
 };
 $('laden')?.remove();
 document.body.classList.add('bereit');
