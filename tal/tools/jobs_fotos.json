@@ -163,5 +163,65 @@
   ],
   "dpr": 1,
   "mobile": false
+ },
+ {
+  "name": "foto_h_beide",
+  "url": "tal/index.html?q=hoch&foto=h",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_h_pvblumen",
+  "url": "tal/index.html?q=hoch&foto=h&blumen=0",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_h_wiesenblumen",
+  "url": "tal/index.html?q=hoch&foto=h&pvblumen=0",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_h_handy",
+  "url": "tal/index.html?q=handy&foto=h",
+  "fps": 0,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
  }
 ]

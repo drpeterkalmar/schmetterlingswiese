@@ -1,0 +1,32 @@
+[
+ {
+  "name": "tal_handy_gebacken_D",
+  "url": "tal/index.html?q=handy&himmel=handy_1530&foto=a",
+  "fps": 4,
+  "runden": 3,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "tal_handy_gebacken_H",
+  "url": "tal/index.html?q=handy&himmel=handy_1530&foto=g",
+  "fps": 4,
+  "runden": 3,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 3,
+  "mobile": true
+ }
+]

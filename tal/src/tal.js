@@ -212,10 +212,7 @@ mark('bau');
 // darunter → einzelne dunkle Punkte. Abhilfe: Ferne schreibt 0,5 (bleibt < 0,6 = ungemalt); ohne MSAA schreiben die
 // Laubkarten volles Alpha und schneiden bei 0,5 ab.
 const punkteAlt = Q.get('punkte') === 'alt';
-if (himmelName) {
-  const alt = 'vec4 c = texture(tClouds, d);';
-  if (sky.mesh.material.fragmentShader.includes(alt)) { sky.mesh.material.fragmentShader = sky.mesh.material.fragmentShader.replace(alt, alt + ' c.rgb *= 2.0; // TAL: gebacken mit halber Helligkeit'); sky.mesh.material.needsUpdate = true; }
-}
+if (himmelName && !patchShader(sky.mesh.material, 'vec4 c = texture(tClouds, d);', 'vec4 c = texture(tClouds, d); c.rgb *= 2.0; // TAL: gebacken mit halber Helligkeit')) window.__errors.push('Himmels-Patch fehlt');
 function patchShader(m, alt, neu) {
   if (!m.fragmentShader.includes(alt)) { console.warn('TAL-Patch nicht gefunden:', alt.slice(0, 40)); return false; }
   m.fragmentShader = m.fragmentShader.replace(alt, neu); m.needsUpdate = true; return true;
@@ -400,6 +397,10 @@ function fotoAnsicht(name) {
   const [fx, fz] = VORN;
   if (name === 'a' || name === 'e' || name === 'f' || name === 'g') {
     aufstellen(-fx * 9, -fz * 9, 3.2, YAW_TAL + 0.1, 1.3);
+    fluegelOffen();
+  } else if (name === 'h') {
+    // Tiefflug über die Blumen (Blumen der Wiese und/oder des Spenders im Vordergrund)
+    aufstellen(-fx * 4 + RECHTS[0] * -3, -fz * 4 + RECHTS[1] * -3, 1.1, YAW_TAL - 0.35, 0.8);
     fluegelOffen();
   } else if (name === 'b') {
     aufstellen(-fx * 6, -fz * 6, 2.4, YAW_TAL + 0.1, 1.0);

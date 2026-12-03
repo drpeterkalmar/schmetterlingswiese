@@ -31,6 +31,8 @@ tempo = [
     tal('tal_hoch_H', 'q=hoch&foto=g', M), tal('tal_mittel_H', 'q=mittel&foto=g', M), tal('tal_niedrig_H', 'q=niedrig&foto=g', M),
     tal('tal_handy_H', 'q=handy&foto=g', M), tal('tal_handy_dpr15_H', 'q=handy&foto=g&dpr=1.5', M),
 ]
+# mit dem auf dem rog gebackenen Himmel (tal/tools/backen.py handy_1530 "q=handy&stunde=15.5")
+gebacken = [tal('tal_handy_gebacken_D', 'q=handy&himmel=handy_1530&foto=a'), tal('tal_handy_gebacken_H', 'q=handy&himmel=handy_1530&foto=g', M)]
 hebel = [tal('hebel_' + n, 'q=handy&foto=a' + q, runden=3, foto=(n in ('basis', 'skala07', 'knapp', 'paint0', 'dichte02', 'voll')))
          for n, q in [('basis', ''), ('paint0', '&paint=0'), ('tusche0', '&tusche=0'), ('dichte02', '&dichte=0.2'), ('knapp', '&ringe=knapp'),
                       ('voll', '&ringe=voll'), ('skala07', '&skala=0.7'), ('skala05', '&skala=0.5'), ('samples4', '&samples=4'),
@@ -42,7 +44,9 @@ fotos = [
     tal('foto_b_cel', 'q=hoch&foto=b&tinte=1', fps=0, runden=1), tal('foto_b_ohne_tinte', 'q=hoch&foto=b&tinte=0', fps=0, runden=1),
     tal('foto_b_tallicht', 'q=hoch&foto=b&figlicht=tal', fps=0, runden=1), tal('foto_b_handy', 'q=handy&foto=b', fps=0, runden=1),
     tal('foto_a_punkte_alt', 'q=hoch&foto=a&punkte=alt', fps=0, runden=1),
+    tal('foto_h_beide', 'q=hoch&foto=h', fps=0, runden=1), tal('foto_h_pvblumen', 'q=hoch&foto=h&blumen=0', fps=0, runden=1),
+    tal('foto_h_wiesenblumen', 'q=hoch&foto=h&pvblumen=0', fps=0, runden=1), tal('foto_h_handy', 'q=handy&foto=h', fps=0, runden=1),
 ]
-for n, js in [('jobs_tempo.json', tempo), ('jobs_hebel.json', hebel), ('jobs_fotos.json', fotos)]:
+for n, js in [('jobs_tempo.json', tempo), ('jobs_hebel.json', hebel), ('jobs_fotos.json', fotos), ('jobs_gebacken.json', gebacken)]:
     json.dump(js, open(os.path.join(H, n), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(n, len(js), 'Jobs', sum(j.get('runden', 1) for j in js), 'Aufrufe')
