@@ -9,7 +9,7 @@ befehl() {
   case "$1" in
     fotos|tempo_D|tempo_H|hebel1|hebel2|gebacken|haenger) echo "python tal\\tools\\probe.py tal\\tools\\jobs_$1.json tal\\out\\$1" ;;
     diag) echo "python tal\\tools\\shot_url.py tal\\tools\\jobs_diag_pv.json tal\\out\\diag" ;;
-    backen) echo "python tal\\tools\\backen.py mittel_1530 'q=mittel&stunde=15.5'" ;;
+    backen) echo "python tal\\tools\\backen.py handy_1530 'q=handy&stunde=15.5'" ;;
     *) return 1 ;;
   esac
 }
@@ -27,7 +27,7 @@ for teil in "$@"; do
     echo "rog nicht erreichbar - Kette abgebrochen"; tail -5 "tal/out/$teil/lauf.log"; exit 3
   fi
   if [ "$teil" = backen ]; then
-    scp -q -r 'rog:dev/schmetterlingswiese-tal/tal/assets/himmel/mittel_1530' tal/out/backen/ 2>&1 | tail -2
+    scp -q -r 'rog:dev/schmetterlingswiese-tal/tal/assets/himmel/handy_1530' tal/out/backen/ 2>&1 | tail -2
   else
     scp -q -r "rog:dev/schmetterlingswiese-tal/tal/out/$teil/*" "tal/out/$teil/" 2>&1 | tail -2
   fi

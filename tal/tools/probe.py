@@ -186,12 +186,22 @@ def main():
                 rr = {'console': []}
                 rr['gewartet_s'] = warte_frei()
                 # je Aufruf ein frischer Browser: sonst sammelt der eine GPU-Prozess den Grafikspeicher aller Seiten an
-                # (erster Lauf: Kontextverlust und Rückfall auf Software-Zeichnen nach dem dritten Aufruf)
-                br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
+                # (erster Lauf: Kontextverlust und Rückfall auf Software-Zeichnen nach dem dritten Aufruf).
+                # "profil": dauerhaftes Browser-Profil (Runde 1 = Erststart mit leerem Shader-Cache, ab Runde 2 =
+                # Wiederkehr mit dem Shader-Cache auf der Platte, wie beim zweiten Öffnen am Handy)
+                w, h = r['size']
+                opts = dict(viewport={'width': w, 'height': h}, device_scale_factor=r['dpr'], has_touch=r['mobile'], is_mobile=r['mobile'])
+                if j.get('profil'):
+                    import shutil
+                    pdir = os.path.join(out, 'profil_' + j['profil'])
+                    if k == 0:
+                        shutil.rmtree(pdir, ignore_errors=True)
+                    br = p.chromium.launch_persistent_context(pdir, headless=True, args=BROWSER_ARGS, **opts)
+                else:
+                    br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
                 t0 = time.time()
                 try:
-                    w, h = r['size']
-                    cx = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=r['dpr'], has_touch=r['mobile'], is_mobile=r['mobile'])
+                    cx = br if j.get('profil') else br.new_context(**opts)
                     pg = cx.new_page()
                     pg.on('console', lambda m, rr=rr: rr['console'].append(m.type + ': ' + m.text[:240]) if m.type in ('error', 'warning') and len(rr['console']) < 12 else None)
                     pg.on('pageerror', lambda e, rr=rr: rr['console'].append('pageerror ' + str(e)[:240]) if len(rr['console']) < 12 else None)
@@ -249,7 +259,8 @@ def main():
                         rr['download'] = pg.evaluate(DOWNLOAD)
                     if j.get('post'):
                         rr['post'] = pg.evaluate('(()=>{try{return ' + j['post'] + '}catch(x){return "Fehler "+x}})()')
-                    cx.close()
+                    if not j.get('profil'):
+                        cx.close()
                 except Exception as e:
                     rr['fehler'] = str(e)[:300]
                 try:

@@ -57,7 +57,10 @@ haenger = [tal('hg_niedrig', 'q=niedrig&foto=a&diag=1', foto=False), tal('hg_nie
            tal('hg_mittel_samples0', 'q=mittel&foto=a&diag=1&samples=0', foto=False), tal('hg_handy', 'q=handy&foto=a&diag=1', foto=False),
            tal('hg_hoch_wolkenlive0', 'q=hoch&foto=a&diag=1&wolkenLive=0', foto=False), tal('foto_e2', 'q=hoch&foto=e&stunde=20.2', fps=0)]
 # 5) gebackener Himmel (tal/tools/backen.py <name> "<parameter>")
-gebacken = [tal('tal_mittel_gebacken_D', 'q=mittel&himmel=mittel_1530&foto=a', messungen=1), tal('tal_mittel_ohne_D', 'q=mittel&foto=a', messungen=1)]
+#    Startzeit: Erststart (leeres Profil) und Wiederkehr (Shader-Cache auf der Platte) je mit und ohne gebackenen Himmel
+gebacken = [tal('start_handy', 'q=handy&foto=a', fps=0, foto=False, profil='handy', runden=2),
+            tal('start_handy_gebacken', 'q=handy&himmel=handy_1530&foto=a', fps=0, profil='handy_geb', runden=2),
+            tal('start_hoch', 'q=hoch&foto=a', fps=0, foto=False, profil='hoch', runden=2)]
 
 # 4) Painted Valley live, Leerbild bei quality=low: Malfinish und Kantenglättung getrennt schalten (paint ist ein
 #    URL-Parameter des Spenders, samples hängt fest an quality), dazu Bildpuffer-Prüfung und alle Konsolenmeldungen
