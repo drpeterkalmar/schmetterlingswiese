@@ -23,8 +23,13 @@ export function normalAt(x, z, out) {
   const e = 0.5;
   return out.set(height(x - e, z) - height(x + e, z), 2 * e, height(x, z - e) - height(x, z + e)).normalize();
 }
-// Teich des Spiels = Bergsee des Tals (x, z, Radius, Tiefe) in Spielkoordinaten
-export function pond() { return [TARN.at[0] - ORT.x, TARN.at[1] - ORT.z, 36, 1]; }
+// Teich des Spiels = Bergsee des Tals (x, z, Radius, Tiefe) in Spielkoordinaten – aber nur, wenn er im Spielfeld
+// liegt. Sonst „kein Teich“ (Radius 0): das Spiel verwirft bei einem Teich alle Blumen/Ziele unter 0,25 m Höhe (dort
+// wäre Wasser), und vom Hang aus liegt fast das ganze Tal tiefer als der Ursprung → es gäbe kaum Blumen.
+export function pond() {
+  const x = TARN.at[0] - ORT.x, z = TARN.at[1] - ORT.z;
+  return Math.hypot(x, z) < 160 ? [x, z, 30, 1] : [x, z, 0, 0];
+}
 // Was das Spiel sonst aus terrain.js holt, braucht die Probe nicht (world.js wird nicht geladen)
 export function setPatch() {}
 export function patchAmt() { return 0; }

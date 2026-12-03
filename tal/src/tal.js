@@ -432,11 +432,12 @@ function fotoAnsicht(name) {
     const [cx, cz] = am(7, -6);
     const cy = height(cx, cz) + 1.05;
     const at = (v, r, h) => [cx + VORN[0] * v + RECHTS[0] * r, cy + h, cz + VORN[1] * v + RECHTS[1] * r];
-    const NAH = { monarch: [2.0, -0.6, 0.18, 0.9], hummel: [1.45, -0.3, -0.1, -0.5], biene: [1.5, 0.2, 0.06, 0.6], marienkaefer: [1.25, -0.02, -0.22, -0.3], libelle: [2.4, 0.45, 0.45, 1.2] };
-    const [px, py, pz] = at(2.8, 1.2, -0.16);
-    aufstellen(px, pz, py - height(px, pz), YAW_TAL + Math.PI - 0.6, 0.05);
+    // Raster 3 × 2 im Bild (Winkel → Abstand je Tiergröße, damit sich nichts überdeckt): [vor, seitlich, Höhe, Drehung]
+    const NAH = { monarch: [2.85, -0.87, 0.37, 0.9], hummel: [1.7, -0.52, -0.25, -0.5], libelle: [3.16, 0.06, 0.5, 1.3], marienkaefer: [1.38, -0.02, -0.22, -0.4], biene: [1.64, 0.35, 0.3, 0.7] };
+    const [px, py, pz] = at(3.71, 1.42, -0.49);
+    aufstellen(px, pz, py - height(px, pz), YAW_TAL + Math.PI - 1.1, 0.05);
     player.pos.set(px, py, pz); player.update(0, clock, null);
-    fluegelOffen(0.6); // Flügel halb oben (von vorn sonst nur ein Strich)
+    fluegelOffen(Math.PI / 2); // von der Seite, Flügel oben: so zeigt ein Falter seine Flügel
     for (const it of insekten.list) {
       const n = NAH[it.A.id];
       if (!n) continue;
@@ -446,7 +447,7 @@ function fotoAnsicht(name) {
     }
     view.aktiv = true; view.fov = 36;
     view.pos.set(cx, cy, cz);
-    const [zx, zy, zz] = at(2, 0.15, -0.02);
+    const [zx, zy, zz] = at(2, 0, 0);
     view.ziel.set(zx, zy, zz);
   }
   frei = true;
