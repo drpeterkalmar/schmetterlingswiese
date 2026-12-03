@@ -51,6 +51,11 @@ hebel1 = [tal('hebel_laufzeit', 'q=hoch&foto=a', fenster=fenster, foto=False, st
           tal('hebel_basis', 'q=hoch&foto=a', foto=False), tal('hebel_samples0', 'q=hoch&foto=a&samples=0')]
 hebel2 = [tal('hebel_dichte04', 'q=hoch&foto=a&dichte=0.4'), tal('hebel_ringe_handy', 'q=hoch&foto=a&ringe=handy'),
           tal('hebel_ringe_knapp', 'q=hoch&foto=a&ringe=knapp'), tal('hebel_basis2', 'q=hoch&foto=a', foto=False)]
+# 2b) Hänger-Diagnose (?diag=1: gl.finish nach jedem Durchgang, Durchgänge > 40 ms mit Ziel): niedrig wiederholt,
+#     niedrig mit Kantenglättung, mittel ohne Kantenglättung, handy wiederholt, hoch ohne Live-Wolken; dazu Abendfoto 20:12
+haenger = [tal('hg_niedrig', 'q=niedrig&foto=a&diag=1', foto=False), tal('hg_niedrig_samples4', 'q=niedrig&foto=a&diag=1&samples=4', foto=False),
+           tal('hg_mittel_samples0', 'q=mittel&foto=a&diag=1&samples=0', foto=False), tal('hg_handy', 'q=handy&foto=a&diag=1', foto=False),
+           tal('hg_hoch_wolkenlive0', 'q=hoch&foto=a&diag=1&wolkenLive=0', foto=False), tal('foto_e2', 'q=hoch&foto=e&stunde=20.2', fps=0)]
 # 5) gebackener Himmel (tal/tools/backen.py <name> "<parameter>")
 gebacken = [tal('tal_mittel_gebacken_D', 'q=mittel&himmel=mittel_1530&foto=a', messungen=1), tal('tal_mittel_ohne_D', 'q=mittel&foto=a', messungen=1)]
 
@@ -68,7 +73,7 @@ diag = [{'name': n, 'url': PV + q, 'wait': 'window.__tg && __tg.ready', 'timeout
                           ('pv_medium_paint0_D', 'dpr=1&quality=medium&paint=0', D), ('pv_medium_D', 'dpr=1&quality=medium', D),
                           ('pv_low_H', 'quality=low', M)]]
 
-for n, js in [('jobs_fotos.json', fotos), ('jobs_tempo_D.json', tempo_D), ('jobs_tempo_H.json', tempo_H), ('jobs_hebel1.json', hebel1),
+for n, js in [('jobs_haenger.json', haenger), ('jobs_fotos.json', fotos), ('jobs_tempo_D.json', tempo_D), ('jobs_tempo_H.json', tempo_H), ('jobs_hebel1.json', hebel1),
               ('jobs_hebel2.json', hebel2), ('jobs_gebacken.json', gebacken), ('jobs_diag_pv.json', diag)]:
     for j in js:
         assert j['size'][0] * j['size'][1] <= 1280 * 720 and j.get('dpr', 1) <= 1.5 and j.get('fps', 0) <= FENSTER, j['name']

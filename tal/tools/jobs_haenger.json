@@ -1,0 +1,98 @@
+[
+ {
+  "name": "hg_niedrig",
+  "url": "tal/index.html?q=niedrig&foto=a&diag=1",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "hg_niedrig_samples4",
+  "url": "tal/index.html?q=niedrig&foto=a&diag=1&samples=4",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "hg_mittel_samples0",
+  "url": "tal/index.html?q=mittel&foto=a&diag=1&samples=0",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "hg_handy",
+  "url": "tal/index.html?q=handy&foto=a&diag=1",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "hg_hoch_wolkenlive0",
+  "url": "tal/index.html?q=hoch&foto=a&diag=1&wolkenLive=0",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "foto_e2",
+  "url": "tal/index.html?q=hoch&foto=e&stunde=20.2",
+  "fps": 0,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ }
+]

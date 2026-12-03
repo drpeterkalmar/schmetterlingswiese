@@ -78,6 +78,17 @@ const proBild = { calls: 0, tris: 0 };
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.dpr));
 renderer.setSize(window.innerWidth, window.innerHeight);
 const scene = new THREE.Scene();
+// ?diag=1 (nur Hänger-Diagnose): nach jedem renderer.render gl.finish() und Dauer > 40 ms mit Ziel festhalten
+// (szene = Hauptbild in rtScene, wolken = Würfelkarte des Himmels, b×h = Nachbearbeitung, bildschirm = Endbild)
+if (Q.has('diag')) {
+  const gl = renderer.getContext(), r0 = renderer.render.bind(renderer), passZeit = (window.__passZeit = []);
+  renderer.render = (sc, cam) => {
+    const a = performance.now();
+    r0(sc, cam); gl.finish();
+    const d = performance.now() - a, t = renderer.getRenderTarget();
+    if (d > 40 && passZeit.length < 400) passZeit.push([Math.round(a), sc === scene ? 'szene' : t ? (t.isWebGLCubeRenderTarget ? 'wolken' : t.width + 'x' + t.height) : 'bildschirm', Math.round(d)]);
+  };
+}
 const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 40000);
 const spielCam = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1400);
 addEventListener('resize', () => {

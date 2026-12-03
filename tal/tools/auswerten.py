@@ -1,47 +1,100 @@
 #!/usr/bin/env python3
 """Fasst die Messberichte von probe.py zusammen (Markdown-Tabellen für TAL_BERICHT.md).
-Aufruf: python3 tal/tools/auswerten.py <ordner mit bericht*.json> [...]"""
+Aufruf: python3 tal/tools/auswerten.py <ordner mit bericht*.json> [...]  [--haenger] [--hebel] [--laden]
+Tempo-Tabelle: je Job Median über die Messfenster eines Seitenaufbaus (probe.py: 3 Fenster à 2,6 s) und das
+Startfenster direkt nach dem Laden getrennt; --hebel: A/B-Fenster (Name ≠ m1..), --haenger: jeder Hänger mit
+Aufschlüsselung, --laden: Ladezeiten, Download, Konsole."""
 import glob, json, os, statistics, sys
 
-zeilen = []
-for ordner in sys.argv[1:]:
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+jobs = []
+for ordner in args:
     for f in sorted(glob.glob(os.path.join(ordner, 'bericht*.json'))):
-        for r in json.load(open(f, encoding='utf-8')):
-            rs = r['runden']
-            ok = [x for x in rs if x.get('fps')]
-            def med(key, sub='fps'):
-                v = [x[sub][key] for x in ok if x[sub].get(key) is not None]
-                return statistics.median(v) if v else None
-            bereit = [x['bereit_s'] for x in rs if x.get('wait') == 'ok']
-            info = next((x.get('info') for x in rs if x.get('info')), None) or {}
-            tim = next((x.get('timings') for x in rs if x.get('timings')), None) or {}
-            dl = next((x.get('download') for x in rs if x.get('download')), None) or {}
-            gpu = {x.get('gpu', '')[:40] for x in rs}
-            puffer = next((x['fps'].get('puffer') for x in ok), None) or info.get('buffer')
-            zeilen.append({
-                'name': r['name'], 'format': '%dx%d@%s%s' % (r['size'][0], r['size'][1], r['dpr'], ' mobil' if r.get('mobile') else ''),
-                'puffer': 'x'.join(map(str, puffer)) if puffer else '-',
-                'fps': med('fps'), 'fps_alle': [x['fps']['fps'] for x in ok], 'ohne': med('fps_ohne_haenger'), 'p50': med('p50'), 'p99': med('p99'),
-                'haenger': [x['fps'].get('haenger') for x in ok], 'tick': med('tick_p50'),
-                'bereit': statistics.median(bereit) if bereit else None, 'bereit_alle': bereit,
-                'calls': info.get('calls'), 'tris': info.get('tris'), 'gpu': '; '.join(sorted(gpu)),
-                'bereitMs': tim.get('bereitMs'), 'himmelMs': tim.get('himmelMs'), 'bergeMs': tim.get('bergeMs'), 'bodenWorkerMs': tim.get('bodenWorkerMs'), 'shader': tim.get('shader'), 'workerFehler': tim.get('workerFehler'),
-                'dl_mb': round(dl.get('bodyBytes', 0) / 1048576, 2) if dl else None, 'dateien': dl.get('dateien'),
-                'fehler': [x.get('fehler') for x in rs if x.get('fehler')] + [e for x in rs for e in (x.get('errors') or [])],
-            })
+        jobs += json.load(open(f, encoding='utf-8'))
+
 
 def z(v, fmt='{:.1f}'):
     return '–' if v is None else (fmt.format(v) if isinstance(v, (int, float)) else str(v))
 
-print('| Job | Format | Puffer | Bilder/s (Median, Mittelwert) | Einzelwerte | ohne Hänger | p50 ms | p99 ms | Hänger >50 ms | Tick p50 ms | Draw-Calls | Dreiecke | bereit s |')
+
+def med(v):
+    v = [x for x in v if isinstance(x, (int, float))]
+    return statistics.median(v) if v else None
+
+
+def fmt_name(r):
+    return '%d×%d@%s%s' % (r['size'][0], r['size'][1], r['dpr'], ' Touch' if r.get('mobile') else '')
+
+
+def alle_fenster(rr):
+    return ([dict(rr['start'], name='start')] if rr.get('start') else []) + (rr.get('messungen') or [])
+
+
+print('| Job | Format | Puffer | Bilder/s (Median 3 Fenster) | Einzelwerte | p50 ms | p99 ms | Hänger >50 ms (Mess-/Startfenster) | Start: Bilder/s, max ms | Tick p50 ms | Draw-Calls | Dreiecke | bereit s (Seite) |')
 print('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
-for r in zeilen:
-    print('| %s | %s | %s | **%s** | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (
-        r['name'], r['format'], r['puffer'], z(r['fps']), ' / '.join(z(x) for x in r['fps_alle']), z(r['ohne']), z(r['p50'], '{:.2f}'), z(r['p99'], '{:.2f}'),
-        ','.join(str(x) for x in r['haenger']), z(r['tick'], '{:.2f}'), z(r['calls'], '{}'), z(r['tris'], '{:,}').replace(',', '.'), z(r['bereit'])))
-print()
-print('| Job | bereit ms (Seite) | Himmel ms | davon Berge ms | Boden-Worker ms | Shader ms | Download MB (roh) | Dateien | GPU | Fehler |')
-print('|---|---|---|---|---|---|---|---|---|---|')
-for r in zeilen:
-    print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (r['name'], z(r['bereitMs'], '{}'), z(r['himmelMs'], '{}'), z(r['bergeMs'], '{}'), z(r['bodenWorkerMs'], '{}'),
-                                                       z(r['shader'], '{}'), z(r['dl_mb'], '{}'), z(r['dateien'], '{}'), r['gpu'], ('; '.join(map(str, r['fehler'])) or '')[:120] + (' WORKER: ' + r['workerFehler'] if r['workerFehler'] else '')))
+for r in jobs:
+    for rr in r['runden']:
+        ms = [m for m in rr.get('messungen') or [] if str(m.get('name', '')).startswith('m')]
+        if not ms and not rr.get('start'):
+            continue
+        st = rr.get('start') or {}
+        tim = rr.get('timings') or {}
+        puf = next((m.get('puffer') for m in ms if m.get('puffer')), None) or (rr.get('info') or {}).get('buffer')
+        print('| %s | %s | %s | **%s** | %s | %s | %s | %s / %s | %s, %s | %s | %s | %s | %s (%s) |' % (
+            r['name'], fmt_name(r), 'x'.join(map(str, puf)) if puf else '–', z(med([m['fps'] for m in ms])), ' / '.join(z(m['fps']) for m in ms),
+            z(med([m['p50'] for m in ms]), '{:.2f}'), z(med([m['p99'] for m in ms]), '{:.2f}'), sum(m.get('haenger', 0) for m in ms), st.get('haenger', '–'),
+            z(st.get('fps')), z(st.get('max')), z(med([m.get('tick_p50') for m in ms]), '{:.2f}'), z(med([m.get('calls') for m in ms]), '{:.0f}'),
+            z(med([m.get('tris') for m in ms]), '{:,.0f}').replace(',', '.'), z(rr.get('bereit_s')), z(tim.get('bereitMs') and tim['bereitMs'] / 1000)))
+
+if '--hebel' in sys.argv:
+    print()
+    print('| Job | Fenster | Bilder/s (Median) | Einzelwerte | p50 ms | p99 ms | ms je Bild (Mittel) | Δ ms je Bild gegen basis | Draw-Calls | Hänger |')
+    print('|---|---|---|---|---|---|---|---|---|---|')
+    for r in jobs:
+        for rr in r['runden']:
+            ms = rr.get('messungen') or []
+            if not any(m.get('name') == 'basis' for m in ms):
+                continue
+            namen = []
+            for m in ms:
+                if m['name'] not in namen:
+                    namen.append(m['name'])
+            basis = 1000 / med([m['fps'] for m in ms if m['name'] == 'basis'])
+            for n in namen:
+                g = [m for m in ms if m['name'] == n]
+                f = med([m['fps'] for m in g])
+                print('| %s | %s | **%s** | %s | %s | %s | %.2f | %s | %s | %s |' % (r['name'], n, z(f), ' / '.join(z(m['fps']) for m in g), z(med([m['p50'] for m in g]), '{:.2f}'),
+                                                                          z(med([m['p99'] for m in g]), '{:.2f}'), 1000 / f, '%+.2f' % (1000 / f - basis),
+                                                                          z(med([m.get('calls') for m in g]), '{:.0f}'), sum(m.get('haenger', 0) for m in g)))
+
+if '--haenger' in sys.argv:
+    print()
+    print('| Job | Fenster | bei ms | Dauer ms | Tick ms | finish ms | Rest ms | neue Shader | Heap Δ MB | Bilder in der Pause davor |')
+    print('|---|---|---|---|---|---|---|---|---|---|')
+    for r in jobs:
+        for rr in r['runden']:
+            for m in alle_fenster(rr):
+                for h in m.get('haenger_liste') or []:
+                    print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (r['name'], m.get('name'), h['bei_ms'], h['ms'], z(h['tick']), z(h['finish']), h['rest'], h['neue_programme'], h['heap_mb'], m.get('bilder_in_pause', '–')))
+    print()
+    for r in jobs:
+        for rr in r['runden']:
+            lt = [(m.get('name'), m.get('longtasks')) for m in alle_fenster(rr) if m.get('longtasks')]
+            pr = [(m.get('name'), m.get('programme_neu'), m.get('programme')) for m in alle_fenster(rr)]
+            print('-', r['name'], 'Longtasks', lt, '| neue Shader je Fenster (neu, gesamt)', pr, '| Bilder in den Pausen', [m.get('bilder_in_pause') for m in rr.get('messungen') or []])
+
+if '--laden' in sys.argv:
+    print()
+    print('| Job | bereit s (Browser) | bereitMs (Seite) | Himmel ms | davon Berge ms | Boden-Worker ms | Shader ms | Vorwärmen ms | Download MB (roh) | Dateien | GPU | Fehler/Konsole |')
+    print('|---|---|---|---|---|---|---|---|---|---|---|---|')
+    for r in jobs:
+        for rr in r['runden']:
+            t = rr.get('timings') or {}
+            dl = rr.get('download') or {}
+            fe = [rr.get('fehler')] if rr.get('fehler') else []
+            fe += rr.get('errors') or []
+            fe += [c for c in rr.get('console') or [] if 'X4122' not in c and 'X4000' not in c]
+            print('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |' % (r['name'], z(rr.get('bereit_s')), z(t.get('bereitMs'), '{}'), z(t.get('himmelMs'), '{}'), z(t.get('bergeMs'), '{}'),
+                                                                     z(t.get('bodenWorkerMs'), '{}'), z(t.get('shader'), '{}'), z(t.get('vorwaermen'), '{}'),
+                                                                     z(dl.get('bodyBytes') and round(dl['bodyBytes'] / 1048576, 2)), z(dl.get('dateien'), '{}'), (rr.get('gpu') or '')[:45],
+                                                                     '; '.join(str(x)[:90] for x in fe)[:240]))

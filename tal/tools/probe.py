@@ -51,6 +51,7 @@ MEASURE = r"""async ([sec, warm])=>{
   longtasks:lt.filter(x=>x[0]+x[1]>=t0&&x[0]<=last).map(x=>[Math.round(x[0]-t0),Math.round(x[1])]).slice(0,12)};
  if(T&&T.tz&&T.tz.length){const z=T.tz.slice().sort((a,b)=>a-b);r.tick_p50=+z[z.length>>1].toFixed(2);r.tick_p99=+z[Math.floor(z.length*.99)].toFixed(2);r.tick_max=+z[z.length-1].toFixed(1);}
  if(T&&T.info){const i=T.info();r.calls=i.calls;r.tris=i.tris;}
+ if(window.__passZeit){r.pass_lang=__passZeit.filter(x=>x[0]>=t0-1&&x[0]<=last).map(x=>[Math.round(x[0]-t0),x[1],x[2]]).slice(0,16);}
  return r}"""
 DOWNLOAD = r"""(()=>{const e=performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation'));
  let tr=0,body=0;const big=[];for(const r of e){tr+=r.transferSize||0;body+=r.decodedBodySize||r.encodedBodySize||0;big.push([r.name.replace(location.origin,''),r.decodedBodySize||0])}
@@ -114,34 +115,25 @@ def warte_frei(eigene=0):
     return -1
 
 
+PARKEN = """(()=>{window.__rafOrig=window.__rafOrig||window.requestAnimationFrame.bind(window);window.__parkiert=[];
+ window.requestAnimationFrame=(cb)=>{window.__parkiert.push(cb);return 0}})()"""
+WEITER = """(()=>{if(!window.__rafOrig)return;window.requestAnimationFrame=window.__rafOrig;const p=window.__parkiert||[];window.__parkiert=[];
+ for(const cb of p)window.__rafOrig(cb)})()"""
+
+
 class Schleife:
-    """Zeichenschleife anhalten/fortsetzen: Tal über __tal.stop/start, andere Seiten über CDP (Seite einfrieren)."""
+    """Zeichenschleife anhalten/fortsetzen: Tal über __tal.stop/start, andere Seiten (Wiese) durch Parken ihres
+    nächsten requestAnimationFrame (CDP Page.setWebLifecycleState 'frozen' hielt die Wiese im ersten Lauf nicht an:
+    ~500 Bilder je 1,5-s-Pause)."""
 
     def __init__(self, pg, cx):
-        self.pg, self.cdp, self.tal = pg, None, pg.evaluate('!!(window.__tal && __tal.start)')
-        if not self.tal:
-            try:
-                self.cdp = cx.new_cdp_session(pg)
-            except Exception:
-                self.cdp = None
+        self.pg, self.tal = pg, pg.evaluate('!!(window.__tal && __tal.start)')
 
     def stop(self):
-        if self.tal:
-            self.pg.evaluate('__tal.stop()')
-        elif self.cdp:
-            try:
-                self.cdp.send('Page.setWebLifecycleState', {'state': 'frozen'})
-            except Exception:
-                pass
+        self.pg.evaluate('__tal.stop()' if self.tal else PARKEN)
 
     def weiter(self):
-        if self.tal:
-            self.pg.evaluate('__tal.start()')
-        elif self.cdp:
-            try:
-                self.cdp.send('Page.setWebLifecycleState', {'state': 'active'})
-            except Exception:
-                pass
+        self.pg.evaluate('__tal.start()' if self.tal else WEITER)
 
 
 def fenster(pg, sch, sek, js=None):
