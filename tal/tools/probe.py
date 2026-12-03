@@ -19,14 +19,21 @@ BROWSER_ARGS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] 
 MEASURE = r"""async (sec)=>{
  const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
  const c=R?R.getContext():null;
- const t=[];let last=performance.now();const end=last+sec*1000;
+ if(window.__tal&&__tal.tz) __tal.tz.length=0;
+ const t=[];let last=performance.now();const t0=last;const end=last+sec*1000;
  await new Promise(d=>{const f=()=>{c&&c.finish();const n=performance.now();t.push(n-last);last=n;n<end?requestAnimationFrame(f):d()};requestAnimationFrame(f)});
- t.sort((a,b)=>a-b);const m=t.reduce((a,b)=>a+b,0)/t.length;
- return {fps:+(1000/m).toFixed(1),p50:+t[t.length>>1].toFixed(2),p99:+t[Math.floor(t.length*.99)].toFixed(2),frames:t.length,puffer:c?[c.drawingBufferWidth,c.drawingBufferHeight]:null}}"""
+ const ges=last-t0;const s=t.slice().sort((a,b)=>a-b);const m=ges/t.length;
+ const h=t.filter(x=>x>50);const hs=h.reduce((a,b)=>a+b,0);
+ const r={fps:+(1000/m).toFixed(1),p50:+s[s.length>>1].toFixed(2),p90:+s[Math.floor(s.length*.9)].toFixed(2),p99:+s[Math.floor(s.length*.99)].toFixed(2),max:+s[s.length-1].toFixed(1),frames:t.length,
+  haenger:h.length,haenger_ms:Math.round(hs),fps_ohne_haenger:+((t.length-h.length)/((ges-hs)/1000)).toFixed(1),puffer:c?[c.drawingBufferWidth,c.drawingBufferHeight]:null};
+ if(window.__tal&&__tal.tz&&__tal.tz.length){const z=__tal.tz.slice().sort((a,b)=>a-b);r.tick_p50=+z[z.length>>1].toFixed(2);r.tick_max=+z[z.length-1].toFixed(1);}
+ return r}"""
 DOWNLOAD = r"""(()=>{const e=performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation'));
  let tr=0,body=0;const big=[];for(const r of e){tr+=r.transferSize||0;body+=r.decodedBodySize||r.encodedBodySize||0;big.push([r.name.replace(location.origin,''),r.decodedBodySize||0])}
  big.sort((a,b)=>b[1]-a[1]);return {dateien:e.length,transferBytes:tr,bodyBytes:body,groesste:big.slice(0,8)}})()"""
-RENDERER = r"""(()=>{try{const c=document.createElement('canvas'),g=c.getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'}catch(x){return 'Fehler '+x}})()"""
+RENDERER = r"""(()=>{try{const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
+ const g=R?R.getContext():document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');
+ return (e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?')+(g.getExtension('KHR_parallel_shader_compile')?'':' [ohne KHR_parallel_shader_compile]')+(g.isContextLost()?' [VERLOREN]':'')}catch(x){return 'Fehler '+x}})()"""
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -94,7 +101,6 @@ def main():
     res = []
     print(json.dumps({'vorab_gewartet_s': warte_frei()}), flush=True)
     with sync_playwright() as p:
-        br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
         eigene = 0
         for j in jobs:
             runden = j.get('runden', runden_default)
@@ -102,6 +108,9 @@ def main():
             for k in range(runden):
                 rr = {'console': []}
                 rr['gewartet_s'] = warte_frei(eigene)
+                # je Aufruf ein frischer Browser: sonst sammelt der eine GPU-Prozess den Grafikspeicher aller Seiten an
+                # (erster Lauf: Kontextverlust und Rückfall auf Software-Zeichnen nach dem dritten Aufruf)
+                br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
                 t0 = time.time()
                 try:
                     w, h = r['size']
@@ -117,8 +126,7 @@ def main():
                         rr['wait'] = 'TIMEOUT'
                     rr['bereit_s'] = round(time.time() - t0, 2)
                     rr['errors'] = pg.evaluate('window.__errors || []')
-                    if not res and k == 0:
-                        r['renderer'] = pg.evaluate(RENDERER)
+                    rr['gpu'] = pg.evaluate(RENDERER)
                     rr['timings'] = pg.evaluate('window.__tal ? __tal.timings : (window.__tg ? __tg.timings : null)')
                     if j.get('pre'):
                         try:
@@ -141,16 +149,20 @@ def main():
                     cx.close()
                 except Exception as e:
                     rr['fehler'] = str(e)[:300]
+                try:
+                    br.close()
+                except Exception:
+                    pass
                 rr['t'] = round(time.time() - t0, 1)
                 r['runden'].append(rr)
-                print(json.dumps({'name': j['name'], 'runde': k, 'wait': rr.get('wait'), 'bereit_s': rr.get('bereit_s'), 'fps': rr.get('fps'), 'errors': rr.get('errors'), 'console': rr.get('console')[:3], 'fehler': rr.get('fehler')}, ensure_ascii=True), flush=True)
+                print(json.dumps({'name': j['name'], 'runde': k, 'wait': rr.get('wait'), 'bereit_s': rr.get('bereit_s'), 'gpu': (rr.get('gpu') or '')[:60], 'fps': rr.get('fps'), 'errors': rr.get('errors'), 'console': rr.get('console')[:3], 'fehler': rr.get('fehler')}, ensure_ascii=True), flush=True)
             fl = [x['fps']['fps'] for x in r['runden'] if x.get('fps')]
             p50 = [x['fps']['p50'] for x in r['runden'] if x.get('fps')]
             bt = [x['bereit_s'] for x in r['runden'] if x.get('wait') == 'ok']
-            r['median'] = {'fps': statistics.median(fl) if fl else None, 'p50_ms': statistics.median(p50) if p50 else None, 'bereit_s': statistics.median(bt) if bt else None, 'fps_alle': fl, 'bereit_alle': bt}
+            fo = [x['fps']['fps_ohne_haenger'] for x in r['runden'] if x.get('fps')]
+            r['median'] = {'fps_ohne_haenger': statistics.median(fo) if fo else None, 'fps': statistics.median(fl) if fl else None, 'p50_ms': statistics.median(p50) if p50 else None, 'bereit_s': statistics.median(bt) if bt else None, 'fps_alle': fl, 'bereit_alle': bt}
             print(json.dumps({'name': j['name'], 'median': r['median']}, ensure_ascii=True), flush=True)
             res.append(r)
-        br.close()
     srv.shutdown()
     json.dump(res, open(os.path.join(out, 'bericht.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 

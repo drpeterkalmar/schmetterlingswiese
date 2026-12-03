@@ -519,8 +519,11 @@ window.__tal = {
 $('laden')?.remove();
 document.body.classList.add('bereit');
 let last = performance.now();
+const tz = (window.__tal.tz = []); // Rechenzeit je Bild auf dem Haupt-Thread (ms), für die Messung
 renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
+  const a = performance.now();
   tick(dt);
+  if (tz.length < 20000) tz.push(performance.now() - a);
 });
