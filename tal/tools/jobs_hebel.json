@@ -1,0 +1,206 @@
+[
+ {
+  "name": "h_hoch",
+  "url": "tal/index.html?q=hoch&foto=a",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "h_mittel",
+  "url": "tal/index.html?q=mittel&foto=a",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_niedrig",
+  "url": "tal/index.html?q=niedrig&foto=a",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy",
+  "url": "tal/index.html?q=handy&foto=a",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_ohne_figuren",
+  "url": "tal/index.html?q=handy&foto=a&insekten=0&tiere=0&blumen=0",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_paint0",
+  "url": "tal/index.html?q=handy&foto=a&paint=0",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_tusche0",
+  "url": "tal/index.html?q=handy&foto=a&tusche=0",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_dichte02",
+  "url": "tal/index.html?q=handy&foto=a&dichte=0.2",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_knapp",
+  "url": "tal/index.html?q=handy&foto=a&ringe=knapp",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_skala07",
+  "url": "tal/index.html?q=handy&foto=a&skala=0.7",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_skala05",
+  "url": "tal/index.html?q=handy&foto=a&skala=0.5",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_samples4",
+  "url": "tal/index.html?q=handy&foto=a&samples=4",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_voll",
+  "url": "tal/index.html?q=handy&foto=a&ringe=voll",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "h_handy_dichte1",
+  "url": "tal/index.html?q=handy&foto=a&dichte=1&ringe=voll",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 3,
+  "foto": false,
+  "timeout": 150
+ },
+ {
+  "name": "f_c",
+  "url": "tal/index.html?q=hoch&foto=c",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 0,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "f_d",
+  "url": "tal/index.html?q=hoch&foto=d",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 0,
+  "foto": true,
+  "timeout": 150
+ },
+ {
+  "name": "f_b",
+  "url": "tal/index.html?q=hoch&foto=b",
+  "size": [
+   1280,
+   720
+  ],
+  "settle": 1200,
+  "fps": 0,
+  "foto": true,
+  "timeout": 150
+ }
+]

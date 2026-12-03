@@ -12,7 +12,7 @@ export const ARTEN = [
   { id: 'monarch', name: 'Monarchfalter', bau: buildMonarchButterfly, groesse: 0.55, flug: 9 },
   { id: 'hummel', name: 'Hummel', bau: buildBumblebee, groesse: 0.32, flug: 28 },
   { id: 'biene', name: 'Honigbiene', bau: buildHoneybee, groesse: 0.3, flug: 30 },
-  { id: 'marienkaefer', name: 'Marienkäfer', bau: buildLadybird, groesse: 0.22, flug: 0 },
+  { id: 'marienkaefer', name: 'Marienkäfer', bau: buildLadybird, groesse: 0.24, flug: 22 },
   { id: 'libelle', name: 'Libelle', bau: buildDragonfly, groesse: 0.6, flug: 24 },
 ];
 

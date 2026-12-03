@@ -67,6 +67,7 @@ const foto = Q.get('foto');
 // ---- Renderer -----------------------------------------------------------------------------------------------
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('bild') });
+renderer.info.autoReset = false; // Zählung über alle Durchgänge eines Bildes (tick setzt zurück)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.dpr));
 renderer.setSize(window.innerWidth, window.innerHeight);
 const scene = new THREE.Scene();
@@ -235,6 +236,10 @@ function figurAlpha(root, wert) {
   });
 }
 
+// Richtungen in Spielkoordinaten: vorn = ins Tal (Spiel: vorn = (sin yaw, cos yaw)), rechts = Bildschirm-rechts
+const YAW_TAL = Math.atan2(HERO[0], HERO[1]);
+const VORN = [Math.sin(YAW_TAL), Math.cos(YAW_TAL)], RECHTS = [-Math.cos(YAW_TAL), Math.sin(YAW_TAL)];
+const am = (v, r) => [VORN[0] * v + RECHTS[0] * r, VORN[1] * v + RECHTS[1] * r];
 const player = new Player(spiel);
 player.setCharacter(Q.get('figur') || 'schmetterling', fullLook(Q.get('figur') || 'schmetterling', {}));
 player.bounds = 380;
@@ -243,9 +248,9 @@ input.mode = 'zones';
 let zufall = 7;
 const rnd = () => ((zufall = (zufall * 16807) % 2147483647) / 2147483647);
 const tiere = new Animals(null);
-const TIERE = [{ kind: 'baer', x: 9, z: 13, roam: 2.5, scale: 1.1 }, { kind: 'capy', x: 11.5, z: 11, roam: 2.5, scale: 1.1 }];
-tiere.setup(TIERE, rnd);
-spiel.add(tiere.group);
+const TIERE = [{ kind: 'baer', x: am(13, 6)[0], z: am(13, 6)[1], roam: 2.5, scale: 1.1 }, { kind: 'capy', x: am(14.5, 8.2)[0], z: am(14.5, 8.2)[1], roam: 2.5, scale: 1.1 }];
+const mitTieren = Q.get('tiere') !== '0';
+if (mitTieren) { tiere.setup(TIERE, rnd); spiel.add(tiere.group); }
 let blumen = null;
 if (S.blumen > 0) { blumen = buildFlowers(welt, rnd, S.blumen); spiel.add(blumen); }
 figurAlpha(spiel, ALPHA_FIGUR);
@@ -253,14 +258,13 @@ if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])
 // Blumen: Teil der gemalten Wiese (Alpha 1 → das Malfinish nimmt sie mit), nicht umrandet
 if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.fragmentShader) { m.fragmentShader = m.fragmentShader.replace(`gl_FragColor = vec4(c, ${ALPHA_FIGUR}); // TAL`, 'gl_FragColor = vec4(c, 1.0); // TAL'); m.needsUpdate = true; } });
 
-// Insect World: fünf Arten schweben über den Blumen am Hang
+// Insect World: fünf Arten schweben in einer Reihe links vom Flugweg über den Blumen (Blick schräg von vorn)
 const env = umgebung(renderer);
-const insekten = baueInsekten([
-  { x: -5.5, y: 1.4, z: 9, yaw: 0.5 }, { x: -3.6, y: 1.0, z: 10.5, yaw: 2.6 }, { x: -1.9, y: 1.2, z: 9.4, yaw: -0.4 },
-  { x: -4.4, y: 0.62, z: 11.8, yaw: 1.2 }, { x: -0.2, y: 1.6, z: 11.2, yaw: 1.9 },
-], env);
+const mitInsekten = Q.get('insekten') !== '0';
+const INS_REIHE = [-4.2, -5.3, -6.3, -7.2, -8.4].map((r, i) => { const [x, z] = am(10 + (i % 2) * 0.5, r); return { x, y: [1.25, 1.0, 1.15, 0.95, 1.3][i], z, yaw: YAW_TAL + Math.PI + 0.75 }; });
+const insekten = baueInsekten(INS_REIHE, env);
 for (const it of insekten.list) it.home.y += height(it.home.x, it.home.z), it.turn.position.y = it.home.y;
-spiel.add(insekten.group);
+if (mitInsekten) spiel.add(insekten.group);
 const sonne = new THREE.DirectionalLight(0xffffff, 2.2);
 const himmelLicht = new THREE.HemisphereLight(0xa8c8ff, 0x4a6a30, 0.9);
 scene.add(sonne, sonne.target, himmelLicht);
@@ -286,7 +290,6 @@ setHour(hour0);
 field.setWind(wind.angle, wind.speed);
 
 // ---- Kamera und Takt ------------------------------------------------------------------------------------------
-const YAW_TAL = Math.atan2(HERO[0], HERO[1]); // Spiel: vorn = (sin yaw, cos yaw)
 const view = { aktiv: false, pos: new THREE.Vector3(), ziel: new THREE.Vector3(), fov: 50 };
 let clock = 0, frei = false;
 const _p = new THREE.Vector3();
@@ -302,11 +305,11 @@ function simuliere(dt) {
   for (const a of input.take()) aktion(a, clock);
   player.update(dt, clock, input);
   player.updateCamera(spielCam, dt, clock);
-  tiere.update(dt, clock, player.pos);
+  if (mitTieren) tiere.update(dt, clock, player.pos);
 }
 function tick(dt) {
   if (!frei) simuliere(dt);
-  insekten.update(dt, clock, frei);
+  if (mitInsekten) insekten.update(dt, clock, frei);
   if (view.aktiv) {
     camera.position.copy(view.pos).add(spiel.position);
     camera.fov = view.fov;
@@ -322,12 +325,13 @@ function tick(dt) {
   // die Figur teilt das Gras, wenn sie tief fliegt oder sitzt (Spender: setPusher)
   _p.copy(player.pos).add(spiel.position);
   field.setPusher(0, _p.x, _p.y - 0.25, _p.z, 0.45);
-  tiere.list.forEach((a, i) => field.setPusher(1 + i, a.pos.x + spiel.position.x, a.pos.y + spiel.position.y + 0.25, a.pos.z + spiel.position.z, 0.5 * a.scale));
+  if (mitTieren) tiere.list.forEach((a, i) => field.setPusher(1 + i, a.pos.x + spiel.position.x, a.pos.y + spiel.position.y + 0.25, a.pos.z + spiel.position.z, 0.5 * a.scale));
   field.update(frei ? 0 : dt, camera);
   farWoods.update(frei ? 0 : dt, wind.speed);
   frame.update(dt, camera);
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
+  renderer.info.reset();
   frame.render(scene, camera);
 }
 
@@ -337,37 +341,54 @@ function aufstellen(x, z, hoehe, yaw, sekunden = 1.2) {
   view.aktiv = false;
   for (let i = 0; i < Math.round(sekunden * 60); i++) simuliere(1 / 60);
 }
+// Flügel für ein Standbild offen zeigen (beim Einfrieren stehen sie sonst zufällig hoch im V)
+function fluegelOffen() {
+  const c = player.critter;
+  if (!c) return;
+  c.flapT = Math.PI + 0.36;
+  c.update(0, clock, { speed01: 0.7, landed: false });
+}
 function fotoAnsicht(name) {
-  const fx = Math.sin(YAW_TAL), fz = Math.cos(YAW_TAL);
+  const [fx, fz] = VORN;
   if (name === 'a' || name === 'e' || name === 'f' || name === 'g') {
-    aufstellen(-fx * 9, -fz * 9, 3.2, YAW_TAL + 0.12, 1.3);
+    aufstellen(-fx * 9, -fz * 9, 3.2, YAW_TAL + 0.1, 1.3);
+    fluegelOffen();
   } else if (name === 'b') {
-    aufstellen(-fx * 6, -fz * 6, 2.4, YAW_TAL + 0.12, 1.0);
+    aufstellen(-fx * 6, -fz * 6, 2.4, YAW_TAL + 0.1, 1.0);
+    fluegelOffen();
     const P = player.pos, yaw = player.yaw;
-    view.aktiv = true; view.fov = 40;
-    view.pos.set(P.x + Math.sin(yaw + 2.5) * 2.6, P.y + 0.55, P.z + Math.cos(yaw + 2.5) * 2.6);
-    view.ziel.set(P.x, P.y + 0.05, P.z);
+    view.aktiv = true; view.fov = 38;
+    view.pos.set(P.x + Math.sin(yaw + 2.45) * 2.5, P.y + 0.6, P.z + Math.cos(yaw + 2.45) * 2.5);
+    view.ziel.set(P.x, P.y + 0.02, P.z);
   } else if (name === 'c') {
-    aufstellen(TIERE[0].x - 2, TIERE[0].z - 4.5, 2.0, 0.3, 0.6);
-    for (let i = 0; i < 90; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
-    const a = tiere.list[0].pos, b = tiere.list[1].pos;
+    const [ax, az] = am(10, 3);
+    aufstellen(ax, az, 1.6, YAW_TAL + 0.6, 0.15);
+    fluegelOffen();
+    if (mitTieren) for (let i = 0; i < 90; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
+    const a = tiere.list[0]?.pos || new THREE.Vector3(...am(13, 6), 0), b = tiere.list[1]?.pos || a;
     const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-    view.aktiv = true; view.fov = 42;
-    view.pos.set(mx - 3.2, height(mx - 3.2, mz - 3.6) + 1.15, mz - 3.6);
+    const [cx, cz] = [mx - VORN[0] * 3.6 + RECHTS[0] * 0.8, mz - VORN[1] * 3.6 + RECHTS[1] * 0.8];
+    view.aktiv = true; view.fov = 44;
+    view.pos.set(cx, height(cx, cz) + 1.25, cz);
     view.ziel.set(mx, height(mx, mz) + 0.45, mz);
   } else if (name === 'd') {
-    aufstellen(-3, 6.5, 1.6, 0.4, 0.4);
-    const c = insekten.list[2].home;
-    view.aktiv = true; view.fov = 40;
-    view.pos.set(c.x + 0.4, c.y + 0.35, c.z - 3.4);
-    view.ziel.set(c.x - 0.6, c.y - 0.05, c.z + 1.2);
+    const m = insekten.list[2].home;
+    // die Spielfigur schwebt am Ende der Reihe, zum Größenvergleich
+    const [px, pz] = am(10.2, -2.8);
+    aufstellen(px - fx * 0.5, pz - fz * 0.5, 1.4, YAW_TAL + Math.PI + 0.75, 0.05);
+    player.pos.set(px, height(px, pz) + 1.35, pz); player.update(0, clock, null);
+    fluegelOffen();
+    const [cx, cz] = [m.x - VORN[0] * 3.3, m.z - VORN[1] * 3.3];
+    view.aktiv = true; view.fov = 46;
+    view.pos.set(cx + RECHTS[0] * 0.6, m.y + 0.25, cz + RECHTS[1] * 0.6);
+    view.ziel.set(m.x + RECHTS[0] * 0.6, m.y - 0.1, m.z + RECHTS[1] * 0.6);
   }
   frei = true;
 }
 
 // ---- Vorwärmen wie im Spender: echte Bilder, jedes abgewartet --------------------------------------------------
 await stage('Farben werden gemischt …');
-aufstellen(-Math.sin(YAW_TAL) * 9, -Math.cos(YAW_TAL) * 9, 3.2, YAW_TAL + 0.12, 0.1);
+aufstellen(-VORN[0] * 9, -VORN[1] * 9, 3.2, YAW_TAL + 0.1, 0.1);
 tick(1 / 60);
 await gpuDone();
 await frame.compile(scene, camera);
@@ -375,7 +396,7 @@ mark('shader');
 for (let i = 0; i < 12; i++) { tick(1 / 30); await gpuDone(); }
 field.reset();
 mark('vorwaermen');
-if (foto) fotoAnsicht(foto); else aufstellen(-Math.sin(YAW_TAL) * 9, -Math.cos(YAW_TAL) * 9, 3.2, YAW_TAL + 0.12, 0.1);
+if (foto) fotoAnsicht(foto); else aufstellen(-VORN[0] * 9, -VORN[1] * 9, 3.2, YAW_TAL + 0.1, 0.1);
 tick(1 / 60);
 await gpuDone();
 timings.bereitMs = Math.round(performance.now() - T0);
