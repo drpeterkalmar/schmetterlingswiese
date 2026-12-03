@@ -11,7 +11,34 @@ Kennzeichnung: **[belegt]** = mit Foto, Messung oder Testlauf in diesem Auftrag 
 
 <!-- ABSCHNITT_2 -->
 
-<!-- ABSCHNITT_3 -->
+## 3. Figuren im neuen Licht
+
+Grundlage: Fotos vom rog (Stufe hoch, 1280×720, eingefrorene Ansichten aus `tal.js` `fotoAnsicht`), je Foto ein
+Bildprüfer-Durchgang (`vision_analyze`, Fragen: Erkennbarkeit, Einbindung, Bildfehler, Note). Die Look-Mängel werden in
+diesem Auftrag **nicht** behoben (eigener Folgeauftrag); hier stehen nur Befund und Beleg.
+
+| Foto | Datei | Urteil Bildprüfer (Note) |
+|---|---|---|
+| a – Schmetterling von hinten, Dorf, Berge | `tal/fotos/a_flug_hinten.jpg` | Landschaft „sehr schön (eher 8–9)“, Gesamt **6/10**: Figur mittig, ~19 % der Bildbreite, Dorf/Kirchturm/Windmühle und Schneegipfel klar; Figur **wirkt aufgeklebt** (harte dunkle Kontur + flaches Cel-Shading gegen konturlose Malerei, kein Schatten, keine Umgebungsfarbe); Flügel in der Foto-Pose fast von der Kante → „liest sich eher als Biene/Libelle“; Treppenkanten an den dünnen Flügelkonturen; leichte Naht, wo die 3D-Wiese in die gemalte Ferne übergeht |
+| b – Nahaufnahme | `tal/fotos/b_nah.jpg` | **6/10**: klar als Schmetterling erkennbar, aber Kamera zeigt den Hinterkopf (ein angeschnittenes Auge, kein Gesicht); **kein Boden-/Kontaktschatten** → „schwebend und aufgeklebt“; leichtes Aliasing an Fühlern und Flügelrand, orange Säume wirken als Halo |
+| b mit Tal-Licht (`figlicht=tal`) | `tal/fotos/b_nah_tallicht.jpg` | **6,5/10**: Farbton näher am grünlich-diffusen Tal-Licht, „minimal besser eingebunden“; Unterschied zu b „sehr subtil“ – der fehlende Schatten bleibt das Hauptproblem |
+| c – Bärenbaby + Capybara im Gras | `tal/fotos/c_baer_capybara.jpg` | **6/10**: Bär „sofort erkennbar und sehr niedlich“, Capybara erkennbar (Augen klein, Körper „Bohne“); beide enden unten in einer **harten waagrechten Kante** (wirken im Boden versenkt), kaum Kontaktschatten, dunkler und matter als die sonnige Wiese; eine Wiesen-Blume vorn rechts mit grau-blauen Low-Poly-Blättern „lenkt stark ab“ |
+| d – Insect-World-Insekten nah | `tal/fotos/d_insekten.jpg` | **4/10**: Monarch und Hummel klar, Libelle und Biene **durchdringen sich**, Marienkäfer kaum erkennbar (keine Punkte, „zeckenartig“), angeschnittenes Objekt am linken Rand, ein flaches grünes Rechteck vor dem Gesicht der Comic-Figur und dunkle Linien über ihren Flügeln; „die Comic-Figur passt besser zum gemalten Hintergrund als die naturgetreuen Insekten“ |
+| e – Abendstimmung (19:42) | `tal/fotos/e_abend.jpg` | **4/10 als Abend** (als Taglandschaft 7): lila Wolken mit hellen Oberkanten, Gras mittagshell, keine langen Schatten → „wirkt wie ein bewölkter Nachmittag“; Figur „zu unbeleuchtet“, kein warmes Randlicht |
+
+<!-- ABSCHNITT_3_E2 -->
+
+**Was daraus folgt [abgeleitet aus Fotos + `tal.js`].** Die Landschaft trägt, die Figuren nicht: In allen drei
+Figuren-Fotos nennt der Bildprüfer unabhängig dieselben drei Punkte – (1) kein Kontaktschatten, (2) harte dunkle Kontur
+gegen die konturlose Malerei, (3) Figurenlicht passt nicht zum Tal (zu dunkel/matt am Tag, ohne warmes Randlicht am
+Abend). Ursachen im Code der Probe: die Figuren schreiben Alpha 0,09 (`ALPHA_FIGUR`), damit zieht das Endbild des
+Spenders die Tusche-Linie um sie und malt sie nicht über; ihr Licht ist standardmäßig das der Frühlingswiese
+(`figlicht=heute`, nur die Sonnenrichtung kommt aus dem Tal); den Kontaktschatten der Figur (`Player.shadow`, in der
+Wiese von `main.js` je Bild über `pl.updateShadow` gesetzt) ruft die Probe nicht auf – er ist deshalb in keinem Foto zu
+sehen. `figlicht=tal` allein bringt laut Prüfer nur +0,5. Für den Folgeauftrag in dieser Reihenfolge:
+Kontaktschatten (Figur, Tiere), Figurenlicht aus `field.uniforms` mit warmem Randlicht je Stunde, Kontur weicher/heller,
+Tiere nicht im Boden abschneiden, Flügelpose und Kamera der Fotos (Gesicht zeigen), Wiesen-Blumen größer und ohne
+Low-Poly-Blätter, Insekten-Nahansicht neu stellen (Überschneidungen, Marienkäfer).
 
 ## 4. Insect World: was passt, Portieraufwand
 
