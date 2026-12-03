@@ -299,7 +299,6 @@ if (mitTieren) { tiere.setup(TIERE, rnd); spiel.add(tiere.group); }
 let blumen = null;
 if (S.blumen > 0) { blumen = buildFlowers(welt, rnd, S.blumen); spiel.add(blumen); }
 figurAlpha(spiel, ALPHA_FIGUR);
-if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.fragmentShader?.includes('gl_FragColor = vec4(c, 0.')) { /* Blumen sind Teil des Bildes */ } });
 // Blumen: Teil der gemalten Wiese (Alpha 1 → das Malfinish nimmt sie mit), nicht umrandet
 if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.fragmentShader) { m.fragmentShader = m.fragmentShader.replace(`gl_FragColor = vec4(c, ${ALPHA_FIGUR}); // TAL`, 'gl_FragColor = vec4(c, 1.0); // TAL'); m.needsUpdate = true; } });
 
