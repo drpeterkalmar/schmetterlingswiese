@@ -310,7 +310,7 @@ if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])
 const env = umgebung(renderer);
 const mitInsekten = Q.get('insekten') !== '0';
 const INS_REIHE = [-4.2, -5.3, -6.3, -7.2, -8.4].map((r, i) => { const [x, z] = am(10 + (i % 2) * 0.5, r); return { x, y: [1.25, 1.0, 1.15, 0.95, 1.3][i], z, yaw: YAW_TAL + Math.PI + 0.75 }; });
-const insekten = baueInsekten(INS_REIHE, env);
+const insekten = baueInsekten(INS_REIHE, env, { verschmelzen: Q.get('verschmelzen') !== '0' });
 for (const it of insekten.list) it.home.y += height(it.home.x, it.home.z), it.turn.position.y = it.home.y;
 if (mitInsekten) spiel.add(insekten.group);
 const sonne = new THREE.DirectionalLight(0xffffff, 2.2);

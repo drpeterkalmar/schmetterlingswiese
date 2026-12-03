@@ -7,6 +7,7 @@ import { buildBumblebee } from './insektenwelt/bumblebee.js';
 import { buildHoneybee } from './insektenwelt/honeybee.js';
 import { buildLadybird } from './insektenwelt/ladybird.js';
 import { buildDragonfly } from './insektenwelt/dragonfly.js';
+import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 
 export const ARTEN = [
   { id: 'monarch', name: 'Monarchfalter', bau: buildMonarchButterfly, groesse: 0.55, flug: 9 },
@@ -49,6 +50,53 @@ function spieltauglich(group, stats) {
   });
 }
 
+/**
+ * Draw-Calls sparen: alle starren Teile (alles außer den Flügeln, die schlagen) je Material zu einem Mesh verschmelzen.
+ * Der Spender baut jede Art aus 50–290 Einzel-Meshes (Beinglieder, Fühlerringe, Härchen …).
+ */
+function zusammenfassen(model) {
+  const root = model.group;
+  root.updateMatrixWorld(true);
+  // je Flügel-Gelenk (schlägt) und für den starren Rest getrennt verschmelzen, jeweils im eigenen Raum des Knotens
+  const knoten = [...(model.rig?.wings || []).map((w) => w.pivot), root];
+  const vergeben = new Set();
+  let vorher = 0, nachher = 0;
+  for (const k of knoten) {
+    const inv = new THREE.Matrix4().copy(k.matrixWorld).invert();
+    const gruppen = new Map();
+    const weg = [];
+    k.traverse((o) => {
+      if (!o.isMesh || vergeben.has(o) || Array.isArray(o.material)) return;
+      if (k === root && knoten.some((w) => w !== root && isUnder(o, w))) return;
+      const g = o.geometry;
+      const sig = Object.keys(g.attributes).sort().join(',') + (g.index ? '|i' : '|n');
+      const key = o.material.uuid + '|' + sig;
+      if (!gruppen.has(key)) gruppen.set(key, { mat: o.material, list: [] });
+      const gg = g.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+      for (const a of Object.keys(gg.morphAttributes)) delete gg.morphAttributes[a];
+      gruppen.get(key).list.push(gg);
+      weg.push(o);
+      vergeben.add(o);
+    });
+    for (const { mat, list } of gruppen.values()) {
+      const merged = list.length > 1 ? mergeGeometries(list, false) : list[0];
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, mat);
+      mesh.renderOrder = mat.transparent ? 2 : 0;
+      k.add(mesh);
+      vergeben.add(mesh);
+      nachher++;
+    }
+    for (const o of weg) o.parent && o.parent.remove(o);
+    vorher += weg.length;
+  }
+  return { vorher, nachher };
+}
+function isUnder(o, k) {
+  for (let p = o.parent; p; p = p.parent) if (p === k) return true;
+  return false;
+}
+
 /** Ein sanftes Himmel-/Boden-Umgebungslicht für die glänzenden Panzer (sonst spiegeln sie schwarz). */
 export function umgebung(renderer, himmel = new THREE.Color(0.55, 0.7, 0.95), boden = new THREE.Color(0.2, 0.3, 0.12)) {
   const w = 64, h = 32, d = new Uint8Array(w * h * 4);
@@ -75,7 +123,7 @@ export function umgebung(renderer, himmel = new THREE.Color(0.55, 0.7, 0.95), bo
  * @param plaetze [{x, y, z, yaw}] in Spielkoordinaten (Mitte des Schwebens), je Art einer
  * @param envMap Umgebungslicht (scene.environment gilt hier nicht, die Wiese hat keine three-Lichter)
  */
-export function baueInsekten(plaetze, envMap) {
+export function baueInsekten(plaetze, envMap, { verschmelzen = true } = {}) {
   const group = new THREE.Group();
   const stats = { meshes: 0, dreiecke: 0, transmission: 0, ms: 0, arten: [] };
   const list = [];
@@ -84,6 +132,7 @@ export function baueInsekten(plaetze, envMap) {
     const t0 = performance.now();
     const model = A.bau();
     const vor = { meshes: stats.meshes, dreiecke: stats.dreiecke };
+    const zf = verschmelzen ? zusammenfassen(model) : null;
     spieltauglich(model.group, stats);
     model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && 'envMap' in m) { m.envMap = envMap; m.envMapIntensity = 0.8; } });
     const holder = new THREE.Group(); // Spender-Achsen: +X vorn, +Y oben, +Z rechts → Spiel: vorn = +Z
@@ -99,7 +148,7 @@ export function baueInsekten(plaetze, envMap) {
     group.add(turn);
     const ms = performance.now() - t0;
     stats.ms += ms;
-    stats.arten.push({ id: A.id, dreiecke: Math.round(stats.dreiecke - vor.dreiecke), meshes: stats.meshes - vor.meshes, ms: Math.round(ms) });
+    stats.arten.push({ id: A.id, dreiecke: Math.round(stats.dreiecke - vor.dreiecke), meshes: stats.meshes - vor.meshes, ms: Math.round(ms), verschmolzen: zf });
     list.push({ A, model, turn, home: new THREE.Vector3(P.x, P.y, P.z), ph: i * 1.7, yaw0: P.yaw ?? 0 });
   });
   return {
