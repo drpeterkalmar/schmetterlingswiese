@@ -61,7 +61,7 @@ const RINGE = {
 const ringe = RINGE[S.ringe];
 if (ringe) for (const r of RINGS) Object.assign(r, ringe[r.name] || {});
 const aktiveRinge = RINGS.filter((r) => r.tiles > 0);
-const hour0 = Q.has('stunde') ? Number(Q.get('stunde')) : 15.5;
+let hour0 = Q.has('stunde') ? Number(Q.get('stunde')) : 15.5;
 const foto = Q.get('foto');
 
 // ---- Renderer -----------------------------------------------------------------------------------------------
@@ -101,7 +101,46 @@ const floorJob = offThread({ job: 'floor', size: S.boden }, () => ({ pixels: pai
 await stage('Himmel wird gemalt …');
 
 const groundTextures = loadGroundTextures(renderer, './assets/textures/');
-const skyParts = createSkyParts(renderer, { cloudSize: S.wolken, cloudSteps: S.schritte, liveClouds: !!S.wolkenLive, backdropWidth: S.berge });
+// Himmel: entweder wie im Spender beim Laden gemalt (Wolken: Raymarching in eine Würfelkarte, Berge: Streifen), oder
+// ?himmel=<Name> = einmal auf dem rog gebacken (tal/tools/backen.py) und als gzip-Rohdaten mitgeliefert
+const himmelName = Q.get('himmel');
+const gesehen = new Set(); // Render-Ziele, in die der Spender malt (für das Backen)
+const setRT = renderer.setRenderTarget.bind(renderer);
+if (Q.has('backen')) renderer.setRenderTarget = (t, ...a) => { if (t) gesehen.add(t); return setRT(t, ...a); };
+async function ladeGz(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('fehlt: ' + url);
+  const ds = r.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(ds).arrayBuffer());
+}
+async function gebackenerHimmel(name) {
+  const base = './assets/himmel/' + name + '/';
+  const meta = await (await fetch(base + 'meta.json')).json();
+  const [W, H] = meta.berge, C = meta.wolken;
+  const berge = await Promise.all([0, 1, 2].map(async (i) => {
+    const t = new THREE.DataTexture(await ladeGz(base + 'berge' + i + '.bin.gz'), W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+    return t;
+  }));
+  const faces = await Promise.all([0, 1, 2, 3, 4, 5].map(async (f) => {
+    const d = f === 3 ? new Uint8Array(C * C * 4) : await ladeGz(base + 'wolken' + f + '.bin.gz');
+    const t = new THREE.DataTexture(d, C, C, THREE.RGBAFormat, THREE.UnsignedByteType);
+    return t;
+  }));
+  const cube = new THREE.CubeTexture(faces);
+  cube.format = THREE.RGBAFormat; cube.type = THREE.UnsignedByteType; cube.generateMipmaps = false;
+  cube.minFilter = cube.magFilter = THREE.LinearFilter; cube.needsUpdate = true;
+  const nichts = () => {};
+  return {
+    meta,
+    clouds: { texture: cube, uniforms: {}, setLight: nichts, drawAll: nichts, update: nichts, compile: async () => {} },
+    backdrop: { textures: berge, el: meta.el, paint: nichts, compile: async () => {} },
+    drawn: Number.NaN,
+    light: nichts,
+  };
+}
+const skyParts = himmelName ? await gebackenerHimmel(himmelName) : createSkyParts(renderer, { cloudSize: S.wolken, cloudSteps: S.schritte, liveClouds: !!S.wolkenLive, backdropWidth: S.berge });
+if (himmelName) timings.himmelGeladenMs = Math.round(performance.now() - T0);
 function gpuDone() {
   const gl = renderer.getContext();
   const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -112,6 +151,7 @@ function gpuDone() {
   });
 }
 const skyReady = (async () => {
+  if (himmelName) { hour0 = skyParts.meta.stunde; return; }
   const from = performance.now();
   await skyParts.clouds.compile();
   await skyParts.backdrop.compile();
@@ -172,6 +212,10 @@ mark('bau');
 // darunter → einzelne dunkle Punkte. Abhilfe: Ferne schreibt 0,5 (bleibt < 0,6 = ungemalt); ohne MSAA schreiben die
 // Laubkarten volles Alpha und schneiden bei 0,5 ab.
 const punkteAlt = Q.get('punkte') === 'alt';
+if (himmelName) {
+  const alt = 'vec4 c = texture(tClouds, d);';
+  if (sky.mesh.material.fragmentShader.includes(alt)) { sky.mesh.material.fragmentShader = sky.mesh.material.fragmentShader.replace(alt, alt + ' c.rgb *= 2.0; // TAL: gebacken mit halber Helligkeit'); sky.mesh.material.needsUpdate = true; }
+}
 function patchShader(m, alt, neu) {
   if (!m.fragmentShader.includes(alt)) { console.warn('TAL-Patch nicht gefunden:', alt.slice(0, 40)); return false; }
   m.fragmentShader = m.fragmentShader.replace(alt, neu); m.needsUpdate = true; return true;
@@ -407,7 +451,59 @@ function zaehle() {
   scene.traverse((o) => { if (o.isMesh && o.visible) r.meshes++; });
   return r;
 }
+// Backen: Berge (3 RGBA8-Bilder, stundenunabhängig) und Wolken (5 Würfelseiten, für diese Stunde belichtet) auslesen,
+// gzip-komprimiert als Base64 zurückgeben (tal/tools/backen.py schreibt sie nach tal/assets/himmel/<Name>/)
+async function backen() {
+  renderer.setRenderTarget = setRT;
+  const cubeRT = [...gesehen].find((t) => t.isWebGLCubeRenderTarget);
+  const backRT = [...gesehen].find((t) => t.textures && t.textures.length === 3);
+  if (!cubeRT || !backRT) throw new Error('Render-Ziele nicht gefunden (?backen fehlt?)');
+  const gz = async (u8) => {
+    const blob = await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    const b = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  const out = { meta: { stunde: sky.hour, berge: [backRT.width, backRT.height], wolken: cubeRT.width, el: skyParts.backdrop.el, stufe, quelle: 'Painted Valley backdrop.js/clouds.js, gebacken mit tal/tools/backen.py' }, dateien: {} };
+  for (let i = 0; i < 3; i++) {
+    const buf = new Uint8Array(backRT.width * backRT.height * 4);
+    renderer.readRenderTargetPixels(backRT, 0, 0, backRT.width, backRT.height, buf, undefined, i);
+    out.dateien['berge' + i + '.bin.gz'] = await gz(buf);
+  }
+  const C = cubeRT.width;
+  const copyRT = new THREE.WebGLRenderTarget(C, C, { type: THREE.UnsignedByteType, depthBuffer: false });
+  const mat = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false,
+    uniforms: { tC: { value: cubeRT.texture }, uFace: { value: 0 } },
+    vertexShader: 'out vec2 vUv; void main(){ vUv = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `precision highp float; precision highp samplerCube; uniform samplerCube tC; uniform int uFace; in vec2 vUv; layout(location = 0) out vec4 outC;
+      vec3 faceDir(vec2 st) {
+        if (uFace == 0) return vec3(1.0, -st.y, -st.x);
+        if (uFace == 1) return vec3(-1.0, -st.y, st.x);
+        if (uFace == 2) return vec3(st.x, 1.0, st.y);
+        if (uFace == 3) return vec3(st.x, -1.0, -st.y);
+        if (uFace == 4) return vec3(st.x, -st.y, 1.0);
+        return vec3(-st.x, -st.y, -1.0);
+      }
+      void main() { vec4 c = texture(tC, normalize(faceDir(vUv))); outC = vec4(c.rgb * 0.5, c.a); }`,
+  });
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const m = new THREE.Mesh(tri, mat); m.frustumCulled = false;
+  const sc = new THREE.Scene(); sc.add(m);
+  const cam = new THREE.Camera();
+  for (const f of [0, 1, 2, 4, 5]) {
+    mat.uniforms.uFace.value = f;
+    renderer.setRenderTarget(copyRT); renderer.render(sc, cam); renderer.setRenderTarget(null);
+    const buf = new Uint8Array(C * C * 4);
+    renderer.readRenderTargetPixels(copyRT, 0, 0, C, C, buf);
+    out.dateien['wolken' + f + '.bin.gz'] = await gz(buf);
+  }
+  copyRT.dispose(); mat.dispose(); tri.dispose();
+  return out;
+}
 window.__tal = {
+  backen,
   ready: true, stufe, S, timings, renderer, scene, camera, field, frame, sky, trees, farWoods, player, tiere, insekten, G, THREE,
   ringe: aktiveRinge.map((r) => ({ name: r.name, tiles: r.tiles, fade: r.fade })), ort: { ...ORT, name: ortName },
   info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buffer: [renderer.getContext().drawingBufferWidth, renderer.getContext().drawingBufferHeight], skala: frame.scale, insekten: insekten.stats, ...zaehle() }),
