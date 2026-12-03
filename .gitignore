@@ -31,3 +31,7 @@ tests/shots/v30/*.png
 tests/shots/v31/*.png
 
 !tests/shots/v32/
+
+# Tal-Probe: große Fotos und Messrohdaten nicht einchecken (Pflichtfotos als JPG ≤ 300 KB)
+tal/fotos/**/*.png
+tal/out/
