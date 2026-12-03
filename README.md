@@ -149,6 +149,11 @@ Bericht: `V30_BERICHT.md`. Tests: `tests/node/test_kunstflug.mjs` (Bahn), `tests
 
 ## Changelog
 
+- **3.3.0 (03.12.2026) – Flug durchs gemalte Tal (Probe):** Neuer Knopf am Startbild. Er öffnet `tal/`: Die Spielfigur
+  fliegt mit der gewohnten Steuerung durch die Welt von „Painted Valley“ (gemalte Wiese, Dorf, Berge, Wolken), dazu Bärenbaby,
+  Capybara und fünf Insekten aus „Insect World“. Nur fliegen – Missionen, Werkstatt und Ton gibt es dort noch nicht. Oben
+  links geht es zurück ins Spiel, oben rechts schaltet „Bild: voll / sparsam“ die Grafikstufe um. Das Spiel selbst ist
+  unverändert. Messwerte, Fotos und der Plan für den vollen Umbau: `TAL_BERICHT.md`
 - **3.2.0 (20.11.2026) – Look nach „Crimson Loong“:** Luftperspektive mit zwei Medien (Wiesendunst + blaue Luft),
   Cumulus-Himmel im Himmels-Shader, Film-Grading (ACES, Split-Tone, S-Kurve, Vignette), Wake-Spur (Halme und Blüten
   federn hinter dem Falter nach), wärmeres Wiesengrün mit Halmfuß-Schatten und ziehenden Schattenfeldern, Abendband am
@@ -165,6 +170,11 @@ Bericht: `V30_BERICHT.md`. Tests: `tests/node/test_kunstflug.mjs` (Bahn), `tests
 ## Lizenz
 
 MIT – siehe [LICENSE](LICENSE). three.js: MIT (`lib/THREE_LICENSE.txt`).
+
+Herkunft „Flug durchs Tal“ (`tal/`): Welt und Zeichner stammen aus [Painted Valley](https://patch.gg/blendi/painted-valley)
+von Patch (Code MIT, Kunst CC0 1.0; unverändert unter `tal/ref/painted-valley/` mit `LICENSE` und `LICENCE-NOTES.md`,
+angepasste Kopien unter `tal/src/pv/`). Die Insekten stammen aus [Insect World](https://github.com/xr843/insect-world)
+von xr843 (MIT, `tal/src/insektenwelt/LICENSE`), nach reinem three.js übertragen. Einzelheiten: `tal/ref/HERKUNFT.md`.
 
 Herkunft v3.2-Look: Shader-Bausteine angepasst übernommen aus [crimson-loong](https://github.com/ChetasLua/crimson-loong)
 von ChetasLua (05_glsl Luftperspektive `clFog`, 80_post Grading mit ACES-Fit/Split-Tone/S-Kurve, 66_wake Idee der

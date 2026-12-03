@@ -158,11 +158,26 @@ p { margin: 6px 0; }
 .logo .bfly .s2 { vertical-align: bottom; animation-delay: .8s; }
 @keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.7) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
 .logo .bfly { font-size: clamp(54px, 14vw, 96px); display: inline-block; animation: flutter 1.6s ease-in-out infinite; }
+.talgo { margin: 14px auto 0; display: table; padding: 9px 20px; border-radius: 999px; font-weight: 900; font-size: clamp(15px, 3.8vw, 19px); color: #2c5a33;
+  background: #fffbe9; box-shadow: 0 4px 0 #b9d39a, 0 8px 20px rgba(40,90,50,.28); cursor: pointer; }
 .tapgo { margin-top: 34px; font-size: 22px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(120,40,100,.6); animation: breathe 1.6s ease-in-out infinite;
   padding: 10px 22px; border-radius: 999px; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .loadbar { margin-top: 18px; width: min(70vw, 320px); height: 12px; border-radius: 999px; background: rgba(255,255,255,.45); overflow: hidden; }
 .loadbar > div { height: 100%; width: 0; background: linear-gradient(90deg, #ff8fc2, #ffd23f); border-radius: 999px; transition: width .3s; }
 .loadtxt { margin-top: 8px; font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 6px rgba(120,40,100,.6); }
+/* v3.3: Titel im Querformat am Handy. Vorher lagen „Tippe …“ und der Ladebalken unter dem Bildrand (Schriftzug 362 px hoch bei
+   360 px Fensterhöhe, gemessen 740×360 und 915×412). Kleinerer Schriftzug; der Tal-Knopf sitzt dort oben rechts. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #title { padding-top: calc(var(--st) + 3dvh); padding-bottom: calc(var(--sb) + 3dvh); }
+  .logo .bfly { font-size: clamp(40px, 13dvh, 60px); }
+  .logo .t1 { font-size: clamp(34px, 13dvh, 56px); }
+  .logo .t2 { margin-top: 6px; font-size: 16px; }
+  .logo .neu { margin-top: 6px; font-size: 15px; padding: 5px 14px; }
+  .tapgo { margin-top: 8px; font-size: 19px; padding: 7px 20px; }
+  .loadbar { margin-top: 8px; }
+  .loadtxt { margin-top: 5px; }
+  .talgo { position: absolute; top: calc(var(--st) + 10px); right: calc(var(--sr) + 12px); margin: 0; font-size: 15px; padding: 8px 16px; }
+}
 
 /* Profile */
 .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }

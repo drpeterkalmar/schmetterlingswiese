@@ -57,6 +57,7 @@ export class UI {
     const app = this.app, P = app.progress;
     if (a !== 'noop') this.tap();
     switch (a) {
+      case 'tal': location.href = 'tal/index.html'; break;   // v3.3: eigene Seite (Probe), siehe tal/ und TAL_BERICHT.md
       case 'start': if (P.profiles.length === 0) this.show('newprofile'); else if (P.profiles.length === 1 && P.cur) this.show('map'); else this.show('profiles'); break;
       case 'profiles': this.show('profiles'); break;
       case 'pick': P.select(v); app.setLookFromProfile(); app.menuWorld(P.cur.lastWorld || 'wiese'); this.show('map'); break;
@@ -165,6 +166,7 @@ export class UI {
       <div class="logo"><div class="bfly"><i class="sp s1">✨</i>🦋<i class="sp s2">✨</i></div><div class="t1">Schmetterlings&shy;wiese</div><div class="t2">Fliegen · Sammeln · Tierbabys besuchen</div>
         <div class="neu">${DEKO ? 'Neu: Blumenwiese &amp; Lichtzauber!' : 'Neu: 8 Missionen pro Welt!'}</div></div>
       <div class="bottom"><div class="tapgo">👆 Tippe, um loszufliegen!</div>
+      <div class="talgo" data-a="tal">🏞️ Neu: Flug durchs gemalte Tal</div>
       <div class="loadbar" style="${k >= 1 ? 'opacity:0' : ''}"><div style="width:${Math.round(k * 100)}%"></div></div>
       <div class="loadtxt" style="${k >= 1 ? 'opacity:0' : ''}">🎵 Klänge werden gezaubert … ${Math.round(k * 100)} %</div></div>
     </div>`;

@@ -1,5 +1,5 @@
 // Service-Worker: offline spielbar, sauberes Cache-Busting über Inhalts-Hash (tools/update_sw.py)
-const VERSION = 'cacc17da02';
+const VERSION = '0190fcec33';
 const CACHE = 'schmetterlingswiese-' + VERSION;
 const ASSETS = [
   './',
@@ -66,6 +66,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/tal/') >= 0) return;   // v3.3 „Flug durchs Tal“: eigene Seite mit eigenen Dateien, nie aus dem Spiel-Cache
   if (req.mode === 'navigate') {
     e.respondWith(caches.match('index.html', { cacheName: CACHE }).then((r) => r || fetch(req)));
     return;

@@ -23,15 +23,15 @@ Abschnitt 3.
 
 | Foto | Datei | Format | Bildprüfer |
 |---|---|---|---|
-| a – Schmetterling von hinten, Dorf + Berge | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/a_flug_hinten.jpg` | 1280×720, hoch | 6/10 (Landschaft 8–9) |
-| b – Nahaufnahme | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/b_nah.jpg`, mit Tal-Licht `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/b_nah_tallicht.jpg` | 1280×720, hoch | 6 / 6,5 |
-| c – Bärenbaby + Capybara | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/c_baer_capybara.jpg` | 1280×720, hoch | 6/10 |
-| d – Insect-World-Insekten nah | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/d_insekten.jpg` | 1280×720, hoch | 4/10 |
-| e – Abend 19:42 / 20:12 | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/e_abend.jpg`, `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/e_abend_2012.jpg` | 1280×720, hoch | 4/10 als Abend (beide) |
-| f – dieselbe Szene je Stufe | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/f_stufe_hoch_1280.jpg` … `_mittel_`, `_niedrig_`, `_handy_1280.jpg`, Raster `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/f_stufen_2x2.jpg` | 1280×720 | hoch 9 · mittel 8,5 · niedrig 7,5 · handy 6 |
-| f – je Stufe im Handyformat | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/f_stufe_hoch_handyformat.jpg` … `_handy_handyformat.jpg`, Raster `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/f_stufen_handyformat_2x2.jpg` | 844×390, dpr 1,5, Touch | hoch 8 · mittel 8 · niedrig 7 · handy 6 |
-| g – Handyformat mit Touch-Emulation | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/g_handyformat_touch_stufe_handy.jpg` (eingefroren), `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/g_handy_touch_flug.jpg` (Spielmodus) | 844×390, dpr 1,5, Touch | Tal 7/10 gegen Wiese heute 5,5/10 |
-| Vergleich: Wiese heute im Flug | `/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/wiese_heute_flug_1280.jpg` | 1280×720 | – |
+| a – Schmetterling von hinten, Dorf + Berge | `tal/fotos/a_flug_hinten.jpg` | 1280×720, hoch | 6/10 (Landschaft 8–9) |
+| b – Nahaufnahme | `tal/fotos/b_nah.jpg`, mit Tal-Licht `tal/fotos/b_nah_tallicht.jpg` | 1280×720, hoch | 6 / 6,5 |
+| c – Bärenbaby + Capybara | `tal/fotos/c_baer_capybara.jpg` | 1280×720, hoch | 6/10 |
+| d – Insect-World-Insekten nah | `tal/fotos/d_insekten.jpg` | 1280×720, hoch | 4/10 |
+| e – Abend 19:42 / 20:12 | `tal/fotos/e_abend.jpg`, `tal/fotos/e_abend_2012.jpg` | 1280×720, hoch | 4/10 als Abend (beide) |
+| f – dieselbe Szene je Stufe | `tal/fotos/f_stufe_hoch_1280.jpg` … `_mittel_`, `_niedrig_`, `_handy_1280.jpg`, Raster `tal/fotos/f_stufen_2x2.jpg` | 1280×720 | hoch 9 · mittel 8,5 · niedrig 7,5 · handy 6 |
+| f – je Stufe im Handyformat | `tal/fotos/f_stufe_hoch_handyformat.jpg` … `_handy_handyformat.jpg`, Raster `tal/fotos/f_stufen_handyformat_2x2.jpg` | 844×390, dpr 1,5, Touch | hoch 8 · mittel 8 · niedrig 7 · handy 6 |
+| g – Handyformat mit Touch-Emulation | `tal/fotos/g_handyformat_touch_stufe_handy.jpg` (eingefroren), `tal/fotos/g_handy_touch_flug.jpg` (Spielmodus) | 844×390, dpr 1,5, Touch | Tal 7/10 gegen Wiese heute 5,5/10 |
+| Vergleich: Wiese heute im Flug | `tal/fotos/wiese_heute_flug_1280.jpg` | 1280×720 | – |
 
 Befunde aus den Stufenfotos [belegt: Fotos f + Bildprüfer]: Keine Stufe ist leer oder kaputt. `hoch` und `mittel` sind
 kaum zu unterscheiden. `handy` fällt sichtbar ab: weicher (intern 844×390, hochskaliert), **sichtbare Grasgrenze** im

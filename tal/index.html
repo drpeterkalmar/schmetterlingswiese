@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Schmetterlingswiese im Tal – Probe</title>
+<title>Schmetterlingswiese – Flug durchs Tal</title>
 <!-- Probe des Branches tal: Welt und Zeichner aus Painted Valley (MIT, Patch; Kunst CC0), Spielfigur, Flugsteuerung und
      Kamera aus der Schmetterlingswiese (unverändert), Insekten aus Insect World (MIT, xr843). Kein Service-Worker,
      kein Manifest: die Probe darf die Caches des Live-Spiels nicht berühren. -->
+<script>
+  (function () {
+    var u = new URL(location.href), q = u.searchParams.get('q'), gemerkt = null;
+    try { gemerkt = localStorage.getItem('tal_stufe'); } catch (e) {}
+    if (!q) { q = (gemerkt === 'handy' || gemerkt === 'mittel') ? gemerkt : 'mittel'; u.searchParams.set('q', q); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+    window.__talStufe = q;
+  })();
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -24,18 +32,38 @@
     background: rgba(255, 255, 255, 0.82); color: #3a4a2a; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15); }
   #herkunft { position: fixed; left: 8px; bottom: 6px; color: rgba(255, 255, 255, 0.85); font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
   body.foto #herkunft { display: none; }
+  #leiste { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 5; }
+  #leiste a, #leiste button { pointer-events: auto; font: 700 14px system-ui, sans-serif; color: #2c5a33; background: rgba(255, 251, 233, 0.9); border: 0; border-radius: 999px;
+    padding: 8px 14px; text-decoration: none; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); -webkit-tap-highlight-color: transparent; }
+  body.foto #leiste { display: none; }
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="touch"></div>
 <div id="laden">Tal wird gemalt …</div>
+<div id="leiste"><a href="../" id="zurueck">← Spiel</a><button id="stufe" type="button">Bild: voll</button></div>
 <div id="herkunft">Probe · Tal: Painted Valley (Patch, MIT/CC0) · Insekten: Insect World (xr843, MIT)</div>
 <script>
   window.__errors = [];
   addEventListener('error', function (e) { __errors.push(String(e.message || e)); });
   addEventListener('unhandledrejection', function (e) { __errors.push('Promise: ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
   if (new URLSearchParams(location.search).has('foto')) document.body.classList.add('foto');
+  // Bild voll (Stufe mittel) oder sparsam (Stufe handy); die Wahl bleibt auf dem Gerät gemerkt
+  (function () {
+    var b = document.getElementById('stufe'), q = window.__talStufe, sparsam = q === 'handy' || q === 'niedrig';
+    b.textContent = sparsam ? 'Bild: sparsam' : 'Bild: voll';
+    function wechsel(e) {
+      e.preventDefault(); e.stopPropagation();
+      var neu = sparsam ? 'mittel' : 'handy', u = new URL(location.href);
+      try { localStorage.setItem('tal_stufe', neu); } catch (x) {}
+      u.searchParams.set('q', neu); location.replace(u.pathname + u.search);
+    }
+    b.addEventListener('click', wechsel);
+    ['pointerdown', 'touchstart'].forEach(function (t) {
+      document.getElementById('leiste').addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+  })();
 </script>
 <script type="module" src="./src/tal.js"></script>
 </body>
