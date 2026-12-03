@@ -1,9 +1,10 @@
 [
  {
-  "name": "tal_handy_gebacken_D",
-  "url": "tal/index.html?q=handy&himmel=handy_1530&foto=a",
-  "fps": 4,
-  "runden": 3,
+  "name": "tal_mittel_gebacken_D",
+  "url": "tal/index.html?q=mittel&himmel=mittel_1530&foto=a",
+  "fps": 2.6,
+  "messungen": 1,
+  "runden": 1,
   "foto": true,
   "settle": 1200,
   "timeout": 150,
@@ -15,18 +16,19 @@
   "mobile": false
  },
  {
-  "name": "tal_handy_gebacken_H",
-  "url": "tal/index.html?q=handy&himmel=handy_1530&foto=g",
-  "fps": 4,
-  "runden": 3,
+  "name": "tal_mittel_ohne_D",
+  "url": "tal/index.html?q=mittel&foto=a",
+  "fps": 2.6,
+  "messungen": 1,
+  "runden": 1,
   "foto": true,
   "settle": 1200,
   "timeout": 150,
   "size": [
-   844,
-   390
+   1280,
+   720
   ],
-  "dpr": 3,
-  "mobile": true
+  "dpr": 1,
+  "mobile": false
  }
 ]

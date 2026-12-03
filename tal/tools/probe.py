@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """Tal-Probe auf dem Rechner mit Grafikkarte (rog): eigener HTTP-Server über dem Arbeitsbaum, Fotos, Bildraten,
-Startzeit, Downloadgröße. Aufruf (im Arbeitsbaum): python tal/tools/probe.py jobs.json ausgabeordner [--runden 3]
+Startzeit, Downloadgröße, Hänger-Diagnose. Aufruf (im Arbeitsbaum): python tal/tools/probe.py jobs.json ausgabeordner
 
 jobs.json = [{"name", "url" (relativ zum Arbeitsbaum, z. B. "tal/index.html?q=hoch&foto=a"), "size":[w,h], "dpr":1,
-              "mobile":false, "settle":ms, "fps":sek (0 = keine Messung), "runden":n (Seitenaufrufe, Median),
-              "pre":"JS vor dem Foto", "wait":"JS-Bedingung", "timeout":s, "foto":true}]
-Messregeln: vsync aus (--disable-gpu-vsync, --disable-frame-rate-limit), gl.finish() je Bild, je Messung n Aufrufe →
-Median. Vor jedem Aufruf wird geprüft, ob ein anderer Headless-Chromium läuft (dann warten, höchstens 5 min).
+              "mobile":false, "settle":ms, "fps":sek (Messfenster, 0 = keine Messung), "messungen":n (Fenster je
+              Seitenaufbau, Median), "fenster":[[name, js], ...] (statt messungen: je Fenster vorher js ausführen,
+              z. B. A/B-Wechsel eines Hebels zur Laufzeit), "start_fenster":true (ein Fenster direkt nach dem Laden),
+              "runden":n (Seitenaufbauten), "pre":"JS vor dem Foto", "wait":"JS-Bedingung", "timeout":s,
+              "foto":true, "touch":[[x, y, ms], ...] (CDP-Touch, danach "post"), "post":"JS-Ausdruck"}]
+
+Schonregeln für den rog (nach dem Ausfall am 03.12. 17:37): ein Messfenster mit vsync aus dauert höchstens 3 s
+(0,4 s Anlauf + höchstens 2,6 s Messung); zwischen den Fenstern steht die Zeichenschleife still (Tal: __tal.stop(),
+andere Seiten: CDP Page.setWebLifecycleState frozen) und der Rechner hat `pause` s Ruhe. Mehrere Fenster je
+Seitenaufbau statt vieler Seitenaufbauten; je Seitenaufbau ein frischer Browser.
+Messregeln: vsync aus (--disable-gpu-vsync, --disable-frame-rate-limit), gl.finish() je Bild.
 """
 import functools, http.server, json, os, socketserver, statistics, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
@@ -14,19 +21,36 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 # rog (Windows, AMD-Radeon): echte Grafikkarte über ANGLE/D3D11, vsync aus. Anderswo (Server ohne Grafikkarte):
 # SwiftShader – nur für Fehlersuche und Bildaufbau, NICHT für Bildraten.
-BROWSER_ARGS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] if os.name == 'nt' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) + ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio']
+BROWSER_ARGS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] if os.name == 'nt' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) + ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio', '--enable-precise-memory-info']
+FENSTER_MAX = 2.6  # s Messung (+ 0,4 s Anlauf) = höchstens 3 s am Stück
 
-MEASURE = r"""async (sec)=>{
- const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
+# Ein Messfenster: Anlauf (verworfen), dann je Bild gl.finish() und Zeitstempel. Für jeden Hänger (> 50 ms) wird
+# festgehalten, wo die Zeit blieb: tick = Rechenzeit der Spielschleife (Haupt-Thread), finish = Warten auf die
+# Grafikkarte, rest = außerhalb von beidem (Browser/Compositor/GPU-Prozess vor dem Bild, Speicherbereinigung zwischen
+# Aufgaben); neue_programme = in diesem Bild neu übersetzte Shader; heap_mb = Änderung des JS-Speichers.
+MEASURE = r"""async ([sec, warm])=>{
+ const T=window.__tal, R=(T&&T.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
  const c=R?R.getContext():null;
- if(window.__tal&&__tal.tz) __tal.tz.length=0;
- const t=[];let last=performance.now();const t0=last;const end=last+sec*1000;
- await new Promise(d=>{const f=()=>{c&&c.finish();const n=performance.now();t.push(n-last);last=n;n<end?requestAnimationFrame(f):d()};requestAnimationFrame(f)});
+ const prog=()=>R&&R.info&&R.info.programs?R.info.programs.length:-1;
+ const heap=()=>performance.memory?performance.memory.usedJSHeapSize/1048576:0;
+ const lt=[];let po=null;try{po=new PerformanceObserver(l=>{for(const e of l.getEntries())lt.push([e.startTime,e.duration])});po.observe({type:'longtask'})}catch(e){}
+ await new Promise(d=>{const e=performance.now()+warm*1000;const f=()=>{c&&c.finish();performance.now()<e?requestAnimationFrame(f):d()};requestAnimationFrame(f)});
+ if(T&&T.tz) T.tz.length=0;
+ const t=[],H=[];let last=performance.now();const t0=last;const end=last+sec*1000;let p0=prog(),pa=p0,h0=heap(),ha=h0,nz=0;
+ await new Promise(d=>{const f=()=>{const a=performance.now();c&&c.finish();const n=performance.now();const dt=n-last;t.push(dt);
+   let tick=null;if(T&&T.tz){if(T.tz.length>nz)tick=T.tz[T.tz.length-1];nz=T.tz.length}
+   const p1=prog(),h1=heap();
+   if(dt>50&&H.length<12){const fin=n-a;H.push({bei_ms:Math.round(last-t0),ms:Math.round(dt),tick:tick==null?null:+tick.toFixed(1),finish:+fin.toFixed(1),rest:Math.round(dt-fin-(tick||0)),neue_programme:p1-p0,heap_mb:+(h1-h0).toFixed(1)})}
+   p0=p1;h0=h1;last=n;n<end?requestAnimationFrame(f):d()};requestAnimationFrame(f)});
+ if(po)po.disconnect();
  const ges=last-t0;const s=t.slice().sort((a,b)=>a-b);const m=ges/t.length;
  const h=t.filter(x=>x>50);const hs=h.reduce((a,b)=>a+b,0);
- const r={fps:+(1000/m).toFixed(1),p50:+s[s.length>>1].toFixed(2),p90:+s[Math.floor(s.length*.9)].toFixed(2),p99:+s[Math.floor(s.length*.99)].toFixed(2),max:+s[s.length-1].toFixed(1),frames:t.length,
-  haenger:h.length,haenger_ms:Math.round(hs),fps_ohne_haenger:+((t.length-h.length)/((ges-hs)/1000)).toFixed(1),puffer:c?[c.drawingBufferWidth,c.drawingBufferHeight]:null};
- if(window.__tal&&__tal.tz&&__tal.tz.length){const z=__tal.tz.slice().sort((a,b)=>a-b);r.tick_p50=+z[z.length>>1].toFixed(2);r.tick_max=+z[z.length-1].toFixed(1);}
+ const r={fps:+(1000/m).toFixed(1),p50:+s[s.length>>1].toFixed(2),p90:+s[Math.floor(s.length*.9)].toFixed(2),p99:+s[Math.floor(s.length*.99)].toFixed(2),max:+s[s.length-1].toFixed(1),frames:t.length,sek:+(ges/1000).toFixed(2),
+  haenger:h.length,haenger_ms:Math.round(hs),fps_ohne_haenger:+((t.length-h.length)/Math.max(1e-3,(ges-hs)/1000)).toFixed(1),puffer:c?[c.drawingBufferWidth,c.drawingBufferHeight]:null,
+  haenger_liste:H,programme_neu:prog()-pa,heap_mb:+(heap()-ha).toFixed(1),programme:prog(),
+  longtasks:lt.filter(x=>x[0]+x[1]>=t0&&x[0]<=last).map(x=>[Math.round(x[0]-t0),Math.round(x[1])]).slice(0,12)};
+ if(T&&T.tz&&T.tz.length){const z=T.tz.slice().sort((a,b)=>a-b);r.tick_p50=+z[z.length>>1].toFixed(2);r.tick_p99=+z[Math.floor(z.length*.99)].toFixed(2);r.tick_max=+z[z.length-1].toFixed(1);}
+ if(T&&T.info){const i=T.info();r.calls=i.calls;r.tris=i.tris;}
  return r}"""
 DOWNLOAD = r"""(()=>{const e=performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation'));
  let tr=0,body=0;const big=[];for(const r of e){tr+=r.transferSize||0;body+=r.decodedBodySize||r.encodedBodySize||0;big.push([r.name.replace(location.origin,''),r.decodedBodySize||0])}
@@ -34,6 +58,7 @@ DOWNLOAD = r"""(()=>{const e=performance.getEntriesByType('resource').concat(per
 RENDERER = r"""(()=>{try{const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
  const g=R?R.getContext():document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');
  return (e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?')+(g.getExtension('KHR_parallel_shader_compile')?'':' [ohne KHR_parallel_shader_compile]')+(g.isContextLost()?' [VERLOREN]':'')}catch(x){return 'Fehler '+x}})()"""
+BILDER = "(window.__tal&&__tal.tz?__tal.tz.length:0)+(window.__app&&__app.frames||0)"
 
 
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -89,6 +114,60 @@ def warte_frei(eigene=0):
     return -1
 
 
+class Schleife:
+    """Zeichenschleife anhalten/fortsetzen: Tal über __tal.stop/start, andere Seiten über CDP (Seite einfrieren)."""
+
+    def __init__(self, pg, cx):
+        self.pg, self.cdp, self.tal = pg, None, pg.evaluate('!!(window.__tal && __tal.start)')
+        if not self.tal:
+            try:
+                self.cdp = cx.new_cdp_session(pg)
+            except Exception:
+                self.cdp = None
+
+    def stop(self):
+        if self.tal:
+            self.pg.evaluate('__tal.stop()')
+        elif self.cdp:
+            try:
+                self.cdp.send('Page.setWebLifecycleState', {'state': 'frozen'})
+            except Exception:
+                pass
+
+    def weiter(self):
+        if self.tal:
+            self.pg.evaluate('__tal.start()')
+        elif self.cdp:
+            try:
+                self.cdp.send('Page.setWebLifecycleState', {'state': 'active'})
+            except Exception:
+                pass
+
+
+def fenster(pg, sch, sek, js=None):
+    sch.weiter()
+    if js:
+        pg.evaluate('(()=>{' + js + '})()')
+    try:
+        m = pg.evaluate(MEASURE, [min(sek, FENSTER_MAX), 0.4])
+    finally:
+        sch.stop()
+    return m
+
+
+def zusammen(ms):
+    """Median über Messfenster (Bilder/s, p50, p99, ...)."""
+    out = {}
+    for k in ('fps', 'p50', 'p90', 'p99', 'max', 'fps_ohne_haenger', 'tick_p50', 'tick_p99', 'calls', 'tris'):
+        v = [m[k] for m in ms if isinstance(m.get(k), (int, float))]
+        out[k] = statistics.median(v) if v else None
+    out['haenger'] = sum(m.get('haenger', 0) for m in ms)
+    out['frames'] = sum(m.get('frames', 0) for m in ms)
+    out['puffer'] = next((m.get('puffer') for m in ms if m.get('puffer')), None)
+    out['fps_alle'] = [m.get('fps') for m in ms]
+    return out
+
+
 def main():
     jobs = json.load(open(sys.argv[1], encoding='utf-8'))
     out = sys.argv[2]
@@ -99,22 +178,21 @@ def main():
     if '--nur' in sys.argv:
         nur = set(sys.argv[sys.argv.index('--nur') + 1].split(','))
         jobs = [j for j in jobs if j['name'] in nur]
-    runden_default = int(sys.argv[sys.argv.index('--runden') + 1]) if '--runden' in sys.argv else 1
     os.makedirs(out, exist_ok=True)
     srv = Server(('127.0.0.1', 0), functools.partial(Leise, directory=ROOT))
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = 'http://127.0.0.1:%d/' % port
     res = []
+    t_lauf = time.time()
     print(json.dumps({'vorab_gewartet_s': warte_frei()}), flush=True)
     with sync_playwright() as p:
-        eigene = 0
         for j in jobs:
-            runden = j.get('runden', runden_default)
+            runden = j.get('runden', 1)
             r = {'name': j['name'], 'url': j['url'], 'size': j.get('size', [1280, 720]), 'dpr': j.get('dpr', 1), 'mobile': bool(j.get('mobile')), 'runden': []}
             for k in range(runden):
                 rr = {'console': []}
-                rr['gewartet_s'] = warte_frei(eigene)
+                rr['gewartet_s'] = warte_frei()
                 # je Aufruf ein frischer Browser: sonst sammelt der eine GPU-Prozess den Grafikspeicher aller Seiten an
                 # (erster Lauf: Kontextverlust und Rückfall auf Software-Zeichnen nach dem dritten Aufruf)
                 br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
@@ -135,27 +213,45 @@ def main():
                     rr['errors'] = pg.evaluate('window.__errors || []')
                     rr['gpu'] = pg.evaluate(RENDERER)
                     rr['timings'] = pg.evaluate('window.__tal ? __tal.timings : (window.__tg ? __tg.timings : null)')
+                    sch = Schleife(pg, cx)
                     if j.get('pre'):
                         try:
                             rr['pre'] = pg.evaluate('(async()=>{' + j['pre'] + '})()')
                         except Exception as e:
                             rr['pre'] = 'FEHLER ' + str(e)[:200]
-                    pg.wait_for_timeout(j.get('settle', 1500))
-                    if j.get('canvas_foto') and k == 0:
-                        # ohne Grafikkarte (SwiftShader): Bildschirm-Abgriff wartet ewig auf ein Bild, deshalb die
-                        # Zeichenfläche direkt auslesen (Seite mit ?bild = preserveDrawingBuffer)
-                        import base64
-                        url = pg.evaluate("(async()=>{__tal.stop(); __tal.einBild(); await new Promise(r=>setTimeout(r,50)); return document.getElementById('view').toDataURL('image/png');})()")
-                        f = os.path.join(out, j['name'] + '.png')
-                        open(f, 'wb').write(base64.b64decode(url.split(',', 1)[1]))
-                        rr['foto'] = f
-                    elif j.get('foto', True) and k == 0:
+                    sek = j.get('fps', 0)
+                    if sek and j.get('start_fenster', True):
+                        rr['start'] = fenster(pg, sch, sek)  # direkt nach dem Laden: Hänger beim Anlauf
+                        sch.weiter()
+                        pg.wait_for_timeout(300)
+                    else:
+                        pg.wait_for_timeout(j.get('settle', 1200))
+                    if j.get('foto', True) and k == 0:
                         f = os.path.join(out, j['name'] + '.png')
                         pg.screenshot(path=f)
                         rr['foto'] = f
-                    if j.get('fps', 0):
-                        pg.evaluate(MEASURE, 1.5)
-                        rr['fps'] = pg.evaluate(MEASURE, j['fps'])
+                    if j.get('touch'):
+                        cdp = cx.new_cdp_session(pg)
+                        zust = "window.__tal ? {yaw:+__tal.player.yaw.toFixed(3), y:+__tal.player.pos.y.toFixed(2), x:+__tal.player.pos.x.toFixed(2), z:+__tal.player.pos.z.toFixed(2)} : null"
+                        rr['touch'] = [{'vor': pg.evaluate(zust)}]
+                        for x, y, ms in j['touch']:
+                            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+                            pg.wait_for_timeout(ms)
+                            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+                            rr['touch'].append({'xy': [x, y], 'ms': ms, 'nach': pg.evaluate(zust)})
+                    sch.stop()
+                    if sek:
+                        liste = j.get('fenster') or [['m%d' % (i + 1), None] for i in range(j.get('messungen', 3))]
+                        rr['messungen'] = []
+                        for nm, js in liste:
+                            b0 = pg.evaluate(BILDER)
+                            pg.wait_for_timeout(int(j.get('pause', 1.5) * 1000))
+                            ruhe = pg.evaluate(BILDER) - b0  # Bilder während der Pause (0 = Schleife stand still)
+                            m = fenster(pg, sch, sek, js)
+                            m['name'], m['bilder_in_pause'] = nm, ruhe
+                            rr['messungen'].append(m)
+                            print(json.dumps({'job': j['name'], 'fenster': nm, 'fps': m.get('fps'), 'p50': m.get('p50'), 'p99': m.get('p99'), 'haenger': m.get('haenger'), 'calls': m.get('calls'), 'ruhe': ruhe}, ensure_ascii=True), flush=True)
+                        rr['fps'] = zusammen([m for m in rr['messungen'] if not j.get('fenster')] or rr['messungen'])
                     rr['info'] = pg.evaluate('window.__tal ? __tal.info() : null')
                     if k == 0:
                         rr['download'] = pg.evaluate(DOWNLOAD)
@@ -170,17 +266,14 @@ def main():
                     pass
                 rr['t'] = round(time.time() - t0, 1)
                 r['runden'].append(rr)
-                print(json.dumps({'name': j['name'], 'runde': k, 'wait': rr.get('wait'), 'bereit_s': rr.get('bereit_s'), 'gpu': (rr.get('gpu') or '')[:60], 'fps': rr.get('fps'), 'errors': rr.get('errors'), 'console': rr.get('console')[:3], 'fehler': rr.get('fehler')}, ensure_ascii=True), flush=True)
-            fl = [x['fps']['fps'] for x in r['runden'] if x.get('fps')]
-            p50 = [x['fps']['p50'] for x in r['runden'] if x.get('fps')]
-            bt = [x['bereit_s'] for x in r['runden'] if x.get('wait') == 'ok']
-            fo = [x['fps']['fps_ohne_haenger'] for x in r['runden'] if x.get('fps')]
-            r['median'] = {'fps_ohne_haenger': statistics.median(fo) if fo else None, 'fps': statistics.median(fl) if fl else None, 'p50_ms': statistics.median(p50) if p50 else None, 'bereit_s': statistics.median(bt) if bt else None, 'fps_alle': fl, 'bereit_alle': bt}
-            print(json.dumps({'name': j['name'], 'median': r['median']}, ensure_ascii=True), flush=True)
+                st = rr.get('start') or {}
+                print(json.dumps({'name': j['name'], 'runde': k, 'wait': rr.get('wait'), 'bereit_s': rr.get('bereit_s'), 'bereitMs': (rr.get('timings') or {}).get('bereitMs'), 'gpu': (rr.get('gpu') or '')[:60],
+                                  'fps': {x: (rr.get('fps') or {}).get(x) for x in ('fps', 'p50', 'p99', 'haenger', 'calls')}, 'start': {x: st.get(x) for x in ('fps', 'haenger', 'max')},
+                                  'errors': rr.get('errors'), 'console': rr.get('console')[:3], 'fehler': rr.get('fehler'), 't': rr['t']}, ensure_ascii=True), flush=True)
             res.append(r)
+            json.dump(res, open(os.path.join(out, 'bericht.json' if '--teil' not in sys.argv else 'bericht_teil%s.json' % sys.argv[sys.argv.index('--teil') + 1].replace('/', 'von')), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     srv.shutdown()
-    name = 'bericht.json' if '--teil' not in sys.argv else 'bericht_teil%s.json' % sys.argv[sys.argv.index('--teil') + 1].replace('/', 'von')
-    json.dump(res, open(os.path.join(out, name), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    print(json.dumps({'lauf_s': round(time.time() - t_lauf)}), flush=True)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,100 @@
+[
+ {
+  "name": "tal_hoch_H",
+  "url": "tal/index.html?q=hoch&foto=g",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true
+ },
+ {
+  "name": "tal_mittel_H",
+  "url": "tal/index.html?q=mittel&foto=g",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true
+ },
+ {
+  "name": "tal_niedrig_H",
+  "url": "tal/index.html?q=niedrig&foto=g",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true
+ },
+ {
+  "name": "tal_handy_H",
+  "url": "tal/index.html?q=handy&foto=g",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true
+ },
+ {
+  "name": "tal_handy_flug_H",
+  "url": "tal/index.html?q=handy",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true
+ },
+ {
+  "name": "wiese_flug_H",
+  "url": "index.html?nosw",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 800,
+  "timeout": 90,
+  "wait": "window.__game && window.__app && __app.frames > 40",
+  "size": [
+   844,
+   390
+  ],
+  "dpr": 1.5,
+  "mobile": true,
+  "pre": "__game.start('1-1','leicht'); await new Promise(r=>setTimeout(r,2500)); document.head.insertAdjacentHTML('beforeend','<style>#hud,#ui,#zones,#guide,#stick,#touch,#bShow{display:none!important}</style>'); return __game.state().game;"
+ }
+]

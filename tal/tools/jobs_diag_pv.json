@@ -1,59 +1,77 @@
 [
  {
-  "name": "diag_pv_low",
+  "name": "pv_low_D",
   "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&dpr=1&quality=low",
-  "size": [
-   1280,
-   720
-  ],
   "wait": "window.__tg && __tg.ready",
   "timeout": 90,
   "settle": 2000,
   "konsole": "alle",
-  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\nr.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\no.err=gl.getError();\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings;\nreturn o;",
-  "fps": 3
+  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\no.err0=gl.getError(); r.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings; o.keys=Object.keys(T).slice(0,40);\nreturn o;",
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
  },
  {
-  "name": "diag_pv_medium",
+  "name": "pv_low_paint2_D",
+  "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&dpr=1&quality=low&paint=2",
+  "wait": "window.__tg && __tg.ready",
+  "timeout": 90,
+  "settle": 2000,
+  "konsole": "alle",
+  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\no.err0=gl.getError(); r.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings; o.keys=Object.keys(T).slice(0,40);\nreturn o;",
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "pv_medium_paint0_D",
+  "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&dpr=1&quality=medium&paint=0",
+  "wait": "window.__tg && __tg.ready",
+  "timeout": 90,
+  "settle": 2000,
+  "konsole": "alle",
+  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\no.err0=gl.getError(); r.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings; o.keys=Object.keys(T).slice(0,40);\nreturn o;",
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "pv_medium_D",
   "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&dpr=1&quality=medium",
-  "size": [
-   1280,
-   720
-  ],
   "wait": "window.__tg && __tg.ready",
   "timeout": 90,
   "settle": 2000,
   "konsole": "alle",
-  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\nr.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\no.err=gl.getError();\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings;\nreturn o;"
+  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\no.err0=gl.getError(); r.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings; o.keys=Object.keys(T).slice(0,40);\nreturn o;",
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
  },
  {
-  "name": "diag_pv_low_handy",
+  "name": "pv_low_H",
   "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&quality=low",
+  "wait": "window.__tg && __tg.ready",
+  "timeout": 90,
+  "settle": 2000,
+  "konsole": "alle",
+  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\no.err0=gl.getError(); r.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings; o.keys=Object.keys(T).slice(0,40);\nreturn o;",
   "size": [
    844,
    390
   ],
-  "dpr": 3,
-  "mobile": true,
-  "wait": "window.__tg && __tg.ready",
-  "timeout": 60,
-  "settle": 2000,
-  "konsole": "alle",
-  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\nr.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\no.err=gl.getError();\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings;\nreturn o;"
- },
- {
-  "name": "diag_pv_medium_handy",
-  "url": "https://01a1cd64361b77aabb85b391ef0c6f09-production.patchusercontent.com/?nosound&quality=medium",
-  "size": [
-   844,
-   390
-  ],
-  "dpr": 3,
-  "mobile": true,
-  "wait": "window.__tg && __tg.ready",
-  "timeout": 60,
-  "settle": 2000,
-  "konsole": "alle",
-  "nach_foto": "const T=window.__tg; if(!T) return 'kein __tg'; const r=T.renderer, gl=r.getContext(), f=T.frame;\nconst o={buf:[gl.drawingBufferWidth,gl.drawingBufferHeight], lost: gl.isContextLost(), samples: f.rtScene.samples, rt:[f.rtScene.width,f.rtScene.height], dpr: devicePixelRatio, paint: f.paint};\nr.setRenderTarget(f.rtScene); o.fb=gl.checkFramebufferStatus(gl.FRAMEBUFFER); r.setRenderTarget(null);\no.err=gl.getError();\ntry{ const b=new Uint16Array(4); r.readRenderTargetPixels(f.rtScene,o.rt[0]>>1,o.rt[1]>>1,1,1,b); o.pxScene=Array.from(b).map(v=>+T.THREE.DataUtils.fromHalfFloat(v).toFixed(3));}catch(e){o.pxErr=String(e).slice(0,160)}\no.err2=gl.getError(); o.calls=r.info.render.calls; o.tris=r.info.render.triangles; o.timings=T.timings;\nreturn o;"
+  "dpr": 1.5,
+  "mobile": true
  }
 ]

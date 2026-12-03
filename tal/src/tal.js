@@ -68,6 +68,13 @@ const foto = Q.get('foto');
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('bild') });
 renderer.info.autoReset = false; // Zählung über alle Durchgänge eines Bildes (tick setzt zurück)
+// Draw-Calls und Dreiecke je Bild über alle Durchgänge: der Spender ruft renderer.render je Durchgang auf und setzt
+// renderer.info dabei zurück (gemessen: info zeigte 1 Call), deshalb hier an info.update mitzählen
+const proBild = { calls: 0, tris: 0 };
+{
+  const inf = renderer.info, upd = inf.update.bind(inf);
+  inf.update = (count, mode, instances) => { const t = inf.render.triangles; upd(count, mode, instances); proBild.calls++; proBild.tris += Math.max(0, inf.render.triangles - t); };
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.dpr));
 renderer.setSize(window.innerWidth, window.innerHeight);
 const scene = new THREE.Scene();
@@ -376,6 +383,7 @@ function tick(dt) {
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
   renderer.info.reset();
+  proBild.calls = proBild.tris = 0;
   frame.render(scene, camera);
 }
 
@@ -529,23 +537,25 @@ window.__tal = {
   backen,
   ready: true, stufe, S, timings, renderer, scene, camera, field, frame, sky, trees, farWoods, player, tiere, insekten, G, THREE,
   ringe: aktiveRinge.map((r) => ({ name: r.name, tiles: r.tiles, fade: r.fade })), ort: { ...ORT, name: ortName },
-  info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buffer: [renderer.getContext().drawingBufferWidth, renderer.getContext().drawingBufferHeight], skala: frame.scale, insekten: insekten.stats, ...zaehle() }),
+  info: () => ({ calls: proBild.calls, tris: proBild.tris, programme: renderer.info.programs?.length, buffer: [renderer.getContext().drawingBufferWidth, renderer.getContext().drawingBufferHeight], skala: frame.scale, insekten: insekten.stats, ...zaehle() }),
   foto: (n) => { fotoAnsicht(n); return n; },
   frei: (on = true) => { frei = on; },
   setHour: (h) => setHour(h),
   view,
   // für Fotos ohne Bildschirm-Abgriff (Server ohne Grafikkarte, ?bild): Schleife anhalten, ein Bild zeichnen
   stop: () => renderer.setAnimationLoop(null),
+  start: () => { last = performance.now(); renderer.setAnimationLoop(schleife); }, // Messung: Schleife nur im Messfenster
   einBild: () => tick(0),
 };
 $('laden')?.remove();
 document.body.classList.add('bereit');
 let last = performance.now();
 const tz = (window.__tal.tz = []); // Rechenzeit je Bild auf dem Haupt-Thread (ms), für die Messung
-renderer.setAnimationLoop((now) => {
+function schleife(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
   const a = performance.now();
   tick(dt);
   if (tz.length < 20000) tz.push(performance.now() - a);
-});
+}
+renderer.setAnimationLoop(schleife);

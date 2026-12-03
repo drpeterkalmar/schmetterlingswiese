@@ -1,0 +1,105 @@
+[
+ {
+  "name": "hebel_laufzeit",
+  "url": "tal/index.html?q=hoch&foto=a",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false,
+  "fenster": [
+   [
+    "basis",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;"
+   ],
+   [
+    "paint0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.paint=0;"
+   ],
+   [
+    "paint1",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.paint=1;"
+   ],
+   [
+    "tusche0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.ink=false;"
+   ],
+   [
+    "bloom0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.bloom=0;"
+   ],
+   [
+    "skala07",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.scale=0.7;"
+   ],
+   [
+    "basis",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;"
+   ],
+   [
+    "paint0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.paint=0;"
+   ],
+   [
+    "paint1",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.paint=1;"
+   ],
+   [
+    "tusche0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.ink=false;"
+   ],
+   [
+    "bloom0",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.bloom=0;"
+   ],
+   [
+    "skala07",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;f.scale=0.7;"
+   ],
+   [
+    "basis",
+    "const f=__tal.frame; f.paint=3; f.ink=true; f.bloom=0.1; f.scale=1;"
+   ]
+  ],
+  "start_fenster": false
+ },
+ {
+  "name": "hebel_basis",
+  "url": "tal/index.html?q=hoch&foto=a",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": false,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ },
+ {
+  "name": "hebel_samples0",
+  "url": "tal/index.html?q=hoch&foto=a&samples=0",
+  "fps": 2.6,
+  "messungen": 3,
+  "runden": 1,
+  "foto": true,
+  "settle": 1200,
+  "timeout": 150,
+  "size": [
+   1280,
+   720
+  ],
+  "dpr": 1,
+  "mobile": false
+ }
+]

@@ -17,8 +17,9 @@ out = sys.argv[2]
 os.makedirs(out, exist_ok=True)
 res = []
 with sync_playwright() as p:
-    br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio'])
     for j in jobs:
+        # je Seite ein frischer Browser (ein gemeinsamer GPU-Prozess sammelt sonst den Grafikspeicher aller Seiten an)
+        br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio'])
         r = {'name': j['name'], 'url': j['url'], 'console': []}
         t0 = time.time()
         try:
@@ -52,15 +53,17 @@ with sync_playwright() as p:
                 except Exception as e:
                     r['nach_foto'] = 'FEHLER ' + str(e)[:200]
             if j.get('fps'):
-                pg.evaluate(MEASURE, 2)
-                r['fps'] = pg.evaluate(MEASURE, j['fps'])
+                r['fps'] = pg.evaluate(MEASURE, min(2.6, j['fps']))  # Schonregel rog: höchstens 3 s vsync aus am Stück
             if j.get('post'):
                 r['post'] = pg.evaluate('(()=>{try{return ' + j['post'] + '}catch(x){return "Fehler "+x}})()')
             cx.close()
         except Exception as e:
             r['fehler'] = str(e)[:300]
+        try:
+            br.close()
+        except Exception:
+            pass
         r['t'] = round(time.time() - t0, 1)
         res.append(r)
         print(json.dumps(r, ensure_ascii=True), flush=True)
-    br.close()
 json.dump(res, open(os.path.join(out, 'bericht.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
