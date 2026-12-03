@@ -12,6 +12,9 @@ import functools, http.server, json, os, socketserver, statistics, subprocess, s
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+# rog (Windows, AMD-Radeon): echte Grafikkarte über ANGLE/D3D11, vsync aus. Anderswo (Server ohne Grafikkarte):
+# SwiftShader – nur für Fehlersuche und Bildaufbau, NICHT für Bildraten.
+BROWSER_ARGS = (['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] if os.name == 'nt' else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']) + ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio']
 
 MEASURE = r"""async (sec)=>{
  const R=(window.__tal&&__tal.renderer)||(window.__app&&__app.renderer&&__app.renderer.r)||(window.__tg&&__tg.renderer);
@@ -91,7 +94,7 @@ def main():
     res = []
     print(json.dumps({'vorab_gewartet_s': warte_frei()}), flush=True)
     with sync_playwright() as p:
-        br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--mute-audio'])
+        br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
         eigene = 0
         for j in jobs:
             runden = j.get('runden', runden_default)

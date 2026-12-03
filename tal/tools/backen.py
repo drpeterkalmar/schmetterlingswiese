@@ -7,7 +7,7 @@ Beispiel: python tal/tools/backen.py handy_1530 "q=handy&stunde=15.5&wolken=512&
 import base64, functools, json, os, sys, threading, time
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.dirname(__file__))
-from probe import ROOT, Server, Leise, warte_frei  # noqa: E402
+from probe import BROWSER_ARGS, ROOT, Server, Leise, warte_frei  # noqa: E402
 
 name, params = sys.argv[1], sys.argv[2]
 ziel = os.path.join(ROOT, 'tal', 'assets', 'himmel', name)
@@ -17,7 +17,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:%d/tal/index.html?backen=1&%s' % (srv.server_address[1], params)
 print(json.dumps({'gewartet_s': warte_frei()}), flush=True)
 with sync_playwright() as p:
-    br = p.chromium.launch(headless=True, args=['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio'])
+    br = p.chromium.launch(headless=True, args=BROWSER_ARGS)
     pg = br.new_page(viewport={'width': 1280, 'height': 720})
     fehler = []
     pg.on('pageerror', lambda e: fehler.append(str(e)[:200]))
