@@ -1,0 +1,6 @@
+[
+ {"name": "erst_hoch_a", "url": "tal/index.html?q=hoch&foto=a", "size": [1280, 720], "settle": 1500, "fps": 0, "timeout": 150},
+ {"name": "erst_handy_a", "url": "tal/index.html?q=handy&foto=a", "size": [1280, 720], "settle": 1500, "fps": 3, "timeout": 150},
+ {"name": "erst_hoch_c", "url": "tal/index.html?q=hoch&foto=c", "size": [1280, 720], "settle": 1500, "fps": 0, "timeout": 150},
+ {"name": "erst_hoch_d", "url": "tal/index.html?q=hoch&foto=d", "size": [1280, 720], "settle": 1500, "fps": 0, "timeout": 150}
+]

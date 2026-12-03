@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Schmetterlingswiese im Tal – Probe</title>
+<!-- Probe des Branches tal: Welt und Zeichner aus Painted Valley (MIT, Patch; Kunst CC0), Spielfigur, Flugsteuerung und
+     Kamera aus der Schmetterlingswiese (unverändert), Insekten aus Insect World (MIT, xr843). Kein Service-Worker,
+     kein Manifest: die Probe darf die Caches des Live-Spiels nicht berühren. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "../lib/three.module.min.js",
+    "../js/world/terrain.js": "./src/spiel/terrain_tal.js",
+    "./ref/painted-valley/src/lib/frame.js": "./src/pv/frame.js"
+  }
+}
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9cc6e8; font: 16px system-ui, sans-serif; }
+  canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  #touch { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #laden { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 22px; border-radius: 18px;
+    background: rgba(255, 255, 255, 0.82); color: #3a4a2a; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15); }
+  #herkunft { position: fixed; left: 8px; bottom: 6px; color: rgba(255, 255, 255, 0.85); font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.5); pointer-events: none; }
+  body.foto #herkunft { display: none; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="touch"></div>
+<div id="laden">Tal wird gemalt …</div>
+<div id="herkunft">Probe · Tal: Painted Valley (Patch, MIT/CC0) · Insekten: Insect World (xr843, MIT)</div>
+<script>
+  window.__errors = [];
+  addEventListener('error', function (e) { __errors.push(String(e.message || e)); });
+  addEventListener('unhandledrejection', function (e) { __errors.push('Promise: ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+  if (new URLSearchParams(location.search).has('foto')) document.body.classList.add('foto');
+</script>
+<script type="module" src="./src/tal.js"></script>
+</body>
+</html>

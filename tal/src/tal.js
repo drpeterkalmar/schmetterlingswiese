@@ -1,0 +1,405 @@
+// Schmetterlingswiese im Tal – Probe (Branch tal). Welt und Zeichner aus Painted Valley (tal/ref/painted-valley/, MIT,
+// Copyright (c) 2026 Patch; Kunst CC0), die Spielfigur mit der echten Flugsteuerung und Kamera der Wiese (js/,
+// unverändert), Bärenbaby und Capybara der Wiese, dazu fünf Insekten aus Insect World (tal/src/insektenwelt/, MIT).
+// Aufbau wie tal/ref/painted-valley/src/valley/main.js, ohne den Wanderer, Rapier und den Ton des Spenders.
+//
+// URL: ?q=hoch|mittel|niedrig|handy (Qualitätsstufe), einzelne Hebel überschreibbar (samples, paint, dichte, ringe,
+// skala, dpr, bloom, wolken, wolkenLive, berge, karten, flaum, blumen, pvblumen, tusche), stunde=12.5…20.4,
+// foto=a|b|c|d|e (feste Ansicht, eingefroren), figlicht=heute|tal, tinte=0|1 (Tusche-Linie um die Figuren),
+// punkte=alt (Himmels-Alpha wie im Original: dunkle Punkte an Waldkanten), ort=start|teich.
+import * as THREE from 'three';
+import { bakeGround, createField, createFrame, loadGroundTextures } from '../ref/painted-valley/src/lib/index.js';
+import { RINGS } from '../ref/painted-valley/src/lib/blades.js';
+import { createFluff, createStones } from '../ref/painted-valley/src/valley/dressing.js';
+import { createFarWoods } from '../ref/painted-valley/src/valley/farwoods.js';
+import { createFloor, FLOOR, paintFloor } from '../ref/painted-valley/src/valley/floor.js';
+import { createHorizon } from '../ref/painted-valley/src/valley/horizon.js';
+import { createSky, createSkyParts, SUNSET } from '../ref/painted-valley/src/valley/sky.js';
+import { createStrokes } from '../ref/painted-valley/src/valley/strokes.js';
+import { createTrees } from '../ref/painted-valley/src/valley/trees.js';
+import { createTarn } from '../ref/painted-valley/src/valley/water.js';
+import { fromValley, heightAt, HERO, paint, START, TARN, TREE, VILLAGE } from '../ref/painted-valley/src/valley/world.js';
+// das Spiel, unverändert (terrain.js wird per Import-Map durch tal/src/spiel/terrain_tal.js ersetzt)
+import { G } from '../../js/engine/gfx.js';
+import { Player } from '../../js/actors/player.js';
+import { Animals } from '../../js/actors/npcs.js';
+import { fullLook } from '../../js/actors/characters.js';
+import { Input } from '../../js/input.js';
+import { WORLDS } from '../../js/game/worlds.js';
+import { STUNTS } from '../../js/game/stunts.js';
+import { buildFlowers } from '../../js/world/nature.js';
+import { setzeOrt, ORT, height } from '../../js/world/terrain.js';
+import { baueInsekten, umgebung } from './insekten.js';
+
+const T0 = performance.now();
+const Q = new URLSearchParams(location.search);
+const timings = {};
+let lap = T0;
+const mark = (name) => { const n = performance.now(); timings[name] = Math.round(n - lap); lap = n; };
+const $ = (id) => document.getElementById(id);
+const stage = async (label) => { const el = $('laden'); if (el) el.textContent = label; await new Promise((r) => setTimeout(r)); };
+window.__errors = window.__errors || [];
+
+// ---- Qualitätsstufen -----------------------------------------------------------------------------------------
+// hoch/mittel/niedrig = die drei Stufen des Spenders (main.js), niedrig mit behobenem Fehler; handy = neu
+export const STUFEN = {
+  hoch: { samples: 4, paint: 3, dichte: 1, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 2048, schritte: 240, wolkenLive: 1, berge: 12288, boden: 1536, karten: 1, flaum: 320, pvblumen: 1, blumen: 1100, tusche: 1 },
+  mittel: { samples: 4, paint: 2, dichte: 0.7, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 1024, schritte: 240, wolkenLive: 1, berge: 4096, boden: 1536, karten: 0.8, flaum: 200, pvblumen: 1, blumen: 1100, tusche: 1 },
+  niedrig: { samples: 0, paint: 0, dichte: 0.45, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.6, flaum: 0, pvblumen: 1, blumen: 1100, tusche: 1 },
+  handy: { samples: 0, paint: 1, dichte: 0.4, ringe: 'handy', skala: 1, dpr: 1, bloom: 0, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.5, flaum: 0, pvblumen: 0, blumen: 700, tusche: 1 },
+};
+const stufe = STUFEN[Q.get('q')] ? Q.get('q') : 'hoch';
+const S = { ...STUFEN[stufe] };
+for (const k of Object.keys(S)) if (Q.has(k)) S[k] = typeof S[k] === 'number' ? Number(Q.get(k)) : Q.get(k);
+// Grasringe: 'handy' = weniger Kacheln je Ring und kürzere Reichweite des fernen Rings (die Ringe sind ein exportiertes
+// Objekt des Spenders und werden vor createField angepasst, die Datei bleibt unverändert)
+const RINGE = {
+  voll: null,
+  handy: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 6 }, far: { tiles: 4, fade: [34, 48, 62, 80] } },
+  knapp: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 4, fade: [13, 21.6, 26, 32] }, far: { tiles: 0 } },
+};
+const ringe = RINGE[S.ringe];
+if (ringe) for (const r of RINGS) Object.assign(r, ringe[r.name] || {});
+const aktiveRinge = RINGS.filter((r) => r.tiles > 0);
+const hour0 = Q.has('stunde') ? Number(Q.get('stunde')) : 15.5;
+const foto = Q.get('foto');
+
+// ---- Renderer -----------------------------------------------------------------------------------------------
+const canvas = $('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('bild') });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, S.dpr));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.12, 40000);
+const spielCam = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1400);
+addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = spielCam.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix(); spielCam.updateProjectionMatrix();
+});
+
+// ---- die langsamen Summen im Arbeits-Thread (wie im Spender) ---------------------------------------------------
+const EXTENT = 1280;
+const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
+const offThread = (message, here) => new Promise((done) => {
+  let worker = null, settled = false;
+  const fallback = (e) => {
+    if (settled) return; settled = true; worker?.terminate();
+    timings.workerFehler = String(e?.message || e || 'kein Worker');
+    Promise.resolve(here()).then(done);
+  };
+  try {
+    worker = new Worker(new URL('./pv/bake.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => { if (settled) return; settled = true; worker.terminate(); done(e.data); };
+    worker.onerror = fallback;
+    worker.postMessage(message);
+  } catch (e) { fallback(e); }
+});
+const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
+const floorJob = offThread({ job: 'floor', size: S.boden }, () => ({ pixels: paintFloor(S.boden) }));
+await stage('Himmel wird gemalt …');
+
+const groundTextures = loadGroundTextures(renderer, './assets/textures/');
+const skyParts = createSkyParts(renderer, { cloudSize: S.wolken, cloudSteps: S.schritte, liveClouds: !!S.wolkenLive, backdropWidth: S.berge });
+function gpuDone() {
+  const gl = renderer.getContext();
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return new Promise((done) => {
+    const check = () => { if (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED) return void setTimeout(check, 2); gl.deleteSync(sync); done(); };
+    check();
+  });
+}
+const skyReady = (async () => {
+  const from = performance.now();
+  await skyParts.clouds.compile();
+  await skyParts.backdrop.compile();
+  skyParts.backdrop.paint();
+  await gpuDone();
+  timings.bergeMs = Math.round(performance.now() - from);
+  skyParts.light(hour0);
+  await gpuDone();
+  timings.himmelMs = Math.round(performance.now() - from);
+})();
+mark('himmelBegonnen');
+await stage('Tal wird angelegt …');
+const baked = await groundJob;
+timings.bodenWorkerMs = Math.round(baked.ms || 0);
+mark('bodenWarten');
+const field = createField({ heightAt, paint, ...GROUND, size: 256, baked, textures: await groundTextures, density: S.dichte, height: 0.5, seed: 3, flowers: !!S.pvblumen });
+scene.add(field.group);
+mark('wiese');
+const floor = await floorJob;
+field.uniforms.tFloor.value = createFloor(renderer, S.boden, floor.pixels);
+field.uniforms.uFloor.value.set(HERO[0], HERO[1], FLOOR.u0, FLOOR.v0);
+field.uniforms.uFloorInv.value = 1 / FLOOR.size;
+field.uniforms.tStrokes.value = createStrokes(renderer);
+{
+  const RES = 512, data = new Uint8Array(RES * RES * 2), step = EXTENT / RES;
+  const byte = (slope) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + slope * 2)));
+  for (let j = 0, k = 0; j < RES; j++) {
+    const z = -EXTENT / 2 + (j + 0.5) * step;
+    for (let i = 0; i < RES; i++) {
+      const x = -EXTENT / 2 + (i + 0.5) * step;
+      data[k++] = byte((field.heightAt(x + 24, z) - field.heightAt(x - 24, z)) / 48);
+      data[k++] = byte((field.heightAt(x, z + 24) - field.heightAt(x, z - 24)) / 48);
+    }
+  }
+  const slope = new THREE.DataTexture(data, RES, RES, THREE.RGFormat, THREE.UnsignedByteType);
+  slope.minFilter = slope.magFilter = THREE.LinearFilter; slope.unpackAlignment = 1; slope.needsUpdate = true;
+  field.uniforms.tSlope.value = slope;
+  field.uniforms.uHeroEye.value.set(START[0], field.heightAt(START[0], START[1]) + 1.68, START[1]);
+}
+mark('boden');
+await stage('Dorf wird gebaut …');
+const frame = createFrame(renderer, field, { samples: S.samples, bloom: S.bloom });
+frame.paint = S.paint;
+frame.scale = S.skala;
+frame.ink = !!S.tusche;
+const sky = createSky(renderer, field, { parts: skyParts });
+const trees = createTrees(field, { cards: S.karten });
+const farWoods = createFarWoods(field);
+scene.add(sky.mesh, createHorizon(field, EXTENT / 2), trees.group, farWoods.group, createTarn(field, sky));
+const stones = createStones(field);
+scene.add(stones.group);
+if (S.flaum > 0) scene.add(createFluff(field, S.flaum));
+mark('bau');
+
+// TAL-Laufzeit-Korrektur der dunklen Punkte an Waldkanten und Laubrändern (siehe TAL_BERICHT.md): das Endbild zieht
+// eine Tusche-Linie um alles, was Alpha < 0,23 schreibt (so markiert der Spender seine Figuren). Die gemalte Ferne
+// schreibt 0,25, und die weich auslaufenden Ränder der Laubkarten (alphaToCoverage) mischen sich im MSAA-Mittel knapp
+// darunter → einzelne dunkle Punkte. Abhilfe: Ferne schreibt 0,5 (bleibt < 0,6 = ungemalt); ohne MSAA schreiben die
+// Laubkarten volles Alpha und schneiden bei 0,5 ab.
+const punkteAlt = Q.get('punkte') === 'alt';
+function patchShader(m, alt, neu) {
+  if (!m.fragmentShader.includes(alt)) { console.warn('TAL-Patch nicht gefunden:', alt.slice(0, 40)); return false; }
+  m.fragmentShader = m.fragmentShader.replace(alt, neu); m.needsUpdate = true; return true;
+}
+if (!punkteAlt) {
+  patchShader(sky.mesh.material, 'outC = vec4(col, 1.0 - 0.75 * done);', 'outC = vec4(col, 1.0 - 0.5 * done); // TAL');
+  if (S.samples === 0) {
+    for (const grp of [trees.group, farWoods.group]) grp.traverse((o) => {
+      if (o.material?.alphaToCoverage && o.material.fragmentShader?.includes('if (a < 0.04) discard;')) patchShader(o.material, 'if (a < 0.04) discard;', 'if (a < 0.5) discard; a = 1.0; // TAL: ohne MSAA');
+    });
+  }
+}
+
+// ---- das Spiel ------------------------------------------------------------------------------------------------
+// Spiel-Ursprung im Tal: am Startpunkt des Spenders (Hangschulter, großer Baum, Blick ins Tal) oder am Bergsee
+const ORTE = { start: fromValley(-14, 22), teich: fromValley(352, 30) };
+const ortName = ORTE[Q.get('ort')] ? Q.get('ort') : 'start';
+setzeOrt(ORTE[ortName][0], ORTE[ortName][1], field.heightAt);
+const spiel = new THREE.Group();
+spiel.position.set(ORT.x, ORT.y, ORT.z);
+scene.add(spiel);
+G.uBend.value = 0; // das Tal ist flach gemalt (keine Kugelwelt)
+const welt = WORLDS[0];
+function figurLicht(modus) {
+  const w = welt, el = w.sun.el, az = w.sun.az;
+  G.uSunDir.value.copy(sky.sunDir);
+  if (modus === 'tal') {
+    const u = field.uniforms;
+    G.uSunCol.value.copy(u.uSunColor.value).multiplyScalar(0.46);
+    G.uSkyAmb.value.copy(u.uSkyColor.value).multiplyScalar(0.9);
+    G.uGndAmb.value.copy(u.uBounceColor.value).multiplyScalar(2.2);
+    G.uRim.value.copy(u.uSunColor.value).multiplyScalar(0.3);
+    G.uFogCol.value.copy(u.uFogColor.value); G.uFogSun.value.copy(u.uFogSunColor.value);
+  } else {
+    // wie heute in der Frühlingswiese (js/world/world.js), nur die Sonnenrichtung kommt aus dem Tal
+    G.uSunCol.value.set(w.sun.col).multiplyScalar(w.sun.k);
+    G.uSkyAmb.value.set(w.amb.sky).multiplyScalar(w.amb.k);
+    G.uGndAmb.value.set(w.amb.gnd).multiplyScalar(w.amb.k);
+    G.uRim.value.set(w.rim);
+    G.uFogCol.value.set(w.fog.col); G.uFogSun.value.set(w.fog.sun);
+    void el; void az;
+  }
+  G.uFog.value.set(w.fog.near, w.fog.far, 0, w.fog.max);
+  G.uSkyHor.value.set(w.sky.horizon); G.uSkyZen.value.set(w.sky.zenith);
+  G.uLuft.value.copy(G.uSkyHor.value).lerp(G.uSkyZen.value, 0.55);
+  G.uHimmel.value = 0;
+}
+const figlicht = Q.get('figlicht') === 'tal' ? 'tal' : 'heute';
+
+// Was die Spielfiguren ins Alpha schreiben: Painted Valley liest daraus „nicht übermalen“ (< 0,6) und die Tusche-Linie
+// (< 0,23, je Teil eine Nummer). Die Wiese schreibt dort ihre Leucht-Maske (meist 0). Laufzeit-Patch der toonMat-Shader.
+const tinte = Q.has('tinte') ? Q.get('tinte') !== '0' : true;
+const ALPHA_FIGUR = tinte ? '0.09' : '0.45';
+function figurAlpha(root, wert) {
+  root.traverse((o) => {
+    for (const m of [].concat(o.material || [])) {
+      if (!m || m.userData.talAlpha || !m.fragmentShader) continue;
+      m.userData.talAlpha = true;
+      const alt = 'gl_FragColor = vec4(c, clamp(vCol.a + uEmis, 0.0, 1.0));';
+      if (m.fragmentShader.includes(alt)) { m.fragmentShader = m.fragmentShader.replace(alt, `gl_FragColor = vec4(c, ${wert}); // TAL`); m.needsUpdate = true; }
+    }
+  });
+}
+
+const player = new Player(spiel);
+player.setCharacter(Q.get('figur') || 'schmetterling', fullLook(Q.get('figur') || 'schmetterling', {}));
+player.bounds = 380;
+const input = new Input($('touch'));
+input.mode = 'zones';
+let zufall = 7;
+const rnd = () => ((zufall = (zufall * 16807) % 2147483647) / 2147483647);
+const tiere = new Animals(null);
+const TIERE = [{ kind: 'baer', x: 9, z: 13, roam: 2.5, scale: 1.1 }, { kind: 'capy', x: 11.5, z: 11, roam: 2.5, scale: 1.1 }];
+tiere.setup(TIERE, rnd);
+spiel.add(tiere.group);
+let blumen = null;
+if (S.blumen > 0) { blumen = buildFlowers(welt, rnd, S.blumen); spiel.add(blumen); }
+figurAlpha(spiel, ALPHA_FIGUR);
+if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.fragmentShader?.includes('gl_FragColor = vec4(c, 0.')) { /* Blumen sind Teil des Bildes */ } });
+// Blumen: Teil der gemalten Wiese (Alpha 1 → das Malfinish nimmt sie mit), nicht umrandet
+if (blumen) blumen.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.fragmentShader) { m.fragmentShader = m.fragmentShader.replace(`gl_FragColor = vec4(c, ${ALPHA_FIGUR}); // TAL`, 'gl_FragColor = vec4(c, 1.0); // TAL'); m.needsUpdate = true; } });
+
+// Insect World: fünf Arten schweben über den Blumen am Hang
+const env = umgebung(renderer);
+const insekten = baueInsekten([
+  { x: -5.5, y: 1.4, z: 9, yaw: 0.5 }, { x: -3.6, y: 1.0, z: 10.5, yaw: 2.6 }, { x: -1.9, y: 1.2, z: 9.4, yaw: -0.4 },
+  { x: -4.4, y: 0.62, z: 11.8, yaw: 1.2 }, { x: -0.2, y: 1.6, z: 11.2, yaw: 1.9 },
+], env);
+for (const it of insekten.list) it.home.y += height(it.home.x, it.home.z), it.turn.position.y = it.home.y;
+spiel.add(insekten.group);
+const sonne = new THREE.DirectionalLight(0xffffff, 2.2);
+const himmelLicht = new THREE.HemisphereLight(0xa8c8ff, 0x4a6a30, 0.9);
+scene.add(sonne, sonne.target, himmelLicht);
+mark('spiel');
+
+// ---- Wind und Stunde ------------------------------------------------------------------------------------------
+const wind = { angle: Math.atan2(HERO[1], HERO[0]) + 0.9, speed: 4.5 };
+function setHour(h) {
+  sky.setHour(Math.min(SUNSET, Math.max(12, h)));
+  trees.cast(sky.sunDir);
+  figurLicht(figlicht);
+  const u = field.uniforms;
+  sonne.color.copy(u.uSunColor.value).multiplyScalar(0.45);
+  sonne.position.copy(sky.sunDir).multiplyScalar(50).add(spiel.position);
+  sonne.target.position.copy(spiel.position);
+  himmelLicht.color.copy(u.uSkyColor.value).multiplyScalar(1.4);
+  himmelLicht.groundColor.copy(u.uBounceColor.value).multiplyScalar(3);
+}
+await stage('Berge werden gemalt …');
+await skyReady;
+mark('himmelWarten');
+setHour(hour0);
+field.setWind(wind.angle, wind.speed);
+
+// ---- Kamera und Takt ------------------------------------------------------------------------------------------
+const YAW_TAL = Math.atan2(HERO[0], HERO[1]); // Spiel: vorn = (sin yaw, cos yaw)
+const view = { aktiv: false, pos: new THREE.Vector3(), ziel: new THREE.Vector3(), fov: 50 };
+let clock = 0, frei = false;
+const _p = new THREE.Vector3();
+function aktion(a, t) {
+  if (a === 'flap') player.flatter(t);
+  else if (a === 'loop' || a === 'roll') player.tryStunt(a);
+  else if (a === 'show') { const d = STUNTS.filter((x) => !x.kf); player.tryShow(d[Math.floor(Math.random() * d.length)], Math.random() < 0.5 ? -1 : 1); }
+}
+function simuliere(dt) {
+  clock += dt;
+  G.uTime.value = clock;
+  input.update(dt);
+  for (const a of input.take()) aktion(a, clock);
+  player.update(dt, clock, input);
+  player.updateCamera(spielCam, dt, clock);
+  tiere.update(dt, clock, player.pos);
+}
+function tick(dt) {
+  if (!frei) simuliere(dt);
+  insekten.update(dt, clock, frei);
+  if (view.aktiv) {
+    camera.position.copy(view.pos).add(spiel.position);
+    camera.fov = view.fov;
+    camera.lookAt(_p.copy(view.ziel).add(spiel.position));
+  } else {
+    camera.position.copy(spielCam.position).add(spiel.position);
+    camera.quaternion.copy(spielCam.quaternion);
+    camera.fov = spielCam.fov;
+  }
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  G.uCam.value.copy(camera.position);
+  // die Figur teilt das Gras, wenn sie tief fliegt oder sitzt (Spender: setPusher)
+  _p.copy(player.pos).add(spiel.position);
+  field.setPusher(0, _p.x, _p.y - 0.25, _p.z, 0.45);
+  tiere.list.forEach((a, i) => field.setPusher(1 + i, a.pos.x + spiel.position.x, a.pos.y + spiel.position.y + 0.25, a.pos.z + spiel.position.z, 0.5 * a.scale));
+  field.update(frei ? 0 : dt, camera);
+  farWoods.update(frei ? 0 : dt, wind.speed);
+  frame.update(dt, camera);
+  sky.update(dt, camera);
+  frame.exposure = sky.exposure;
+  frame.render(scene, camera);
+}
+
+// Startaufstellung: die Figur fliegt den Hang hinunter ins Tal
+function aufstellen(x, z, hoehe, yaw, sekunden = 1.2) {
+  player.reset(new THREE.Vector3(x, height(x, z) + hoehe, z), yaw);
+  view.aktiv = false;
+  for (let i = 0; i < Math.round(sekunden * 60); i++) simuliere(1 / 60);
+}
+function fotoAnsicht(name) {
+  const fx = Math.sin(YAW_TAL), fz = Math.cos(YAW_TAL);
+  if (name === 'a' || name === 'e' || name === 'f' || name === 'g') {
+    aufstellen(-fx * 9, -fz * 9, 3.2, YAW_TAL + 0.12, 1.3);
+  } else if (name === 'b') {
+    aufstellen(-fx * 6, -fz * 6, 2.4, YAW_TAL + 0.12, 1.0);
+    const P = player.pos, yaw = player.yaw;
+    view.aktiv = true; view.fov = 40;
+    view.pos.set(P.x + Math.sin(yaw + 2.5) * 2.6, P.y + 0.55, P.z + Math.cos(yaw + 2.5) * 2.6);
+    view.ziel.set(P.x, P.y + 0.05, P.z);
+  } else if (name === 'c') {
+    aufstellen(TIERE[0].x - 2, TIERE[0].z - 4.5, 2.0, 0.3, 0.6);
+    for (let i = 0; i < 90; i++) tiere.update(1 / 60, clock + i / 60, player.pos);
+    const a = tiere.list[0].pos, b = tiere.list[1].pos;
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+    view.aktiv = true; view.fov = 42;
+    view.pos.set(mx - 3.2, height(mx - 3.2, mz - 3.6) + 1.15, mz - 3.6);
+    view.ziel.set(mx, height(mx, mz) + 0.45, mz);
+  } else if (name === 'd') {
+    aufstellen(-3, 6.5, 1.6, 0.4, 0.4);
+    const c = insekten.list[2].home;
+    view.aktiv = true; view.fov = 40;
+    view.pos.set(c.x + 0.4, c.y + 0.35, c.z - 3.4);
+    view.ziel.set(c.x - 0.6, c.y - 0.05, c.z + 1.2);
+  }
+  frei = true;
+}
+
+// ---- Vorwärmen wie im Spender: echte Bilder, jedes abgewartet --------------------------------------------------
+await stage('Farben werden gemischt …');
+aufstellen(-Math.sin(YAW_TAL) * 9, -Math.cos(YAW_TAL) * 9, 3.2, YAW_TAL + 0.12, 0.1);
+tick(1 / 60);
+await gpuDone();
+await frame.compile(scene, camera);
+mark('shader');
+for (let i = 0; i < 12; i++) { tick(1 / 30); await gpuDone(); }
+field.reset();
+mark('vorwaermen');
+if (foto) fotoAnsicht(foto); else aufstellen(-Math.sin(YAW_TAL) * 9, -Math.cos(YAW_TAL) * 9, 3.2, YAW_TAL + 0.12, 0.1);
+tick(1 / 60);
+await gpuDone();
+timings.bereitMs = Math.round(performance.now() - T0);
+timings.bereitSeitNavigation = Math.round(performance.now());
+
+function zaehle() {
+  const r = { draws: 0, meshes: 0 };
+  scene.traverse((o) => { if (o.isMesh && o.visible) r.meshes++; });
+  return r;
+}
+window.__tal = {
+  ready: true, stufe, S, timings, renderer, scene, camera, field, frame, sky, trees, farWoods, player, tiere, insekten, G, THREE,
+  ringe: aktiveRinge.map((r) => ({ name: r.name, tiles: r.tiles, fade: r.fade })), ort: { ...ORT, name: ortName },
+  info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, buffer: [renderer.getContext().drawingBufferWidth, renderer.getContext().drawingBufferHeight], skala: frame.scale, insekten: insekten.stats, ...zaehle() }),
+  foto: (n) => { fotoAnsicht(n); return n; },
+  frei: (on = true) => { frei = on; },
+  setHour: (h) => setHour(h),
+  view,
+};
+$('laden')?.remove();
+document.body.classList.add('bereit');
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  tick(dt);
+});
