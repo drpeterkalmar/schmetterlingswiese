@@ -27,6 +27,8 @@ import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
 import { W3, U as U3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
 import { W4, U4, art as w4Art, stimmung, himmelPatch, baumPatch, figurNacht, blumenLichtSetzen, objekteAnwenden } from './tal_w4.js';
+import { W5, stufeW5, talDaten, horizontHier, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
+import { createHorizonAus } from '../pv/horizon_w5.js';
 
 const Q = new URLSearchParams(location.search);
 
@@ -44,13 +46,16 @@ const RINGE = {
   handy: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 6 }, far: { tiles: 4, fade: [34, 48, 62, 80] } },
   knapp: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 4, fade: [13, 21.6, 26, 32] }, far: { tiles: 0 } },
 };
+let stufeWoher = 'w4';
 function stufeWaehlen() {
+  const finger = typeof matchMedia === 'function' && (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+  // W5 (4): eigener Speicher-Schlüssel des Spiels (wiese_tal_bild); Adresse schlägt gemerkte Wahl schlägt Standard
+  if (W5.an) { const w = stufeW5(STUFEN, finger); stufeWoher = w.woher; return w.stufe; }
   let q = Q.get('q');
   if (!STUFEN[q]) { try { q = localStorage.getItem('tal_stufe'); } catch (e) { q = null; } }
   if (STUFEN[q]) return q;
   // 05.12.2026 (Peter: mittel am Handy nur rund 15 Bilder/s, handy mit Pixeldichte 1,5 „läuft perfekt“): ohne ?q= und ohne
   // gespeicherte Wahl auf Geräten mit Fingerbedienung handy, sonst wie bisher mittel
-  const finger = typeof matchMedia === 'function' && (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
   return finger ? 'handy' : 'mittel';
 }
 const stufe = stufeWaehlen();
@@ -90,6 +95,7 @@ export const K = {
   bereit: null, fertig: false, vorwaermen: false, fortschritt: 0, text: 'Tal wird gemalt …', timings: {}, fehler: [],
   welt: 'wiese', stunde: 12.5, spiel: null, beiFortschritt: null, beiFertig: [], proBild: { calls: 0, tris: 0 },
   bauZahl: 0, weltBau: [], stundeMs: 0, // Belege: Tal genau einmal gebaut, Kosten je Weltwechsel (Spiel-Objekte, Stunde)
+  stufeWoher: null, wechselZeit: 0, // W5: woher die Stufe kommt; Uhr des letzten Weltwechsels (Automatik zählt danach 3 s nicht)
   figlicht: Q.get('figlicht') === 'tal' ? 'tal' : 'heute',
   alphaFigur: (Q.has('tinte') ? Q.get('tinte') !== '0' : true) ? '0.09' : '0.45',
 };
@@ -119,6 +125,15 @@ K.w4 = (an) => { W4.an = !!an; setHour(K.stunde); objekteAnwenden(K); return W4.
 K.w4fein = (o) => { Object.assign(W4, o || {}); setHour(K.stunde); objekteAnwenden(K); return { ...W4 }; };
 Object.defineProperty(K, 'w4an', { get: () => W4.an, enumerable: true });
 K.W4 = W4; K.U4 = U4;
+// W5: Tempo und Start; ?w5=0 = Stand W4; zur Laufzeit __talKern.w5(an) (Bäume außerhalb des Bildes, Schatten der Figur)
+K.W5 = W5; K.stufeWoher = stufeWoher; K.baumStat = baumStat;
+let sichtAn = W5.sicht;
+K.w5sicht = (an) => { sichtAn = !!an && W5.an; return sichtAn; };
+K.w5 = (an) => { K.w5sicht(an); W5.schattenAn = !!an && W5.schatten; const app = window.__app; if (app && app.player) proBild(app, app.focus || app.player.pos, K); return !!an; };
+W5.schattenAn = W5.schatten;
+K.w5groesse = () => cacheGroesse();
+K.w5leeren = () => cacheLeeren();
+K.w5gpu = (an) => { if (!K.gpu && K.renderer) K.gpu = gpuUhr(K.renderer); if (K.gpu) { K.gpu.an = !!an; if (an) K.gpu.werte.length = 0; } return K.gpu ? K.gpu.da : null; };
 spielModus();
 /** Diagnose: Dreiecke je Teil des Tals (Instanzen × Dreiecke, ohne Sichtkegel-Test), größte zuerst */
 K.dreiecke = () => {
@@ -141,6 +156,7 @@ K.dreiecke = () => {
 export function setzeWelt(id) {
   const o = WELT_ORTE[id] || WELT_ORTE.wiese;
   K.welt = WELT_ORTE[id] ? id : 'wiese';
+  K.wechselZeit = performance.now();
   const [x, z] = fromValley(o.uv[0], o.uv[1]);
   setzeOrt(x, z, K.field ? K.field.heightAt : heightAt);
   // W4 (2): Spiel-Teich kleiner (W4.teichR) → der Start (Spiel: Radius + 14 m) liegt näher am See, der See groß im Bild
@@ -264,7 +280,9 @@ export function zeichneBild(spielSzene, spielCam, dt) {
     scene.add(spielSzene);
   }
   K.proBild.calls = K.proBild.tris = 0;
-  try { frame.render(scene, innen); }
+  if (W5.an && K.trees) baumSicht(innen, sichtAn); // W5 (2): nur Bäume im Bild zeichnen
+  const gq = K.gpu && K.gpu.an ? K.gpu.vor() : null;
+  try { frame.render(scene, innen); if (K.gpu && K.gpu.an) K.gpu.nach(gq); }
   finally {
     if (spielSzene) {
       scene.remove(spielSzene);
@@ -325,14 +343,24 @@ async function bau(renderer) {
   const T0 = performance.now();
   let lap = T0;
   const mark = (n) => { const t = performance.now(); K.timings[n] = Math.round(t - lap); lap = t; };
-  const stage = async (text, k) => { K.text = text; K.fortschritt = k; K.beiFortschritt && K.beiFortschritt(); await new Promise((r) => setTimeout(r)); };
+  const F = W5.an ? neuerFortschritt(K) : null; // W5 (1c): Fortschritt nach den Zeiten des letzten Baus auf diesem Gerät
+  const stage = async (text, k, ph) => { K.text = text; if (F) F.phase(ph); else { K.fortschritt = k; K.beiFortschritt && K.beiFortschritt(); } await new Promise((r) => setTimeout(r)); };
   const scene = K.scene = new THREE.Scene();
   const ringe = RINGE[S.ringe];
   if (ringe) for (const r of RINGS) Object.assign(r, ringe[r.name] || {});
   setzeWelt(K.welt);
-  const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
-  const floorJob = offThread({ job: 'floor', size: S.boden }, () => ({ pixels: paintFloor(S.boden) }));
-  await stage('Himmel wird gemalt …', 0.05);
+  let groundJob, floorJob, daten = null;
+  if (W5.an) {
+    // W5 (1a/b): Boden, Ebene, ferne Ebene aus dem Zwischenspeicher, sonst neu (Boden auf mehrere Arbeits-Threads verteilt,
+    // ferne Ebene im Arbeits-Thread statt auf dem Haupt-Thread); Ergebnis bitgleich (tests/node/test_tal_w5.mjs)
+    daten = talDaten(K, { GROUND, boden: S.boden, inner: EXTENT / 2, ersatz: { boden: () => bakeGround({ heightAt, paint, ...GROUND }), ebene: () => ({ pixels: paintFloor(S.boden) }), horizont: () => horizontHier(EXTENT / 2) } });
+    groundJob = daten.boden; floorJob = daten.ebene;
+    F.profil(await daten.profil);
+  } else {
+    groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
+    floorJob = offThread({ job: 'floor', size: S.boden }, () => ({ pixels: paintFloor(S.boden) }));
+  }
+  await stage('Himmel wird gemalt …', 0.05, 'boden');
   const groundTextures = loadGroundTextures(renderer, TEXTUREN);
   const skyParts = createSkyParts(renderer, { cloudSize: S.wolken, cloudSteps: S.schritte, liveClouds: !!S.wolkenLive, backdropWidth: S.berge });
   const skyReady = (async () => {
@@ -341,15 +369,19 @@ async function bau(renderer) {
     await skyParts.backdrop.compile();
     skyParts.backdrop.paint();
     await gpuDone(renderer);
-    skyParts.light(K.stunde);
+    // W5: hier nur das Licht der Wolken setzen; gemalt werden sie genau einmal in setHour (bisher in der Menüwelt Morgen
+    // zweimal: erst Tag 12:30, dann Morgen). drawAll malt alle sechs Seiten ganz neu (gleiches Ergebnis).
+    if (W5.an) { const da = skyParts.clouds.drawAll; skyParts.clouds.drawAll = () => {}; try { skyParts.light(K.stunde); } finally { skyParts.clouds.drawAll = da; } }
+    else skyParts.light(K.stunde);
     await gpuDone(renderer);
     K.timings.himmelMs = Math.round(performance.now() - from);
   })();
   mark('himmelBegonnen');
-  await stage('Tal wird angelegt …', 0.2);
+  await stage('Tal wird angelegt …', 0.2, 'boden');
   const baked = await groundJob;
   K.timings.bodenWorkerMs = Math.round(baked.ms || 0);
   mark('bodenWarten');
+  if (F) F.phase('bau');
   const field = K.field = createField({ heightAt, paint, ...GROUND, size: 256, baked, textures: await groundTextures, density: S.dichte, height: 0.5, seed: 3, flowers: !!S.pvblumen });
   scene.add(field.group);
   const floor = await floorJob;
@@ -375,7 +407,7 @@ async function bau(renderer) {
     field.uniforms.uHeroEye.value.set(START[0], field.heightAt(START[0], START[1]) + 1.68, START[1]);
   }
   mark('boden');
-  await stage('Dorf wird gebaut …', 0.4);
+  await stage('Dorf wird gebaut …', 0.4, 'bau');
   const frame = K.frame = createFrame(renderer, field, { samples: S.samples, bloom: S.bloom });
   frame.paint = S.paint;
   frame.scale = S.skala;
@@ -384,9 +416,10 @@ async function bau(renderer) {
   K.skyParts = skyParts; // W4: Wolken genau einmal je Weltwechsel malen (setHour)
   const trees = createTrees(field, { cards: S.karten });
   const farWoods = K.farWoods = createFarWoods(field);
-  const horizont = createHorizon(field, EXTENT / 2), see = createTarn(field, sky), steine = createStones(field).group;
+  const horizont = daten ? createHorizonAus(field, await daten.horizont) : createHorizon(field, EXTENT / 2), see = createTarn(field, sky), steine = createStones(field).group;
   field.group.name = 'wiese'; sky.mesh.name = 'himmel'; horizont.name = 'horizont'; trees.group.name = 'baeume'; farWoods.group.name = 'ferne'; see.name = 'see'; steine.name = 'steine';
   scene.add(sky.mesh, horizont, trees.group, farWoods.group, see, steine);
+  if (W5.an) K.timings.w5baumMeshes = baumSichtEinrichten(trees); // W5 (2)
   if (S.flaum > 0) { const f = createFluff(field, S.flaum); f.name = 'flaum'; scene.add(f); }
   // nur Tests/Diagnose: ?baeume=0 blendet die Bäume des Tals aus (≈ 1 060 Bäume, 5,1 Mio. Dreiecke je Bild, ohne Sichtkegel-
   // Test, weil instanziert – im Testbrowser ohne Grafikkarte der größte Posten); Hindernisse im Spiel bleiben
@@ -407,17 +440,18 @@ async function bau(renderer) {
   mark('bau');
   // ab hier: gebackener Boden für das Spiel (Ort neu, gleiche Welt)
   setzeWelt(K.welt);
-  await stage('Berge werden gemalt …', 0.6);
+  await stage('Berge werden gemalt …', 0.6, 'himmel');
   await skyReady;
   mark('himmelWarten');
-  K.wolkenKey = Math.min(SUNSET, Math.max(12, K.stunde)) + '|'; // W4: skyParts.light hat die Tag-Wolken dieser Stunde schon gemalt
+  K.wolkenKey = W5.an ? null : Math.min(SUNSET, Math.max(12, K.stunde)) + '|'; // W4: skyParts.light hat die Tag-Wolken dieser Stunde schon gemalt (W5: noch nicht)
   K.sky = sky; K.trees = trees;
   setHour(K.stunde);
   field.setWind(wind.angle, wind.speed);
-  await stage('Farben werden gemischt …', 0.75);
+  await stage('Farben werden gemischt …', 0.75, 'spiel');
   // Vorwärmen wie im Spender (frame.compile, dann echte Bilder, jedes abgewartet), mit der Spiel-Szene am Ort
   for (let i = 0; i < 400 && !K.spiel; i++) await new Promise((r) => setTimeout(r, 25));
   K.vorwaermen = true;
+  if (F) F.phase('shader');
   for (const f of K.beiFertig) { try { f('vor'); } catch (e) { K.fehler.push('beiFertig: ' + e.message); } }
   const sp = K.spiel;
   const cam = sp ? sp.cam : new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1400);
@@ -427,14 +461,19 @@ async function bau(renderer) {
   try { await frame.compile(scene, innen); }
   finally { if (sp) { scene.remove(sp.scene); sp.scene.position.set(0, 0, 0); sp.scene.updateMatrixWorld(true); } }
   mark('shader');
-  await stage('Farben werden gemischt …', 0.9);
-  for (let i = 0; i < 6; i++) { zeichneBild(sp ? sp.scene : null, cam, 1 / 30); await gpuDone(renderer); }
+  await stage('Farben werden gemischt …', 0.9, 'vorwaermen');
+  const vw = [];
+  for (let i = 0; i < 6; i++) { const tv = performance.now(); zeichneBild(sp ? sp.scene : null, cam, 1 / 30); await gpuDone(renderer); vw.push(Math.round(performance.now() - tv)); }
+  if (W5.an) K.timings.w5vorwaermBilder = vw;
   field.reset();
   mark('vorwaermen');
   K.timings.bereitMs = Math.round(performance.now() - T0);
   K.timings.bereitSeitNavigation = Math.round(performance.now());
   K.vorwaermen = false;
+  if (F) F.fertig();
   K.fertig = true; K.fortschritt = 1; K.text = 'Das Tal ist bereit';
+  // W5 (1a): neu gerechnete Teile in den Zwischenspeicher – erst nach dem Start, wenn der Browser Luft hat
+  if (daten) setTimeout(() => { const f = () => daten.merken().then(() => { K.w5gemerkt = true; }); if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 4000 }); else f(); }, 2000);
   for (const f of K.beiFertig) { try { f('fertig'); } catch (e) { K.fehler.push('beiFertig: ' + e.message); } }
   K.beiFortschritt && K.beiFortschritt();
   return K;

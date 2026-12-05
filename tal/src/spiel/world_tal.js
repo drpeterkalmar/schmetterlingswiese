@@ -21,6 +21,7 @@ import { K, setzeWelt, figurLicht, merkeWeltDef, talBaeume, schieber } from './t
 import { W3, proBild, werkstattKamera } from './tal_w3.js';
 import { W4, gluehPatch, laternePatch, objekteAnwenden, teichPatch, feldBauen, zielFarben, blumenLicht, blumenLichtSetzen } from './tal_w4.js';
 import * as GEO from '../../../js/engine/geo.js';
+import { W5, w5Oberflaeche } from './tal_w5.js';
 import { toonMat } from '../../../js/engine/gfx.js';
 
 // (Exporte von js/world/world.js, im Tal ohne Wirkung)
@@ -67,7 +68,9 @@ function ladeHaken(app) {
   let ton = ui.loadK || 0;
   const zeige = () => {
     const tal = K.fertig ? 1 : K.fortschritt;
-    const k = ton >= 1 && tal >= 1 ? 1 : Math.min(0.99, (Math.min(ton, 1) + tal) / 2);
+    let k = ton >= 1 && tal >= 1 ? 1 : Math.min(0.99, (Math.min(ton, 1) + tal) / 2);
+    // W5 (1c): ehrlich – erst die Klänge, dann das Tal mit seinem eigenen Fortschritt (vorher begann „Tal“ bei 50 %)
+    if (W5.menue && k < 1) k = Math.min(0.99, ton < 1 ? ton : tal);
     orig(k);
     if (k < 1 && ui.current === 'title' && ui.root) {
       const t = ui.root.querySelector('.loadtxt');
@@ -80,8 +83,10 @@ function ladeHaken(app) {
   if (ui.root) ui.root.addEventListener('click', (e) => {
     if (K.fertig) return;
     const a = e.target && e.target.closest ? e.target.closest('[data-a]') : null;
-    if (a && a.dataset.a === 'start') { e.stopImmediatePropagation(); e.preventDefault(); }
+    if (a && a.dataset.a === 'start' && !W5.menue) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+  // W5: Titel, Profil und Karte schon während des Baus; Mission/Werkstatt warten mit Hinweis; Umschalter „Bild“
+  if (W5.an) w5Oberflaeche(app, K);
 }
 
 export class World {

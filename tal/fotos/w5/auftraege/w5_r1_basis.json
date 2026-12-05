@@ -1,0 +1,37 @@
+{
+ "id": "w5-r1-basis",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
+ "bedingung": "document.readyState==='complete'&&!!window.__talKern&&performance.now()>6000",
+ "warte_s": 40,
+ "abstand_ms": 300,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 1.5,
+ "handy": true,
+ "qualitaet": 0.8,
+ "quelle": "seite",
+ "schritte": [
+  {
+   "name": "bau_erst",
+   "vor": "(window.W5m={sammle(){try{const K=__talKern,r=__app.renderer,gl=r.r.getContext();const res=performance.getEntriesByType('resource');const nav=performance.getEntriesByType('navigation')[0];return {t:K.timings,jetzt:Math.round(performance.now()),hc:navigator.hardwareConcurrency,timer:!!gl.getExtension('EXT_disjoint_timer_query_webgl2'),pcomp:!!gl.getExtension('KHR_parallel_shader_compile'),res:res.length,kb:Math.round(res.reduce((s,e)=>s+(e.transferSize||0),0)/1024),kbRoh:Math.round(res.reduce((s,e)=>s+(e.decodedBodySize||0),0)/1024),dcl:nav?Math.round(nav.domContentLoadedEventEnd):null,calls:K.proBild.calls,tris:K.proBild.tris,memo:r.r.info.memory,prog:r.r.info.programs.length,teile:K.dreiecke().slice(0,6),fehler:(window.__errors||[]).slice(0,5).map(String),kf:K.fehler.slice(0,3),text:K.text,fort:K.fortschritt,lade:(document.querySelector('#loadbar,#loadTxt,.loadtxt,#load,.load')||{}).textContent||null}}catch(e){return {fehlerSammle:String(e)}}}},window.W5m.bau1={t:Math.round(performance.now()),text:__talKern.text,fort:__talKern.fortschritt},1)"
+  },
+  {
+   "name": "fertig_erst",
+   "bedingung": "__talKern.fertig===true&&__app.frames>2",
+   "warte_s": 60
+  },
+  {
+   "name": "bau_zweit",
+   "vor": "(window.__alt=1,setTimeout(()=>location.reload(),30),(()=>{try{sessionStorage.w5erst=JSON.stringify(Object.assign(W5m.sammle(),{bau1:W5m.bau1}))}catch(e){sessionStorage.w5erst=JSON.stringify({fehler:String(e)})}})(),1)",
+   "bedingung": "!window.__alt&&!!window.__talKern&&!!window.__app&&performance.now()>2500",
+   "warte_s": 25
+  },
+  {
+   "name": "fertig_zweit",
+   "vor": "(window.W5bau2={t:Math.round(performance.now()),text:__talKern.text,fort:__talKern.fortschritt},1)",
+   "bedingung": "__talKern.fertig===true&&__app.frames>2",
+   "warte_s": 60
+  }
+ ],
+ "info": "(()=>{const K=__talKern,r=__app.renderer,gl=r.r.getContext();const res=performance.getEntriesByType('resource');return {erst:JSON.parse(sessionStorage.w5erst||'null'),zweit:{t:K.timings,jetzt:Math.round(performance.now()),bau2:window.W5bau2||null,res:res.length,kb:Math.round(res.reduce((s,e)=>s+(e.transferSize||0),0)/1024),ausCache:res.filter(e=>e.transferSize===0).length,calls:K.proBild.calls,tris:K.proBild.tris,prog:r.r.info.programs.length,fehler:(window.__errors||[]).slice(0,5).map(String),kf:K.fehler.slice(0,3)}}})()"
+}
