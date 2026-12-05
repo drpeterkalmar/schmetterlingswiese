@@ -7,6 +7,7 @@
 #                    __game.step() bis gewonnen, Ergebnis-Karte, zurück zur Weltkarte; Fotos aus dem Canvas
 #   welten           = welt:wiese welt:sonne welt:teich welt:kirsch welt:abend
 #   werkstatt        Werkstatt öffnen (Vorschau der Figur), Foto
+#   spur             Regenbogen-Schweif im Menü und im Flug (Autopilot), Partikel/Blumen der Welt, Fotos
 #   ohne             eigener Seitenaufbau OHNE Schalter: eine Mission lösen (das Spiel wie heute)
 # Aufruf – REGEL (Peter 05.12.2026: „Nur abkacken sollte der Server nicht dabei“; 7,7 GB RAM, kein Auslagerungsspeicher):
 # jeden Browser-Lauf NUR über browser_lauf.sh starten (Sperre, Speicherprüfung ≥ 1500 MB frei, Speicher-Käfig 1800 MB,
@@ -166,6 +167,25 @@ def werkstatt(s):
     f = s.fehler_alle()
     schritt('werkstatt', z.get('screen') == 'wardrobe' and not f, zustand=z, fehler=f[:8], foto=p)
 
+def spur(s):
+    # E4: Spur (Regenbogen-Schweif) im Menü-Schaukasten und im echten Flug (Autopilot), Partikel der Welt, Fotos
+    s.ev("__app.updateLook({ trail: 'schweif' })")
+    time.sleep(8)
+    p1 = s.foto('w2_menue_spur')
+    s.ev("__game.start('1-2', 'leicht')")
+    s.warte("__game.state().game === 'play'", 300, was='play')
+    s.ev('__game.autopilot(true)')
+    time.sleep(15)
+    z = s.zustand()
+    p2 = s.foto('w2_flug_spur')
+    teile = s.ev("""(() => { const w = __app.world, out = {}; out.ambient = !!(w.ambient && w.ambient.points.visible);
+      out.blumen = w.flowers ? w.flowers.userData.pts.length : 0; out.spur = __app.player.critter && __app.player.critter.look ? __app.player.critter.look.trail : null;
+      out.bursts = __app.bursts.points.geometry.drawRange ? __app.bursts.points.geometry.drawRange.count : null; return out; })()""")
+    s.ev("__game.autopilot(false); __app.quit()")
+    s.warte("__app.ui.current === 'map'", 120, was='Weltkarte')
+    f = s.fehler_alle()
+    schritt('spur', z.get('game') == 'play' and not f, zustand=z, teile=teile, fehler=f[:8], fotos=[p1, p2])
+
 def ohne(pw):
     s = Seite(pw, '?nosw')
     try:
@@ -201,6 +221,7 @@ def main(args):
                         if a == 'titel': titel(s)
                         elif a == 'profil': profil(s)
                         elif a == 'werkstatt': werkstatt(s)
+                        elif a == 'spur': spur(s)
                         elif a.startswith('welt:'): welt(s, a.split(':', 1)[1])
                     except Exception as e:
                         schritt(a, False, ausnahme=str(e)[:400])
