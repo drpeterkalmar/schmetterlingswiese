@@ -1,0 +1,140 @@
+{
+ "status": "ok",
+ "id": "w3-tal_guide-151827",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "stern_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_stern_an.jpg"
+  },
+  {
+   "name": "stern_aus",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_stern_aus.jpg"
+  },
+  {
+   "name": "pfeil_aus",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_pfeil_aus.jpg"
+  },
+  {
+   "name": "pfeil_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_pfeil_an.jpg"
+  },
+  {
+   "name": "abend_stern_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_abend_stern_an.jpg"
+  },
+  {
+   "name": "abend_stern_aus",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r10_guide/w3-tal_guide-151827_abend_stern_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.8,
+   1,
+   50,
+   0
+  ],
+  [
+   6.1,
+   1,
+   49,
+   631
+  ],
+  [
+   11.5,
+   1,
+   47,
+   534
+  ],
+  [
+   17.2,
+   1,
+   47,
+   654
+  ],
+  [
+   22.7,
+   1,
+   47,
+   593
+  ],
+  [
+   28.1,
+   1,
+   45,
+   413
+  ],
+  [
+   33.8,
+   1,
+   44,
+   449
+  ],
+  [
+   39.3,
+   1,
+   43,
+   454
+  ],
+  [
+   44.6,
+   1,
+   43,
+   446
+  ],
+  [
+   49.9,
+   1,
+   43,
+   471
+  ],
+  [
+   55.3,
+   1,
+   41,
+   397
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 37.3,
+ "info": {
+  "log": [],
+  "fehler": [],
+  "kern": {
+   "stunde": 20.333333333333332,
+   "welt": "abend",
+   "bereitMs": 28929,
+   "fehler": [],
+   "w3": false
+  },
+  "frames": 372,
+  "zustand": null
+ },
+ "dauer_s": 57.5,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 50,
+  "frei_mb": 1978,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.71,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

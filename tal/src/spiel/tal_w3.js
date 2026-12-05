@@ -34,8 +34,10 @@ export const W3 = {
   halo: num('halo', 1.6), // Lichthof der Ziele: Stärke-Faktor
   haloMin: num('haloMin', 0.09), // Mindest-Durchmesser des Lichthofs als Anteil der Bildhöhe (0,07 = 27 von 390 Zeilen)
   tierSchieb: num('tierSchieb', 0.3), // Radius, in dem Tiere das Gras teilen (je Größe; W2: 0,5 → Füße standen auf platt gedrücktem Gras)
-  werkD: num('werkD', 3.8), // Werkstatt quer: Kameraabstand je Figurengröße (Spiel: 6,0 → Figur klein; r8 mit 4,2: 6/10 „noch zu klein“)
-  werkH: num('werkH', 1.75), // Werkstatt quer: Kamerahöhe über der Figur (Spiel: 0,9 → Flügel nur von der Kante; r8 mit 1,45: „fast frontal“)
+  // Werkstatt quer (Spiel: Abstand 6,0, Höhe 0,9 → Figur klein, Flügel nur von der Kante). r8 (A/B in einer Sitzung):
+  // mit 4,2/1,45 6/10 gegen 4/10; r9 mit 3,8/1,75 nur 5/10 (Figur in Schräglage) → zurück auf die belegten Werte
+  werkD: num('werkD', 4.2), // Kameraabstand je Figurengröße
+  werkH: num('werkH', 1.45), // Kamerahöhe über der Figur
   tierS: num('tierS', 0.9), // Dunkelheit des Tierschattens (r9: im Seitenblick sonst nicht erkennbar)
   tierR: num('tierR', 1.35), // Kontaktschatten der Tiere: Radius je Schattenradius des Spiels (Rand ums Tier im Gras)
 };

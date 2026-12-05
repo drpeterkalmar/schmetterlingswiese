@@ -1,0 +1,149 @@
+{
+ "status": "ok",
+ "id": "w3-tal_end2-152642",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "tief_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_tief_an.jpg"
+  },
+  {
+   "name": "tief_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_tief_aus.jpg"
+  },
+  {
+   "name": "wiese_ziel_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_wiese_ziel_an.jpg"
+  },
+  {
+   "name": "wiese_ziel_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_wiese_ziel_aus.jpg"
+  },
+  {
+   "name": "tier_nah_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_tier_nah_an.jpg"
+  },
+  {
+   "name": "tier_nah_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r11_end2/w3-tal_end2-152642_tier_nah_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.5,
+   1,
+   51,
+   2
+  ],
+  [
+   5.8,
+   1,
+   47,
+   671
+  ],
+  [
+   11.2,
+   1,
+   45,
+   546
+  ],
+  [
+   16.9,
+   1,
+   44,
+   554
+  ],
+  [
+   22.3,
+   1,
+   45,
+   573
+  ],
+  [
+   27.6,
+   1,
+   41,
+   546
+  ],
+  [
+   33.0,
+   1,
+   42,
+   517
+  ],
+  [
+   38.2,
+   1,
+   42,
+   468
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 25.9,
+ "info": {
+  "log": [
+   {
+    "n": "tier_nah",
+    "art": "capy",
+    "tier": [
+     3875,
+     -952
+    ],
+    "pos": [
+     31.95,
+     -1.42,
+     -7.31
+    ],
+    "s": 1.03
+   }
+  ],
+  "fehler": [],
+  "kern": {
+   "stunde": 12.5,
+   "welt": "wiese",
+   "bereitMs": 16606,
+   "fehler": [],
+   "w3": false
+  },
+  "frames": 171,
+  "zustand": null
+ },
+ "dauer_s": 41.0,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 51,
+  "frei_mb": 2055,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.81,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
