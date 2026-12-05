@@ -100,3 +100,31 @@ Zeitdruck.
   normal.
 - **Der rog bleibt aus** (Peter ist bis 08.12. nicht zuhause). Nichts davon abhängig machen.
 - Tempo am Handy kann weder der Server noch der Mac belegen; das beurteilt Peter am Probelink.
+
+## Nachtrag 2 vom 05.12.2026 (nachmittags): Peters Urteil am Handy, Stilrichtung, Reihenfolge W4
+
+Peter hat die Probe (Stand W2) am Handy gespielt:
+
+- „Sieht absolut genial aus.“ Das Tagbild der Wiese ist also der Maßstab; daran nichts verschlechtern.
+- Volle Stufe (`mittel`): spielbar, aber nur geschätzt 15 Bilder je Sekunde. Stufe `handy`: „super flüssig“, pixelt aber.
+  `handy` mit anderthalbfacher Auflösung: „läuft perfekt und ist richtig schön“. Seit W3 hat `handy` deshalb `dpr 1,5` und
+  ist bei Fingerbedienung der Standard. **Jede neue Zutat muss in dieser Stufe flüssig bleiben.**
+- „Die Richtungspfeile und der Richtungsstern (nicht der Bonus-Stern, der ist schön) passen nicht zum cosy Ambiente.“ In W3
+  umgestaltet (`tal/src/spiel/zielanzeige_tal.css`). **Stilrichtung in Peters Wort: cosy.** Weich, warm, gemalt; keine
+  dicken dunklen Konturen, keine Knallfarben, nichts, das wie ein Aufkleber auf dem Bild sitzt.
+
+Reihenfolge in W4 (nach Mangel sortiert, Urteil der Grafikkarten-Fotos): 1. Glühwürmchen-Abend (wirkt taghell),
+2. Seerosenteich (vom Startplatz kaum Wasser, keine Seerosen erkennbar), 3. Sonnenblumenfeld, 4. Kirschblütenhain
+(Comic-Bäume der alten Wiese zwischen gemalten Bäumen), 5. Morgen der ersten Welt.
+
+Merkposten für W5:
+- Im Spiel fehlt ein Umschalter „Bild: voll / sparsam“ (gibt es nur in der Flug-Probe `tal/`).
+- Die gemerkte Stufe (`localStorage tal_stufe`) teilt sich den Schlüssel mit der Flug-Probe `tal/` auf derselben
+  Adresse: Wer dort einmal umgeschaltet hat, startet auch das Spiel in dieser Stufe, egal was der Standard ist.
+- Warum die volle Stufe am Handy langsam ist, ist nicht gemessen. Die Bäume stehen in beiden Stufen; verdächtig sind
+  Kantenglättung (`samples 4`) und die Malpässe (`paint 2`). Klären mit Probelinks, die je einen Hebel ändern.
+
+Lehren aus den Fotoläufen in W3 (12 Läufe: 7 mit Bildern, 3 Abbrüche wegen Speicherdruck am Mac, 2 „belegt“):
+- An jede Foto-Adresse `&tonlos` hängen (spart am Mac Speicher, das Bild bleibt gleich).
+- Vorher und nachher in EINEM Lauf fotografieren (Schalter zur Laufzeit), höchstens 6 Bilder je Lauf.
+- Die alte Welt (ohne `?welt=tal`) nur mit `quelle: "seite"` fotografieren; ihr Zeichenpuffer ist sonst schwarz.
