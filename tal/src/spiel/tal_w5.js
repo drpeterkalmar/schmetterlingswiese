@@ -7,7 +7,8 @@
 //  (4) Umschalter „🖼️ Bild“ in den Einstellungen, eigener Speicher-Schlüssel wiese_tal_bild.
 // Schalter: w5=0 (alles aus), w5cache=0, w5teile=N, w5horizont=0, w5sicht=0, w5menue=0, w5schatten=0, auto=0.
 import * as THREE from 'three';
-import { horizontDaten } from '../pv/horizont_daten.js';
+import { horizontDaten, horizontPunkte, farMapZeilen, horizontIndizes } from '../pv/horizont_daten.js';
+export { horizontPunkte, farMapZeilen };
 
 const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const AN = Q.get('w5') !== '0';
@@ -22,6 +23,19 @@ export const W5 = {
   auto: AN && Q.get('auto') !== '0' && !Q.has('dpr'),
   autoGrund: !AN ? 'w5=0' : Q.get('auto') === '0' ? 'auto=0' : Q.has('dpr') ? 'dpr in der Adresse' : '',
 };
+// (5) Schatten der Figur: bis zur Höhe `ab` genau wie W3 (Peters gelobtes Bild beim tiefen Flug); darüber wächst der
+// Radius stärker (weicher Halbschatten wie bei echtem Sonnenlicht) bis rMax × Grundradius, die Dunkelheit sinkt nicht unter
+// dMin × Grundwert. Grund (Messung Testbrowser, W5): beim Missionsstart fliegt die Figur 3,8 m hoch, die Kamera 6 m dahinter
+// und 5 m über dem Boden – der Punkt unter der Figur liegt am unteren Bildrand; mit dem W3-Radius (1 m) blieb vom Schatten
+// kaum etwas im Bild. Regler: w5schattenAb, w5schattenWachsen, w5schattenRMax, w5schattenDMin.
+const zahl = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
+export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.3), rMax: zahl('w5schattenRMax', 3.4), dMin: zahl('w5schattenDMin', 0.45) };
+/** [Radius, Dunkelheit] des Figurenschattens in der Höhe hh; r0 = Grundradius (W3.schattenR × Figurgröße), d0 = W3.schatten */
+export function schattenForm(hh, r0, d0, an) {
+  const w3 = [r0 * Math.min(1.8, 1 + 0.04 * hh), d0 * Math.min(1, Math.max(0.25, 1 - hh / 22))];
+  if (!an || hh <= SCHATTEN.ab) return w3;
+  return [r0 * Math.min(SCHATTEN.rMax, 1 + 0.04 * hh + SCHATTEN.wachsen * (hh - SCHATTEN.ab)), d0 * Math.min(1, Math.max(SCHATTEN.dMin, 1 - hh / 22))];
+}
 export const SPEICHER = { bild: 'wiese_tal_bild', autoDpr: 'wiese_tal_auto_dpr', zeiten: 'wiese_tal_zeiten', zurueck: 'wiese_tal_zurueck' };
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -55,13 +69,25 @@ export function pruefsumme(u8) {
   return h >>> 0;
 }
 /** Bytes nach Ebenen sortieren (w Bytes je Wert): Höhen packen dann auf 61 % statt 89 % */
+const LE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 export function mische(u8, w) {
   const n = u8.length / w, out = new Uint8Array(u8.length);
+  if (w === 4 && LE && u8.byteOffset % 4 === 0) { // schnell: je Wert ein 32-Bit-Lesen
+    const u = new Uint32Array(u8.buffer, u8.byteOffset, n);
+    for (let i = 0; i < n; i++) { const v = u[i]; out[i] = v & 255; out[n + i] = (v >>> 8) & 255; out[2 * n + i] = (v >>> 16) & 255; out[3 * n + i] = v >>> 24; }
+    return out;
+  }
   for (let k = 0; k < w; k++) { const o = k * n; for (let i = 0; i < n; i++) out[o + i] = u8[i * w + k]; }
   return out;
 }
 export function entmische(u8, w) {
-  const n = u8.length / w, out = new Uint8Array(u8.length);
+  const n = u8.length / w;
+  if (w === 4 && LE) { // schnell: je Wert ein 32-Bit-Schreiben
+    const o = new Uint32Array(n), n2 = 2 * n, n3 = 3 * n;
+    for (let i = 0; i < n; i++) o[i] = (u8[i] | (u8[n + i] << 8) | (u8[n2 + i] << 16) | (u8[n3 + i] << 24)) >>> 0;
+    return new Uint8Array(o.buffer);
+  }
+  const out = new Uint8Array(u8.length);
   for (let k = 0; k < w; k++) { const o = k * n; for (let i = 0; i < n; i++) out[i * w + k] = u8[o + i]; }
   return out;
 }
@@ -148,21 +174,138 @@ export function teileZahl() {
 }
 
 const frisch = {}; // neu gerechnete Teile, nach dem Fertigwerden in den Zwischenspeicher
+
+// Aufgaben-Schlange für den ersten Start: Ebene, Punkte des Horizonts, 32 Bänder Boden, 16 Bänder Landkarte. Die
+// Arbeits-Threads nehmen die nächste freie Aufgabe; der Haupt-Thread hilft bei den Bändern in kleinen Stücken (≈ 8 ms,
+// dann gibt er die Hand ab, damit Menüs und Eingaben flüssig bleiben). Gemessen am Mac (W5, Lauf 3): 4 Arbeits-Threads
+// brauchten für ein Viertel des Bodens je 8,3 s – so lang wie früher einer für alles; Arbeits-Threads liefen dort also
+// gedrosselt, der Haupt-Thread nicht. Ergebnis bitgleich (gleiche Rechnung je Zeile; Node-Test).
+const pause = (() => {
+  if (typeof setImmediate === 'function') return () => new Promise((r) => setImmediate(r)); // Node (Tests): hält den Prozess nicht offen
+  if (typeof MessageChannel !== 'function') return () => new Promise((r) => setTimeout(r, 0));
+  const mc = new MessageChannel(), warte = [];
+  mc.port1.onmessage = () => { const r = warte.shift(); r && r(); };
+  return () => new Promise((r) => { warte.push(r); mc.port2.postMessage(0); });
+})();
+function zaehler(n, fertig) {
+  let rest = n, ok, nein;
+  const p = new Promise((a, b) => { ok = a; nein = b; });
+  return { p, eins() { if (--rest === 0) ok(fertig()); }, fehler: (e) => nein(e) };
+}
+export function rechnerStarten(o, welche, T, hilfen) {
+  const R = o.GROUND.extentRes, FAR = 1024, t0 = performance.now(), out = {}, q = [];
+  const ext = { heightAt: hilfen.heightAt, paint: hilfen.paint, extentMin: [o.GROUND.centre[0] - o.GROUND.extent / 2, o.GROUND.centre[1] - o.GROUND.extent / 2], texel: o.GROUND.extent / o.GROUND.extentRes, extentRes: R };
+  let heights = null, map = null, far = null, hz = null, ebene = null;
+  const st = (T.stuecke = { haupt: 0, threads: 0, hauptMs: 0 });
+  if (welche.has('ebene')) { const z = zaehler(1, () => ({ ...ebene, ms: performance.now() - t0 })); out.ebene = z.p; q.push({ art: 'ebene', z }); }
+  if (welche.has('horizont')) {
+    far = new Uint8Array(FAR * FAR * 4);
+    const z = zaehler(1 + 16, () => ({ positions: hz.positions, normals: hz.normals, around: hz.around, rings: hz.rings, far, ms: performance.now() - t0 }));
+    out.horizont = z.p; q.push({ art: 'hzPunkte', z });
+    for (let from = 0; from < FAR; from += 64) q.push({ art: 'far', from, to: Math.min(FAR, from + 64), z, teilbar: true });
+  }
+  if (welche.has('boden')) {
+    heights = new Float32Array(R * R); map = new Uint8Array(R * R * 4);
+    const band = 40, z = zaehler(Math.ceil(R / band), () => ({ heights, map, ms: performance.now() - t0 }));
+    out.boden = z.p;
+    // Boden vor die Bänder der Landkarte (er wird zuerst gebraucht)
+    const at = q.findIndex((a) => a.art === 'far');
+    const b = [];
+    for (let from = 0; from < R; from += band) b.push({ art: 'boden', from, to: Math.min(R, from + band), z, teilbar: true });
+    if (at < 0) q.push(...b); else q.splice(at, 0, ...b);
+  }
+  const einbauen = (a, d) => {
+    if (a.art === 'ebene') ebene = d;
+    else if (a.art === 'hzPunkte') hz = d;
+    else if (a.art === 'far') far.set(d.far, a.from * FAR * 4);
+    else if (a.art === 'boden') { heights.set(d.heights, a.from * R); map.set(d.map, a.from * R * 4); }
+    a.z.eins();
+  };
+  const nachricht = (a) => (a.art === 'ebene' ? { job: 'floor', size: o.boden } : a.art === 'hzPunkte' ? { job: 'hzPunkte', inner: o.inner }
+    : a.art === 'far' ? { job: 'farRows', size: FAR, from: a.from, to: a.to } : { job: 'groundRows', ...o.GROUND, from: a.from, to: a.to });
+  const nimm = (nurTeilbar) => { const i = nurTeilbar ? q.findIndex((a) => a.teilbar) : 0; return i < 0 || !q.length ? null : q.splice(i, 1)[0]; };
+  // Haupt-Thread: die Aufgaben, die nicht teilbar sind, rechnet er nur, wenn kein Arbeits-Thread mehr lebt
+  let lebende = 0, hauptLaeuft = false;
+  const hauptStueck = async (a) => {
+    if (a.art === 'boden') {
+      let j = a.from, s = 2;
+      while (j < a.to) {
+        const t = performance.now(), e = Math.min(a.to, j + s);
+        hilfen.bakeRowsAb(ext, heights.subarray(j * R, e * R), map.subarray(j * R * 4, e * R * 4), j, e);
+        j = e; const d = performance.now() - t; st.hauptMs += d;
+        s = Math.max(1, Math.min(20, Math.round((s * 8) / Math.max(0.5, d))));
+        await pause();
+      }
+    } else if (a.art === 'far') {
+      let j = a.from, s = 2;
+      while (j < a.to) {
+        const t = performance.now(), e = Math.min(a.to, j + s);
+        hilfen.farMapZeilen(FAR, far, j, e, 0);
+        j = e; const d = performance.now() - t; st.hauptMs += d;
+        s = Math.max(1, Math.min(32, Math.round((s * 8) / Math.max(0.5, d))));
+        await pause();
+      }
+    } else { // ohne Arbeits-Threads: am Stück
+      const t = performance.now();
+      const d = a.art === 'ebene' ? hilfen.ebeneHier() : hilfen.punkteHier(o.inner);
+      st.hauptMs += performance.now() - t;
+      einbauen(a, d); return;
+    }
+    a.z.eins();
+  };
+  const haupt = async () => {
+    if (hauptLaeuft) return;
+    hauptLaeuft = true;
+    try {
+      for (let a = nimm(lebende > 0); a; a = nimm(lebende > 0)) { st.haupt++; await hauptStueck(a); await pause(); }
+    } catch (e) { T.fehler.push('Haupt-Thread: ' + (e && e.message || e)); for (const z of new Set(q.map((a) => a.z))) z.fehler(e); }
+    hauptLaeuft = false;
+  };
+  const n = teileZahl();
+  T.teile = 0;
+  for (let i = 0; i < n; i++) {
+    let w;
+    try { w = new Worker(new URL('../pv/bake.worker.js', import.meta.url), { type: 'module' }); } catch (e) { T.fehler.push('Worker: ' + e.message); break; }
+    lebende++; T.teile++;
+    let a = null;
+    const weiter = () => { a = nimm(false); if (!a) { w.terminate(); lebende--; return; } w.postMessage(nachricht(a)); };
+    w.onmessage = (e) => { st.threads++; einbauen(a, e.data); weiter(); };
+    w.onerror = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      T.fehler.push('Worker-Fehler: ' + (e && e.message || 'unbekannt'));
+      w.terminate(); lebende--;
+      if (a) q.unshift(a); // Aufgabe zurück in die Schlange
+      if (!lebende) haupt();
+    };
+    weiter();
+  }
+  haupt();
+  return out;
+}
+
 /**
  * Daten des Tals: je Teil aus dem Zwischenspeicher (Treffer) oder neu gerechnet. Liefert sofort Versprechen je Teil und
  * `profil` ('cache', wenn der Boden aus dem Zwischenspeicher kommt, sonst 'neu'). Kein Fehler hier verhindert den Start:
  * kaputter oder fehlender Eintrag → neu rechnen, Grund ins Protokoll (K.timings.w5.fehler).
- * @param o.ersatz { boden(), ebene(), horizont() } Rechnung auf dem Haupt-Thread, falls Arbeits-Threads fehlen
+ * @param o.hilfen { heightAt, paint, bakeRowsAb, farMapZeilen, ebeneHier(), punkteHier(inner) }
  */
+const TEILE = ['boden', 'ebene', 'horizont'];
+// Treffer nacheinander entpacken (Boden zuerst: er wird zuerst gebraucht; gleichzeitig teilten sie sich nur den Haupt-Thread)
+let _kette = Promise.resolve();
+const nacheinander = (f) => { const p = _kette.then(f); _kette = p.catch(() => {}); return p; };
+/** Normalen des Horizonts wie createHorizon (three computeVertexNormals über dieselben Punkte und Indizes) */
+export function horizontNormalen(positions, around, rings) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  g.setIndex(new THREE.BufferAttribute(horizontIndizes(around, rings), 1));
+  g.computeVertexNormals();
+  return g.getAttribute('normal').array;
+}
 export function talDaten(K, o) {
   const T = (K.timings.w5 = { cache: {}, ladeMs: {}, rechneMs: {}, fehler: [], teile: 0 });
   const t0 = performance.now();
-  const teilDef = {
-    boden: { param: o.GROUND.extentRes + 'x' + o.GROUND.extent, rechne: () => bodenParallel(o.GROUND, (T.teile = teileZahl())).catch((e) => { T.fehler.push('Boden-Threads: ' + e.message); T.teile = 0; return o.ersatz.boden(); }) },
-    ebene: { param: String(o.boden), rechne: () => imThread({ job: 'floor', size: o.boden }).catch((e) => { T.fehler.push('Ebene-Thread: ' + e.message); return o.ersatz.ebene(); }) },
-    horizont: { param: String(o.inner), rechne: () => (W5.horizont ? imThread({ job: 'horizont', inner: o.inner }) : Promise.reject(new Error('aus'))).catch((e) => { if (W5.horizont) T.fehler.push('Horizont-Thread: ' + e.message); return o.ersatz.horizont(); }) },
-  };
-  const schluessel = (f, teil) => teil + '|' + f + '|' + teilDef[teil].param;
+  const param = { boden: o.GROUND.extentRes + 'x' + o.GROUND.extent, ebene: String(o.boden), horizont: String(o.inner) };
+  const schluessel = (f, teil) => teil + '|' + f + '|' + param[teil];
   const vorab = (async () => {
     if (!W5.cache) return { f: null, keys: new Set() };
     try {
@@ -173,22 +316,33 @@ export function talDaten(K, o) {
       return { f, keys };
     } catch (e) { T.fehler.push('Zwischenspeicher: ' + (e && e.message || e)); return { f: null, keys: new Set() }; }
   })();
-  vorab.then(() => { T.vorabMs = Math.round(performance.now() - t0); });
-  const teil = (name) => vorab.then(async ({ f, keys }) => {
+  const plan = vorab.then(({ f, keys }) => {
+    T.vorabMs = Math.round(performance.now() - t0);
+    const fehlt = TEILE.filter((n) => !(f && keys.has(schluessel(f, n))));
+    return { f, keys, rechner: fehlt.length ? rechnerStarten(o, new Set(fehlt), T, o.hilfen) : {} };
+  });
+  const teil = (name) => plan.then(async ({ f, keys, rechner }) => {
     const k = f && schluessel(f, name);
     if (k && keys.has(k)) {
       const tl = performance.now();
       try {
         const d = await db();
         const e = await anfrage(d.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(k));
-        const arr = {};
-        for (const [n, t] of Object.entries(e.arrays)) arr[n] = await entpacke(t);
+        const arr = await nacheinander(async () => {
+          const a = {};
+          for (const [n, t] of Object.entries(e.arrays)) a[n] = await entpacke(t);
+          if (name === 'horizont' && !a.normals) a.normals = horizontNormalen(a.positions, e.meta.around, e.meta.rings);
+          return a;
+        });
         T.cache[name] = 'treffer'; T.ladeMs[name] = Math.round(performance.now() - tl);
         return { ...e.meta, ...arr, ms: 0, ausCache: true };
-      } catch (err) { T.fehler.push(name + ': ' + (err && err.message || err) + ' → neu gerechnet'); T.cache[name] = 'kaputt'; }
+      } catch (err) {
+        T.fehler.push(name + ': ' + (err && err.message || err) + ' → neu gerechnet'); T.cache[name] = 'kaputt';
+        rechner = rechnerStarten(o, new Set([name]), T, o.hilfen);
+      }
     } else T.cache[name] = W5.cache ? (f ? 'neu' : 'fehler') : 'aus';
     const tr = performance.now();
-    const erg = await teilDef[name].rechne();
+    const erg = await rechner[name];
     T.rechneMs[name] = Math.round(performance.now() - tr);
     if (f) frisch[name] = { k, erg };
     return erg;
@@ -199,7 +353,8 @@ export function talDaten(K, o) {
   return out;
 }
 const OBERGRENZE = 32 * 1024 * 1024; // gepackt; Stufe handy braucht ≈ 9 MB (Messung in der Notiz)
-const ARRAYS = { boden: ['heights', 'map'], ebene: ['pixels'], horizont: ['positions', 'normals', 'far'] };
+// Horizont ohne Normalen: die rechnet three beim Laden in ≈ 0,1 s neu (bitgleich), das spart 2 MB und das Entpacken
+const ARRAYS = { boden: ['heights', 'map'], ebene: ['pixels'], horizont: ['positions', 'far'] };
 async function merken(K, behalte) {
   const T = K.timings.w5;
   const namen = Object.keys(frisch);
@@ -473,5 +628,9 @@ function bildWechsel(app, K, v) {
   const u = new URL(location.href);
   if (u.searchParams.has('q')) u.searchParams.set('q', v); // Adresse schlägt gemerkte Wahl: sonst bliebe die alte Stufe
   K.w5wechsel = v;
-  setTimeout(() => { if (u.href === location.href) location.reload(); else location.replace(u.href); }, 120);
+  const los = () => { if (u.href === location.href) location.reload(); else location.replace(u.href); };
+  // neu Gerechnetes vorher noch merken (höchstens 4 s warten), sonst rechnet der nächste Start alles noch einmal
+  const merken = K.fertig && K.w5merken ? K.w5merken() : null;
+  if (merken) Promise.race([merken, new Promise((r) => setTimeout(r, 4000))]).then(los, los);
+  else setTimeout(los, 120);
 }

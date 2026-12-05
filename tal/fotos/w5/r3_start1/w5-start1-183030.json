@@ -1,0 +1,77 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w5-start1-183030",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "erst",
+   "vor": "{\"b\":21232,\"n\":23568,\"bw\":9289,\"bo\":1323,\"ba\":2699,\"hw\":114,\"sh\":3408,\"vw\":1866,\"hi\":1259,\"wk\":8264,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":8970,\"boden\":10628,\"horizont\":14568},\"t\":4,\"vb\":[616,73,158,442,262,179],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r3_start1/w5-start1-183030_erst.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   50,
+   0
+  ],
+  [
+   6.1,
+   1,
+   47,
+   318
+  ],
+  [
+   11.5,
+   1,
+   44,
+   515
+  ],
+  [
+   16.9,
+   1,
+   43,
+   495
+  ],
+  [
+   22.7,
+   1,
+   42,
+   509
+  ],
+  [
+   28.1,
+   1,
+   40,
+   435
+  ],
+  [
+   33.7,
+   2,
+   40,
+   685
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 31.6,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 34.6,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 50,
+  "frei_mb": 2008,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.91,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

@@ -2,7 +2,7 @@
 //  - Automatik der Pixeldichte (tal/src/spiel/tal_w5_auto.js) mit künstlichen Bildzeiten: schwaches Gerät, gutes Gerät,
 //    Ladephase, Tab im Hintergrund, Weltwechsel, Grenzfall genau 24 / knapp darunter, einzelne Ruckler, kein Hin und Her
 //  - Boden auf mehrere Arbeits-Threads verteilt (bakeRowsAb) = bitgleich mit dem einen Job (bakeRows)
-//  - ferne Ebene aus horizont_daten.js = bitgleich mit createHorizon des Spenders (Punkte, Normalen, Landkarte)
+//  - Aufgaben-Schlange des ersten Starts (Haupt-Thread in Stücken) = Spender: Boden, Ebene, ferne Ebene (createHorizon) bitgleich
 //  - Zwischenspeicher: Packen/Entpacken bitgleich, kaputter Eintrag wird erkannt
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -116,18 +116,31 @@ test('Boden in Bändern (mehrere Arbeits-Threads) ist bitgleich mit dem ganzen B
   }
 });
 
-test('ferne Ebene: horizontDaten = createHorizon des Spenders (bitgleich)', { timeout: 120000 }, async () => {
+test('Aufgaben-Schlange (ohne Arbeits-Threads: Haupt-Thread in Stücken) = Spender: Boden, Ebene, ferne Ebene bitgleich', { timeout: 120000 }, async () => {
   const THREE = await import('three');
   const { createHorizon } = await import('../../tal/ref/painted-valley/src/valley/horizon.js');
-  const { horizontDaten } = await import('../../tal/src/pv/horizont_daten.js');
   const { createHorizonAus } = await import('../../tal/src/pv/horizon_w5.js');
+  const { rechnerStarten, horizontPunkte, farMapZeilen, horizontNormalen } = await import('../../tal/src/spiel/tal_w5.js');
+  const { bakeRowsAb } = await import('../../tal/src/pv/bake.worker.js');
+  const { bakeRows } = await import('../../tal/ref/painted-valley/src/lib/bake.js');
+  const { heightAt, paint } = await import('../../tal/ref/painted-valley/src/valley/world.js');
+  const { paintFloor } = await import('../../tal/ref/painted-valley/src/valley/floor.js');
+  const GROUND = { extent: 1280, extentRes: 160, centre: [0, 0] };
+  const T = { fehler: [] };
+  const r = rechnerStarten({ GROUND, boden: 64, inner: 640 }, new Set(['boden', 'ebene', 'horizont']), T, { heightAt, paint, bakeRowsAb, farMapZeilen, ebeneHier: () => ({ pixels: paintFloor(64) }), punkteHier: (i) => horizontPunkte(i) });
+  const [b, e, h] = await Promise.all([r.boden, r.ebene, r.horizont]);
+  assert.equal(T.teile, 0, 'in Node gibt es keine Arbeits-Threads');
+  assert.ok(T.stuecke.haupt >= 4 + 16 + 2, 'Haupt-Thread hat alle Aufgaben gerechnet: ' + JSON.stringify(T.stuecke));
+  const gleich = (a, c) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).equals(Buffer.from(c.buffer, c.byteOffset, c.byteLength));
+  const R = GROUND.extentRes, h1 = new Float32Array(R * R), m1 = new Uint8Array(R * R * 4);
+  bakeRows({ heightAt, paint, extentMin: [-640, -640], texel: 1280 / R, extentRes: R }, h1, m1, 0, R);
+  assert.ok(gleich(b.heights, h1) && gleich(b.map, m1), 'Boden');
+  assert.ok(gleich(e.pixels, paintFloor(64)), 'Ebene');
   const field = { uniforms: { uExtentMin: { value: new THREE.Vector2(-640, -640) }, uExtentInv: { value: 1 / 1280 } } };
-  const alt = createHorizon(field, 640);
-  const d = horizontDaten(640);
-  const neu = createHorizonAus(field, d);
-  const gleich = (a, b) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).equals(Buffer.from(b.buffer, b.byteOffset, b.byteLength));
+  const alt = createHorizon(field, 640), neu = createHorizonAus(field, h);
   assert.ok(gleich(alt.geometry.attributes.position.array, neu.geometry.attributes.position.array), 'Punkte');
   assert.ok(gleich(alt.geometry.attributes.normal.array, neu.geometry.attributes.normal.array), 'Normalen');
+  assert.ok(gleich(alt.geometry.attributes.normal.array, horizontNormalen(h.positions, h.around, h.rings)), 'Normalen beim Laden aus dem Zwischenspeicher neu gerechnet');
   assert.ok(gleich(alt.geometry.index.array, neu.geometry.index.array), 'Indizes');
   assert.ok(gleich(alt.material.uniforms.tFar.value.image.data, neu.material.uniforms.tFar.value.image.data), 'Landkarte');
   assert.equal(alt.material.vertexShader, neu.material.vertexShader);

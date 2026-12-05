@@ -27,8 +27,9 @@ import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
 import { W3, U as U3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
 import { W4, U4, art as w4Art, stimmung, himmelPatch, baumPatch, figurNacht, blumenLichtSetzen, objekteAnwenden } from './tal_w4.js';
-import { W5, stufeW5, talDaten, horizontHier, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
+import { W5, stufeW5, talDaten, horizontPunkte, farMapZeilen, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
 import { createHorizonAus } from '../pv/horizon_w5.js';
+import { bakeRowsAb } from '../pv/bake.worker.js';
 
 const Q = new URLSearchParams(location.search);
 
@@ -126,11 +127,12 @@ K.w4fein = (o) => { Object.assign(W4, o || {}); setHour(K.stunde); objekteAnwend
 Object.defineProperty(K, 'w4an', { get: () => W4.an, enumerable: true });
 K.W4 = W4; K.U4 = U4;
 // W5: Tempo und Start; ?w5=0 = Stand W4; zur Laufzeit __talKern.w5(an) (Bäume außerhalb des Bildes, Schatten der Figur)
-K.W5 = W5; K.stufeWoher = stufeWoher; K.baumStat = baumStat;
+K.W5 = W5; K.stufeWoher = stufeWoher; K.baumStat = baumStat; K.U3 = U3;
 let sichtAn = W5.sicht;
 K.w5sicht = (an) => { sichtAn = !!an && W5.an; return sichtAn; };
 K.w5 = (an) => { K.w5sicht(an); W5.schattenAn = !!an && W5.schatten; const app = window.__app; if (app && app.player) proBild(app, app.focus || app.player.pos, K); return !!an; };
 W5.schattenAn = W5.schatten;
+K.w5schatten = (an) => { W5.schattenAn = !!an && W5.schatten; const app = window.__app; if (app && app.player) proBild(app, app.focus || app.player.pos, K); return W5.schattenAn; };
 K.w5groesse = () => cacheGroesse();
 K.w5leeren = () => cacheLeeren();
 K.w5gpu = (an) => { if (!K.gpu && K.renderer) K.gpu = gpuUhr(K.renderer); if (K.gpu) { K.gpu.an = !!an; if (an) K.gpu.werte.length = 0; } return K.gpu ? K.gpu.da : null; };
@@ -351,9 +353,9 @@ async function bau(renderer) {
   setzeWelt(K.welt);
   let groundJob, floorJob, daten = null;
   if (W5.an) {
-    // W5 (1a/b): Boden, Ebene, ferne Ebene aus dem Zwischenspeicher, sonst neu (Boden auf mehrere Arbeits-Threads verteilt,
-    // ferne Ebene im Arbeits-Thread statt auf dem Haupt-Thread); Ergebnis bitgleich (tests/node/test_tal_w5.mjs)
-    daten = talDaten(K, { GROUND, boden: S.boden, inner: EXTENT / 2, ersatz: { boden: () => bakeGround({ heightAt, paint, ...GROUND }), ebene: () => ({ pixels: paintFloor(S.boden) }), horizont: () => horizontHier(EXTENT / 2) } });
+    // W5 (1a/b): Boden, Ebene, ferne Ebene aus dem Zwischenspeicher, sonst neu (Aufgaben-Schlange: Arbeits-Threads und
+    // Haupt-Thread in kleinen Stücken; ferne Ebene nicht mehr am Stück auf dem Haupt-Thread); bitgleich (tests/node/test_tal_w5.mjs)
+    daten = talDaten(K, { GROUND, boden: S.boden, inner: EXTENT / 2, hilfen: { heightAt, paint, bakeRowsAb, farMapZeilen, ebeneHier: () => ({ pixels: paintFloor(S.boden) }), punkteHier: (inner) => horizontPunkte(inner) } });
     groundJob = daten.boden; floorJob = daten.ebene;
     F.profil(await daten.profil);
   } else {
@@ -473,7 +475,10 @@ async function bau(renderer) {
   if (F) F.fertig();
   K.fertig = true; K.fortschritt = 1; K.text = 'Das Tal ist bereit';
   // W5 (1a): neu gerechnete Teile in den Zwischenspeicher – erst nach dem Start, wenn der Browser Luft hat
-  if (daten) setTimeout(() => { const f = () => daten.merken().then(() => { K.w5gemerkt = true; }); if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 4000 }); else f(); }, 2000);
+  if (daten) {
+    K.w5merken = () => daten.merken().then(() => { K.w5gemerkt = true; }); // auch vor dem Neuladen durch den Umschalter
+    setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(K.w5merken, { timeout: 4000 }); else K.w5merken(); }, 2000);
+  }
   for (const f of K.beiFertig) { try { f('fertig'); } catch (e) { K.fehler.push('beiFertig: ' + e.message); } }
   K.beiFortschritt && K.beiFortschritt();
   return K;
