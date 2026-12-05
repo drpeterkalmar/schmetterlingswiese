@@ -1,0 +1,368 @@
+{
+ "status": "ok",
+ "id": "w5-bogen-204223",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_wiese_start.jpg"
+  },
+  {
+   "name": "wiese_start_aus",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_wiese_start_aus.jpg"
+  },
+  {
+   "name": "sonne_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_sonne_start.jpg"
+  },
+  {
+   "name": "teich_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_teich_start.jpg"
+  },
+  {
+   "name": "kirsch_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_kirsch_start.jpg"
+  },
+  {
+   "name": "abend_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r11_endstand/w5-bogen-204223_abend_start.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   55,
+   0
+  ],
+  [
+   6.0,
+   1,
+   54,
+   422
+  ],
+  [
+   11.4,
+   1,
+   52,
+   942
+  ],
+  [
+   16.9,
+   1,
+   50,
+   1030
+  ],
+  [
+   22.5,
+   1,
+   48,
+   934
+  ],
+  [
+   27.9,
+   1,
+   46,
+   904
+  ],
+  [
+   33.3,
+   1,
+   45,
+   908
+  ],
+  [
+   38.6,
+   1,
+   46,
+   877
+  ],
+  [
+   43.9,
+   1,
+   46,
+   900
+  ],
+  [
+   49.3,
+   1,
+   47,
+   908
+  ],
+  [
+   54.7,
+   1,
+   45,
+   900
+  ],
+  [
+   60.0,
+   1,
+   47,
+   864
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 25.0,
+ "info": {
+  "log": [
+   [
+    "wiese_start",
+    160,
+    3246111,
+    1,
+    0,
+    [
+     394,
+     92
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "wiese_start_aus",
+    160,
+    3246111,
+    0,
+    0,
+    [
+     394,
+     92
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "sonne_start",
+    176,
+    2958769,
+    1,
+    0,
+    [
+     98,
+     175
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ],
+   [
+    "teich_start",
+    215,
+    4130591,
+    1,
+    0,
+    [
+     555,
+     203
+    ],
+    [
+     957,
+     182
+    ],
+    [
+     -0.76,
+     -0.63
+    ]
+   ],
+   [
+    "kirsch_start",
+    162,
+    4565109,
+    1,
+    0,
+    [
+     5440,
+     357
+    ],
+    0,
+    [
+     0.81,
+     -0.57
+    ]
+   ],
+   [
+    "abend_start",
+    159,
+    1846715,
+    1,
+    [
+     560,
+     52
+    ],
+    [
+     416,
+     149
+    ],
+    [
+     1754,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ]
+  ],
+  "fehler": [],
+  "kern": {
+   "bereit": 15690,
+   "bau": "w84/0 w111/0 w122/0 s138/20 t82/23 k151/52 a89/34",
+   "bauZahl": 1,
+   "fehler": []
+  },
+  "zustand": null,
+  "w5": {
+   "timings": {
+    "w5": {
+     "cache": {
+      "boden": "neu",
+      "ebene": "neu",
+      "horizont": "neu"
+     },
+     "ladeMs": {},
+     "rechneMs": {
+      "ebene": 2281,
+      "boden": 8357,
+      "horizont": 12179
+     },
+     "fehler": [],
+     "teile": 2,
+     "ahnung": "nein",
+     "stuecke": {
+      "haupt": 10,
+      "threads": 40,
+      "hauptMs": 3736.600000858307
+     },
+     "fassung": "88506a281c1547c6",
+     "vorabMs": 800,
+     "platz": {
+      "frei": 10240,
+      "belegt": 27
+     },
+     "gemerkt": {
+      "teile": [
+       "ebene",
+       "boden",
+       "horizont"
+      ],
+      "bytes": 8793249,
+      "ms": 1699
+     }
+    },
+    "w5fortschritt": {
+     "profil": "neu",
+     "erwartet": {
+      "boden": 9000,
+      "bau": 5700,
+      "himmel": 600,
+      "spiel": 100,
+      "shader": 4800,
+      "vorwaermen": 2300
+     }
+    },
+    "himmelBegonnen": 2297,
+    "himmelMs": 827,
+    "bodenWorkerMs": 8572,
+    "bodenWarten": 6280,
+    "boden": 979,
+    "w5baumMeshes": 27,
+    "w5horizont": 345600,
+    "w3Materialien": 15,
+    "w4Himmel": true,
+    "w4Baeume": 2,
+    "bau": 3215,
+    "himmelWarten": 6,
+    "shader": 1320,
+    "w5vorwaermBilder": [
+     432,
+     210,
+     214,
+     201,
+     208,
+     200
+    ],
+    "vorwaermen": 1593,
+    "bereitMs": 15690,
+    "bereitSeitNavigation": 17137,
+    "w5abschnitte": {
+     "profil": "neu",
+     "boden": 7775,
+     "bau": 4194,
+     "himmel": 94,
+     "spiel": 50,
+     "shader": 1228,
+     "vorwaermen": 1593
+    }
+   },
+   "auto": {
+    "an": false,
+    "grund": "auto=0",
+    "start": 1.5,
+    "dpr": 1.5,
+    "fensterMs": 0,
+    "bilder": 0,
+    "ruheBis": null,
+    "fenster": 0,
+    "log": [
+     {
+      "t": 0,
+      "was": "aus",
+      "dpr": 1.5,
+      "grund": "auto=0"
+     }
+    ],
+    "gemerkt": null
+   },
+   "cache": "1",
+   "stufe": "handy",
+   "dpr": 1.5
+  }
+ },
+ "dauer_s": 63.1,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 55,
+  "frei_mb": 2215,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.58,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

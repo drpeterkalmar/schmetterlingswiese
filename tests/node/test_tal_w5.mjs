@@ -149,7 +149,7 @@ test('Aufgaben-Schlange (ohne Arbeits-Threads: Haupt-Thread in Stücken) = Spend
   assert.deepEqual(Object.keys(alt.material.uniforms), Object.keys(neu.material.uniforms));
 });
 
-test('Schatten der Figur: bis 1,5 m Flughöhe genau wie W3, darüber größer und vorgerückt', async () => {
+test('Schatten der Figur: bis 1,5 m Flughöhe genau wie W3, darüber größer, leiser und vorgerückt', async () => {
   const { schattenForm, schattenVersatz, schattenVorne } = await import('../../tal/src/spiel/tal_w5.js');
   const r0 = 0.9, d0 = 0.72;
   const w3 = (h) => [r0 * Math.min(1.8, 1 + 0.04 * h), d0 * Math.min(1, Math.max(0.25, 1 - h / 22))];
@@ -161,7 +161,8 @@ test('Schatten der Figur: bis 1,5 m Flughöhe genau wie W3, darüber größer un
     assert.deepEqual(schattenForm(h, r0, d0, false), w3(h), 'aus = W3');
     assert.equal(schattenVorne(h, false), 0); assert.equal(schattenVersatz(h, false), 1);
     const [r, d] = schattenForm(h, r0, d0, true);
-    assert.ok(r > w3(h)[0] && d >= w3(h)[1], `größer und nicht blasser bei ${h} m`);
+    // Runde 4: in Flughöhe größer als W3, aber leiser (höchstens so dunkel wie W3, mindestens die Hälfte davon)
+    assert.ok(r > w3(h)[0] && d <= w3(h)[1] && d >= 0.5 * w3(h)[1], `größer und leiser bei ${h} m`);
     assert.ok(schattenVorne(h, true) > 0 && schattenVorne(h, true) <= 3.5);
   }
 });

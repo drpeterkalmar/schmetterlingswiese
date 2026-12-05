@@ -28,12 +28,18 @@ export const W5 = {
 // Radius stärker (weicher Halbschatten wie bei echtem Sonnenlicht) bis rMax × Grundradius, die Dunkelheit sinkt nicht unter
 // dMin × Grundwert. Grund (Messung Testbrowser, W5): beim Missionsstart fliegt die Figur 3,8 m hoch, die Kamera 6 m dahinter
 // und 5 m über dem Boden – der Punkt unter der Figur liegt am unteren Bildrand; mit dem W3-Radius (1 m) blieb vom Schatten
-// kaum etwas im Bild. Regler: w5schattenAb, w5schattenWachsen, w5schattenRMax, w5schattenDMin.
+// kaum etwas im Bild. Regler: w5schattenAb, w5schattenWachsen, w5schattenRMax, w5schattenDMin, w5schattenDFlug, w5schattenDUeber.
 const zahl = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
 // Runde 2 (Mac-Lauf 6, Bildprüfer: Schatten 1 → 3 von 10, „zu weit vor der Figur, am Bildrand angeschnitten“): Radius
 // wächst stärker (0,3 → 0,4), und der Versatz von der Sonne weg (W3: bis 1,6 m, schob den Schatten bei Gegenlicht zur Kamera
 // und aus dem Bild) schwindet zwischen 1,5 und 3,5 m Höhe auf 0 – der Schatten liegt dann unter der Figur.
-export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.4), rMax: zahl('w5schattenRMax', 3.6), dMin: zahl('w5schattenDMin', 0.45), versatzBis: zahl('w5schattenVersatz', 2) };
+export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.2), rMax: zahl('w5schattenRMax', 2.6), dMin: zahl('w5schattenDMin', 0.45), versatzBis: zahl('w5schattenVersatz', 2) };
+// Runde 4 (Fable, Kontaktbogen des Endstands am Mac, 05.12.2026 20:43): In Flughöhe 3,8 m war der Schatten 1,87 m im Radius
+// und so dunkel wie am Boden (0,6) – der Bildprüfer las in zwei Welten „zu groß, zu dunkel, wie ein Fleck oder ein Loch im
+// Gras, dunkler als der Baumschatten“. Peter hat das Bild OHNE sichtbaren Schatten in Flughöhe gelobt; der Schatten soll
+// deshalb nur ein leiser Höhenhinweis sein: Radius wächst halb so stark (0,4 → 0,2 je m, bei 3,8 m rund 1,45 m), und die
+// Dunkelheit fällt über `dUeber` Meter oberhalb von `ab` weich auf `dFlug` × W3-Wert (bei 3,8 m rund 0,33 statt 0,6).
+SCHATTEN.dFlug = zahl('w5schattenDFlug', 0.55); SCHATTEN.dUeber = zahl('w5schattenDUeber', 2);
 // Runde 3 (Mac-Lauf 9, Bildprüfer 2/10: „kein klar erkennbarer Schatten“): der Punkt unter der Figur liegt in Flughöhe
 // am UNTEREN BILDRAND (Kamera 6 m hinter und 1,2 m über der Figur, Neigung −8,7°, halber Bildwinkel ≈ 31°). Über `ab`
 // rückt der Schatten deshalb in Blickrichtung der Kamera vor (k × (hh − ab), höchstens vorneMax) – wie bei Sonne im Rücken;
@@ -53,7 +59,9 @@ export function schattenVersatz(hh, an) {
 export function schattenForm(hh, r0, d0, an) {
   const w3 = [r0 * Math.min(1.8, 1 + 0.04 * hh), d0 * Math.min(1, Math.max(0.25, 1 - hh / 22))];
   if (!an || hh <= SCHATTEN.ab) return w3;
-  return [r0 * Math.min(SCHATTEN.rMax, 1 + 0.04 * hh + SCHATTEN.wachsen * (hh - SCHATTEN.ab)), d0 * Math.min(1, Math.max(SCHATTEN.dMin, 1 - hh / 22))];
+  const t = SCHATTEN.dUeber > 0 ? Math.min(1, (hh - SCHATTEN.ab) / SCHATTEN.dUeber) : 1;
+  const k = 1 - (1 - SCHATTEN.dFlug) * t * t * (3 - 2 * t); // weich von 1 (bei `ab`) auf dFlug
+  return [r0 * Math.min(SCHATTEN.rMax, 1 + 0.04 * hh + SCHATTEN.wachsen * (hh - SCHATTEN.ab)), d0 * Math.min(1, Math.max(SCHATTEN.dMin, 1 - hh / 22)) * k];
 }
 export const SPEICHER = { cacheDa: 'wiese_tal_cache', bild: 'wiese_tal_bild', autoDpr: 'wiese_tal_auto_dpr', zeiten: 'wiese_tal_zeiten', zurueck: 'wiese_tal_zurueck' };
 const ls = {
