@@ -1,0 +1,62 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w5-sicht-185635",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [],
+ "druck_verlauf": [
+  [
+   0.5,
+   1,
+   50,
+   0
+  ],
+  [
+   5.8,
+   1,
+   48,
+   565
+  ],
+  [
+   11.3,
+   1,
+   46,
+   513
+  ],
+  [
+   16.7,
+   1,
+   43,
+   581
+  ],
+  [
+   22.3,
+   1,
+   42,
+   463
+  ],
+  [
+   27.8,
+   2,
+   39,
+   619
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 27.0,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 28.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 50,
+  "frei_mb": 1994,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.86,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

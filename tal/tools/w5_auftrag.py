@@ -7,13 +7,13 @@
 # Aufruf: python3 tal/tools/w5_auftrag.py start 1 > tal/fotos/w5/auftraege/w5_r3_start.json
 import json, sys
 
-BASIS = 'https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos'
+BASIS = 'https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos&auto=0'  # auto=0: Mac-Läufe ohne Automatik (Lauf 6: Bremse 30 Bilder/s + Last senkte die Pixeldichte)
 FERTIG = "window.__talKern&&__talKern.fertig===true&&window.__app&&__app.frames>2"
 # kompakte Zeiten (Kürzel: b=bereitMs, n=seit Navigation, bw=Boden warten, bo=Boden/Feld, ba=Bau, hw=Himmel warten,
 # sh=Shader, vw=Vorwärmen, hi=Himmel gesamt, wk=Boden-Worker, c=Zwischenspeicher, l=Laden ms, r=Rechnen ms, t=Threads)
 ZEITEN = ("(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({"
           "b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,"
-          "c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,"
+          "c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,s:w.stuecke?[w.stuecke.haupt,w.stuecke.threads,Math.round(w.stuecke.hauptMs)]:null,v:w.vorabMs,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,"
           "tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})()")
 
 def start(w5):
