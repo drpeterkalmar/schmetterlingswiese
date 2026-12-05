@@ -5,7 +5,10 @@ Kirschblüten → Morgen, Stil „cosy“). Schalter wie W2/W3: `index.html?welt
 W4-Änderungen aus); zur Laufzeit `__talKern.w4(true|false)` (A/B-Fotos in derselben Sitzung, eingefroren) und
 `__talKern.w4fein({ schluessel: wert })` (Feinwerte zur Laufzeit; Liste mit Standardwerten im Kopf von `tal/src/spiel/tal_w4.js`).
 
-**Stand:** in Arbeit (Notiz wird laufend ergänzt; Schlussstand unten, sobald geschrieben).
+**Stand (Ende W4):** Alle fünf Welten sind umgebaut und auf dem Mac mit A/B-Fotos geprüft. Am Startblick erkennt der
+Bildprüfer ohne Vorgabe vier Orte und eine Tageszeit: Nacht (Abend), Kirschblüte, Teich, Sonnenblumenfeld. Nicht erreicht hat W4
+die Morgenstimmung: In 4 Versuchen las der Prüfer jedes Mal „Vormittag bis Mittag“. Die Noten liegen vorher und nachher im
+Streubereich des Prüfers (±1). Eingriffe unter js/: keine. Kosten je Bild: +0 bis +1 Zeichenaufruf, höchstens +1,3 % Dreiecke.
 
 ## Bauform
 
@@ -56,11 +59,44 @@ Der Prüfer streut um etwa einen Punkt.
 | 7 | 16:51 | `w4_r7.json` (5102c88) | Teich aus/an (Neubau), Sonne an/aus, Morgen an/aus | ok, 6 Bilder |
 | 8 | 16:58 | `w4_r8.json` (5e8281c) | Sonne an/aus (Köpfe), Morgen (Sonne gedreht), Kirsch, Abend | **abgebrochen_speicher** nach 1 Bild (Mac, nicht der Code) |
 
+## Übersicht (Startblick Mission X-1, leicht; Noten des Bildprüfers, Streuung ±1)
+
+| Welt | vorher (W3, `w4` aus) | nachher (W4) | erkennt der Prüfer ohne Vorgabe … | Foto nachher (dpr 1,5) |
+|---|---|---|---|---|
+| (1) Abend | 6 (r1), „goldene Stunde … taghell“ | 6,5 (r5) · 6 (r6) · 6 (r9) | „eindeutig Nacht, Vollmond, Sterne, Glühwürmchen“ | `tal/fotos/w4/r9_bogen/w4-bogen-170957_abend_start.jpg` |
+| (2) Teich | 6,5 (r5), Wasser „3–4 %“, Seerosen „kaum“ | 6 (r5) · 6 (r7) · 7 (r9) | Wasser „≈ 7 %, liest sich klar als Wasser“, Blätter „gut erkennbar“ | `…/r9_bogen/w4-bogen-170957_teich_start.jpg` |
+| (3) Sonne | 6 (r4) · 6 (r7), „verstreute Sonnenblumen … welk“ | 6 (r4) · 6,5 (r7) · 6,5 (r8) · 6,5 (r9) | „dichtes Sonnenblumenfeld“ | `…/r9_bogen/w4-bogen-170957_sonne_start.jpg` |
+| (4) Kirsch | 6,5 (r3) · 7 (r6) | 6 (r3) · 6,5 (r6) · 7,5 (r9) | „rosa Kirschbäume verlieren Blütenblätter … Frühling“ | `…/r9_bogen/w4-bogen-170957_kirsch_start.jpg` |
+| (5) Morgen | 6 (r5) · 7 (r6) · 7 (r7) · 7 (r9) | 7 (r5) · 6 (r6) · 6,5 (r7) · 6,5 (r9, verworfen) | **nein**: jedes Mal „später Vormittag bis Mittag“ | Endstand = r7: `…/r7/w4-r7-165136_wiese_start_an.jpg` |
+
+## Kosten je Bild (dasselbe eingefrorene Bild, `w4` zur Laufzeit an/aus; Zeichenaufrufe / Dreiecke, Stufe handy, Mac)
+
+| Welt | Lauf | aus (= W3) | an (W4) | Zuwachs |
+|---|---|---|---|---|
+| Abend | r6 | 156 / 6 650 603 | 156 / 6 650 603 | 0 (Nacht = Uniforms; Glühwürmchen wie vorher 1 Punkte-Aufruf) |
+| Kirsch | r6 | 160 / 6 703 913 | 160 / 6 703 913 | 0 (Rosa = Uniform im Laub-Shader; Blütenblätter = Punkte) |
+| Morgen | r7 | 160 / 6 649 639 | 160 / 6 649 639 | 0 |
+| Sonne | r7 | 178 / 7 011 447 | 179 / 7 066 057 | +1 Aufruf, +0,8 % Dreiecke (Kulissen-Feld, 1 InstancedMesh) |
+| Teich | r7 | 208 / 7 039 439 | 209 / 7 128 339 | +1 Aufruf, +1,3 %. Kein gleiches Bild möglich (Teich kleiner → anderer Startpunkt) |
+
+Kein neuer Vollbild-Pass, keine neue Schattenkarte, keine neue Textur.
+
+## Weltwechsel (`weltBau`)
+
+Gemessen am Mac mit W4 an (Einträge „Welt ms Spiel-Objekte / ms Stunde“ aus `__talKern.weltBau`):
+- r6: Abend 110/35, Kirsch 150/50, Morgen 98/45
+- r7: Teich 81/24, Sonne 182/42, Morgen 110/38
+- r9: Sonne 101/21, Teich 102/30, Kirsch 105/39, Abend 83/25
+
+Vorher (W2-Notiz, Mac): 170–228 ms je Weltwechsel. Vorher/nachher in derselben Sitzung (Testbrowser): siehe „Tests“.
+`bauZahl` war in jedem Lauf 1, das Tal wird also genau einmal gebaut. Die Wolken-Würfelkarte wird je Weltwechsel höchstens
+einmal gemalt (Schlüssel aus Stunde und Stimmung).
+
 ## (1) Glühwürmchen-Abend
 
 **Geändert** (nur `welt=abend`, W4 an): Stunde bleibt 20:20 (Stand kurz vor Sonnenuntergang), darüber
 - Licht: Mondlicht statt Sonne (kühl, 0,8 × (0,26; 0,33; 0,6), aus der Richtung des Monds, aber 34° hoch – sonst nur
-  Halmspitzen und lange Schatten), Himmelslicht dunkelblau (× 0,6), Wolkenschatten im Mondlicht (0,5: helle/dunkle Flecken),
+  Halmspitzen und lange Schatten), Himmelslicht dunkelblau (× 0,8; nach r6 „Vordergrund zu dunkel“ von 0,6 angehoben), Wolkenschatten im Mondlicht (0,5: helle/dunkle Flecken),
   Dunst dunkelblau und 1,4× dichter, Belichtung 0,95;
 - Himmel: Zenit dunkelblau, Horizont violett, Rest des Abendrots über dem Sonnenuntergang, Sterne (Zellen auf der
   Himmelskugel, 1,2 % besetzt, Größe in Bildpunkten, meist schwach, die hellsten mit weichem Schein, zum Horizont blasser)
@@ -77,11 +113,14 @@ Der Prüfer streut um etwa einen Punkt.
   Spenders, Stärke 2,4);
 - Figurenlicht nachts × 0,9; Blumen, Blütenteppiche und Bank nachts mit eigenem Licht × 0,5 (r2: „selbstleuchtend“).
 
-**Noten Startblick 5-1** (r1 = erste Fassung … r5): an 5 / 6 / – / 6 / **6,5**; aus (= W3) 6 (r1). Bank mit Laterne: r1 an 5,
+**Noten Startblick 5-1** (r1 = erste Fassung … r9): an 5 / 6 / – / 6 / **6,5** / 6 / – / – / 6 (r9, dpr 1,5); aus (= W3) 6 (r1). Bank mit Laterne: r1 an 5,
 r2 an 6 („Laterne … schönste Stelle im Bild“). Figur 13 m vor dem Ziel: r1 an 5, r2 an 5 (W3-Ausgang r6: 5).
 Tageszeit ohne Vorgabe: aus „später Nachmittag / goldene Stunde … taghell, nicht nächtlich“; an ab r2 „eindeutig Nacht, klare
 Vollmondnacht … sofort erkennbar“, r5 „Glühwürmchen: ja, viele kleine warme gelb-goldene Leuchtpunkte“.
-Fotos: `tal/fotos/w4/r5/w4-r5-163654_abend_start_{an,aus}.jpg`, `tal/fotos/w4/r2_abend/w4-abend_ab2-161239_abend_bank_an.jpg`.
+Lesbarkeit der Nacht (r9, Zusatzfrage): „Den Boden erkennt ein Kind noch sicher. Bäume in der Nähe fehlen [im Startblick von
+5-1], nahe Hindernisse wären in dieser Dunkelheit aber kaum lesbar. Die Ziele findet ein Kind nur mit Mühe“. Weitere Mängel:
+„zu dunkel und kontrastarm“, Zielkugeln (gelbgrün) „konkurrieren mit den Glühwürmchen“ (orange-gold).
+Fotos: `tal/fotos/w4/r9_bogen/w4-bogen-170957_abend_start.jpg` (dpr 1,5), `tal/fotos/w4/r5/w4-r5-163654_abend_start_{an,aus}.jpg`, `tal/fotos/w4/r2_abend/w4-abend_ab2-161239_abend_bank_an.jpg`.
 Messung (Startblick, Mittel 0–255): Wiese unten links L 81 → 48, Himmel oben L 156 → 53; warme Bildpunkte r4 0 → r5 1 568.
 
 **Kosten je Bild** (dasselbe eingefrorene Bild an/aus): r1 153 / 6 630 215 = 153 / 6 630 215; r5 163 / 6 774 543 =
@@ -98,7 +137,10 @@ größer (nur Darstellung; Lage/Größe der Blätter als Landeplätze unverände
 (`__app.world.def = null` vor dem Start).
 **Noten Startblick 3-1** (r5): aus 6,5 („Wasser 3–4 %“, Seerosen „kaum erkennbar“) → an 6 („Wasser 5–7 %, liest sich als
 Wasser ✅“, Blätter „teilweise erkennbar“, Blüten „kaum“). Wasserblaue Bildpunkte (untere ¾): 7 352 → 17 053 (2,3×).
-Fotos `tal/fotos/w4/r5/w4-r5-163654_teich_start_{aus,an}.jpg`. Kosten: kein gleiches Bild möglich (anderer Startpunkt):
+r7 an 6 (Wasser „6–8 %“, Blätter „als grüne Ovale gut erkennbar“, Blüten „winzige rosa Punkte“), r9 (dpr 1,5) 7 (Wasser
+„≈ 7 %, liest sich klar als Wasser“, Blätter „gut erkennbar“, Blüten „kaum“; Mangel: „blockige weiße Reflexion im Wasser“).
+Wasserblaue Bildpunkte r7: 7 855 → 17 268. Fotos `tal/fotos/w4/r5/w4-r5-163654_teich_start_{aus,an}.jpg`,
+`tal/fotos/w4/r7/w4-r7-165136_teich_start_{aus,an}.jpg`, `tal/fotos/w4/r9_bogen/w4-bogen-170957_teich_start.jpg`. Kosten: kein gleiches Bild möglich (anderer Startpunkt):
 aus 207 / 6 994 199, an 208 / 7 125 183.
 
 ## (3) Sonnenblumenfeld
@@ -108,7 +150,13 @@ Zufallsfolge, keine Spieldaten, keine Kollision), mitgemalt (Alpha 1), Köpfe sc
 von hinten „dunkle Scheiben, wie verwelkt“), zur Laufzeit schaltbar. Die großen Sonnenblumen des Spiels (Landeplätze) unverändert.
 **Noten Startblick 2-1** (r4, Kulisse v1): aus 6, an 6; an: „Links vorne liegt ein Sonnenblumenfeld mit vielen gelben Blüten“,
 aus: einzelne Sonnenblumen „verstreut“. Gelbe Bildpunkte 582 → 3 106. Kosten r4: 180 / 6 997 163 → 181 / 7 028 768 (+1
-Zeichenaufruf, +31 605 Dreiecke = +0,45 %). Danach dichter (Abstand × 0,8) und ab 10 statt 16 m (r7).
+Zeichenaufruf, +31 605 Dreiecke = +0,45 %). Danach dichter (Abstand × 0,8) und ab 10 statt 16 m: r7 an 6,5 / aus 6, an „dichtes Feld gelber Sonnenblumen“, gelbe
+Bildpunkte 605 → 7 356; Mangel in beiden: „rechts braune, verwelkte Sonnenblumen … harte Störpixel“. Ursache: Das Spiel dreht
+die Köpfe seiner Sonnenblumen zur Sonne (`G.uSunDir`), im Tal zeigten sie dem Startblick die dunkle Rückseite, dazu die
+Tusche-Kontur bei 390 Zeilen. Daher werden die Köpfe zum Startblick gedreht (`sfBlick` 0,46 rad, nur die Drehung der
+Instanzen; Lage und Zufallsfolge, also die Landeplätze, bleiben) und ohne Tusche mitgemalt. r8 an 6,5, nicht mehr „welk“; r9
+(dpr 1,5) 6,5, „dichtes Sonnenblumenfeld“. Fotos `tal/fotos/w4/r7/w4-r7-165136_sonne_start_{an,aus}.jpg`,
+`tal/fotos/w4/r8/w4-r8-165819_sonne_start_an.jpg`, `tal/fotos/w4/r9_bogen/w4-bogen-170957_sonne_start.jpg`.
 
 ## (4) Kirschblütenhain
 
@@ -116,11 +164,59 @@ Zeichenaufruf, +31 605 Dreiecke = +0,45 %). Danach dichter (Abstand × 0,8) und 
 `uTalRosa`, zur Laufzeit schaltbar), Kirschbäume der Wiese mitgemalt (Alpha 1: keine Tusche-Kontur), Blütenblätter (Ambient
 „petals“, lagen wie die Glühwürmchen neben dem Bild) um O verschoben, 1,4× größer, 1,3× mehr.
 **Noten Startblick 4-1** (r3, erste Fassung): an 6 („mehrere rosa blühende Bäume (kirschblütenartig)“, aber Kronen „pixelig,
-verrauscht, wie Konfetti“), aus 6,5. Danach weicher (r6).
+verrauscht, wie Konfetti“), aus 6,5. Danach weichere Verläufe und rosa Kern: r6 an 6,5 / aus 7 (an: „Kirschblüte“, rosa
+Bildpunkte 332 → 2 725), r9 (dpr 1,5) **7,5**: „Rosa Kirschbäume verlieren Blütenblätter … überwiegend weich, warm und gemalt,
+also sehr cosy“. Mangel: Laub der Tal-Bäume „pixelig-blockig“, gilt auch für die grünen Bäume in W3. Fotos
+`tal/fotos/w4/r6/w4-mix-abend-kirsch-wiese-164357_kirsch_start_{an,aus}.jpg`, `tal/fotos/w4/r9_bogen/w4-bogen-170957_kirsch_start.jpg`.
 
 ## (5) Morgen (Welt 1)
 
-**Geändert:** Sonne einer späteren Spender-Stunde (Höhe und Farben), Richtung an der Talachse gespiegelt (Morgen- statt
-Abendseite), frischere Farben (Himmelslicht kühler, heller blauer Dunst), mehr Dunst im Tal; Wolken einmal neu gemalt.
-Schalter `morgen=0`. **Noten Startblick 1-1** (r5, Stunde 17,4, Dunst × 1,8): aus 6, an **7** – aber beide als „später
-Vormittag bis Mittag“ gelesen → tiefer (18,2) und mehr Dunst (× 2,3) für r6.
+**Endstand:** Höhe und Farben der Sonne kommen aus der Spender-Stunde 18,2 (tief, warm), die Richtung ist an der Talachse
+gespiegelt (Morgen- statt Abendseite). Das Himmelslicht ist kühler, der Dunst heller blau und 2,3× dichter. Der Morgenhimmel
+ist relativ zu den Farben der Stunde umgestellt: Zenit blasser, Horizont pfirsichfarben, Sonnenschein golden. Im Endbild
+Sättigung 0,92 und eine leichte warme Tönung. Die Wolken werden einmal neu gemalt. Schalter: `morgen=0` (aus),
+`morgenStunde`, `morgenDunst`, `morgenHimmel`, `morgenDreh`.
+**Versuche** (Prüfer, an / aus): r5 (17,4, Dunst × 1,8) 7 / 6 · r6 (18,2, × 2,3) 6 / 7 · r7 (+ Morgenhimmel) 6,5 / 7 · r9
+(Sonne um 180° gedreht, dpr 1,5) 6,5 / 7. Alle acht Bilder las der Prüfer als „später Vormittag bis Mittag“. Die Morgenstimmung
+ist damit **nicht belegt**; das Bild wird dadurch aber auch nicht schlechter (Unterschiede im Streubereich).
+Messung r7: Himmel oben RGB (160, 200, 225) → (189, 206, 218), warme Bildpunkte 2 420 → 23 925, Wiese unten L 162 → 162
+(gleich hell). Die Drehung um 180° (r9) machte den Vordergrund dunkler (L 162 → 137) und brachte keine Morgen-Wirkung; sie ist
+verworfen, der Endstand entspricht r7. Weil das Tal keine langen Schlagschatten hat, fehlt das stärkste Morgen-Signal.
+Fotos: `tal/fotos/w4/r7/w4-r7-165136_wiese_start_{an,aus}.jpg` (Endstand), `tal/fotos/w4/r9_bogen/w4-bogen-170957_wiese_start{,_aus}.jpg`
+(verworfene Drehung, dpr 1,5).
+
+## Tests
+
+- `tests/node/test_tal_welt.mjs` (40 Missionen × 3 Schwierigkeiten) mit W4-Standard (Teich r 34): „2164 Ziele, davon 189
+  gewollt über Wasser; Fehler 0“, nach jedem Schritt grün. Teich r 30/28/22 gab 3/4/8 Fehler und wurde deshalb verworfen.
+TESTS_PLATZHALTER
+
+## Belegt / nicht belegt
+
+**Belegt** (Foto am Mac, Messwert oder Test):
+- Die Abend-Welt liest sich als Nacht mit Mond, Sternen, Glühwürmchen und Laterne. Den Boden erkennt man noch sicher (r9).
+  Glühwürmchen: Vor W4 lagen sie im Tal neben dem Bild (0 Bildpunkte bei Signalfarbe), jetzt sind sie sichtbar (r5, r6, r9).
+- Teich: Mehr Wasser im Startblick (blaue Bildpunkte 2,2×), Seerosenblätter erkennbar (r7, r9).
+- Sonne: Das Kulissen-Feld liest sich als Sonnenblumenfeld (r7, r8, r9), die Köpfe der Spiel-Sonnenblumen wirken nicht mehr „welk“ (r8).
+- Kirsch: rosa Hain mit fallenden Blütenblättern, Note 7,5 bei dpr 1,5 (r9).
+- Kosten je Bild +0 bis +1 Zeichenaufruf, höchstens +1,3 % Dreiecke. Das Tal wird genau einmal gebaut. Keine Seitenfehler und
+  keine Kern-Fehler in den Mac-Läufen r1–r9.
+
+**Nicht belegt / nicht erreicht:**
+- Morgenstimmung: in 4 Versuchen nicht als Morgen erkannt.
+- Nahe Hindernisse in der Nacht: Im Startblick von 5-1 steht kein Baum in der Nähe, laut Prüfer wären sie „kaum lesbar“.
+- Seerosenblüten: weiter „kaum erkennbar“.
+- Ob die Zielkugeln in der Nacht deutlich genug von den Glühwürmchen abstechen: laut Prüfer „konkurrieren“ sie.
+- Der Lauf am Handy selbst (Peter) wurde nicht gemessen; die Bildrate stammt nur aus der Rechnung (Aufrufe und Dreiecke unverändert).
+
+## Offen für W5–W6
+
+- Morgen: Er braucht ein stärkeres, billiges Signal, zum Beispiel eine tiefe Sonne mit Schein im Startblick, Bodennebel in den
+  Senken oder lange Schattenflecken. Sonst bleibt die Welt eine helle Tagwiese.
+- Abend: Vordergrund etwas heller und kontrastreicher; Zielkugeln von den Glühwürmchen absetzen (Form oder Puls statt Farbe).
+- Teich: Die Startkamera der Spiellogik begrenzt, wie groß der See im Bild wird. Die weiße, blockige Spiegelung im Wasser
+  stammt aus W2/W3.
+- Für alle Welten gilt laut Prüfer: Ziele zu klein, Figur „aufgeklebt“, Laub „pixelig“. Das gehört nicht zu W4 (Figur, Ziele).
+- Startzeit (W5): Die Menüwelt ist jetzt der Morgen (Spender-Stunde 18,2). Ob dadurch beim Start einmal mehr Wolken gemalt
+  werden, ist nicht gemessen.
+- Teich-A/B geht nur mit Neubau der Welt (`__app.world.def = null` vor dem Start), weil Radius und Seerosen beim Bau entstehen.
