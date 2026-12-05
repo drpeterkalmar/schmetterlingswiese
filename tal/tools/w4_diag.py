@@ -5,7 +5,7 @@
 import json, sys, time
 from playwright.sync_api import sync_playwright
 
-BASE = 'http://127.0.0.1:8792/index.html?welt=tal&q=handy&skala=0.5&dichte=0.05&ringe=knapp&baeume=0&tonlos&nosw'
+BASE = 'http://127.0.0.1:8792/index.html?welt=tal&q=handy&skala=0.5&dichte=0.05&ringe=knapp&baeume=0&tonlos&nosw&bild'
 MISSION = sys.argv[1] if len(sys.argv) > 1 else '5-1'
 T0 = time.time()
 def log(*a): print(f'+{time.time() - T0:5.0f}s', *a, flush=True)
@@ -47,4 +47,14 @@ with sync_playwright() as pw:
         if '"game":"play"' in st.replace(' ', ''): break
     time.sleep(6)
     log('Diagnose', p.evaluate(DIAG))
+    # Signalfarbe (Skill optik-runden): Glühwürmchen magenta, groß, viele, ohne Blinken – kommen sie im Bild an?
+    import base64
+    def foto(name):
+        d = p.evaluate("(() => { const c = document.querySelector('canvas'); return c.toDataURL('image/png'); })()")
+        open(f'tal/out/w4_diag_{name}.png', 'wb').write(base64.b64decode(d.split(',')[1]))
+    p.evaluate("(__game.freeze(true), 1)")
+    time.sleep(4); foto('normal')
+    p.evaluate("(__talKern.w4fein({glueh: 5, gluehHell: 3, gluehZahl: 5}), __talKern.U4.uTalGluehA.value.setRGB(3, 0, 3), __talKern.U4.uTalGluehB.value.setRGB(3, 0, 3), 1)")
+    time.sleep(6); foto('magenta')
+    log('nach Signal', p.evaluate("JSON.stringify({glueh: __talKern.U4.uTalGlueh.value, k: __talKern.U4.uTalGluehK.value, a: __talKern.U4.uTalGluehA.value.toArray(), n: __app.world.ambient.geo.drawRange.count, frames: __app.frames})"))
     b.close()

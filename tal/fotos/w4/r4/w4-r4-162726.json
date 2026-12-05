@@ -1,0 +1,262 @@
+{
+ "status": "ok",
+ "id": "w4-r4-162726",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "abend_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_abend_start_an.jpg"
+  },
+  {
+   "name": "abend_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_abend_start_aus.jpg"
+  },
+  {
+   "name": "teich_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_teich_start_aus.jpg"
+  },
+  {
+   "name": "teich_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_teich_start_an.jpg"
+  },
+  {
+   "name": "sonne_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_sonne_start_an.jpg"
+  },
+  {
+   "name": "sonne_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r4/w4-r4-162726_sonne_start_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   54,
+   0
+  ],
+  [
+   6.0,
+   1,
+   51,
+   498
+  ],
+  [
+   11.4,
+   1,
+   48,
+   620
+  ],
+  [
+   16.9,
+   1,
+   47,
+   673
+  ],
+  [
+   22.4,
+   1,
+   48,
+   705
+  ],
+  [
+   27.7,
+   1,
+   46,
+   570
+  ],
+  [
+   33.1,
+   1,
+   44,
+   615
+  ],
+  [
+   38.4,
+   1,
+   45,
+   564
+  ],
+  [
+   43.8,
+   1,
+   45,
+   531
+  ],
+  [
+   49.2,
+   1,
+   45,
+   562
+  ],
+  [
+   54.6,
+   1,
+   44,
+   467
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 30.6,
+ "info": {
+  "log": [
+   [
+    "abend_start_an",
+    155,
+    6640639,
+    1,
+    [
+     560,
+     52
+    ],
+    [
+     438,
+     145
+    ],
+    [
+     1822,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ],
+   [
+    "abend_start_aus",
+    155,
+    6640639,
+    0,
+    0,
+    [
+     438,
+     145
+    ],
+    [
+     1822,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ],
+   [
+    "teich_start_aus",
+    208,
+    7016795,
+    0,
+    0,
+    [
+     908,
+     199
+    ],
+    [
+     358,
+     164
+    ],
+    [
+     -0.76,
+     -0.63
+    ]
+   ],
+   [
+    "teich_start_an",
+    208,
+    7016795,
+    1,
+    0,
+    [
+     910,
+     200
+    ],
+    [
+     358,
+     164
+    ],
+    [
+     -0.76,
+     -0.63
+    ]
+   ],
+   [
+    "sonne_start_an",
+    181,
+    7028768,
+    1,
+    0,
+    [
+     103,
+     175
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ],
+   [
+    "sonne_start_aus",
+    180,
+    6997163,
+    0,
+    0,
+    [
+     103,
+     175
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ]
+  ],
+  "fehler": [],
+  "kern": {
+   "bereit": 22797,
+   "bau": "w106/0 w90/0 a111/45 t103/24 s118/18",
+   "bauZahl": 1,
+   "fehler": []
+  },
+  "zustand": null
+ },
+ "dauer_s": 56.9,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 54,
+  "frei_mb": 2153,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.58,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
