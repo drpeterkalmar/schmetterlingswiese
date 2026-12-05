@@ -70,11 +70,28 @@ export const K = {
   stufe, S, renderer: null, scene: null, field: null, frame: null, sky: null, trees: null, farWoods: null,
   bereit: null, fertig: false, vorwaermen: false, fortschritt: 0, text: 'Tal wird gemalt …', timings: {}, fehler: [],
   welt: 'wiese', stunde: 12.5, spiel: null, beiFortschritt: null, beiFertig: [], proBild: { calls: 0, tris: 0 },
+  bauZahl: 0, weltBau: [], stundeMs: 0, // Belege: Tal genau einmal gebaut, Kosten je Weltwechsel (Spiel-Objekte, Stunde)
   figlicht: Q.get('figlicht') === 'tal' ? 'tal' : 'heute',
   alphaFigur: (Q.has('tinte') ? Q.get('tinte') !== '0' : true) ? '0.09' : '0.45',
 };
 window.__talKern = K;
 spielModus();
+/** Diagnose: Dreiecke je Teil des Tals (Instanzen × Dreiecke, ohne Sichtkegel-Test), größte zuerst */
+K.dreiecke = () => {
+  const out = [];
+  if (!K.scene) return out;
+  for (const top of K.scene.children) {
+    let n = 0, meshes = 0;
+    top.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry) return;
+      const g = o.geometry, idx = g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0);
+      const inst = o.isInstancedMesh ? o.count : (g.isInstancedBufferGeometry ? g.instanceCount : 1);
+      n += (idx / 3) * (Number.isFinite(inst) ? inst : 1); meshes++;
+    });
+    out.push({ teil: top.name || top.type, meshes, dreiecke: Math.round(n) });
+  }
+  return out.sort((a, b) => b.dreiecke - a.dreiecke);
+};
 
 /** Ort und Stunde der Welt setzen (vor dem Bau des Tals: analytischer Boden, danach der gebackene field.heightAt). */
 export function setzeWelt(id) {
@@ -121,9 +138,11 @@ export function merkeWeltDef(w) { weltDef = w; }
 export function setHour(h) {
   const { sky, trees, field } = K;
   if (!sky) return;
-  sky.setHour(Math.min(SUNSET, Math.max(12, h)));
+  const t0 = performance.now();
+  sky.setHour(Math.min(SUNSET, Math.max(12, h))); // (neue Stunde: der Spender malt die Wolken-Würfelkarte neu)
   trees.cast(sky.sunDir);
   figurLicht(weltDef);
+  K.stundeMs = Math.round(performance.now() - t0);
   void field;
 }
 
@@ -232,6 +251,7 @@ function patchShader(m, alt, neu) {
 export function starte(renderer) {
   if (K.bereit) return K.bereit;
   K.renderer = renderer;
+  K.bauZahl++;
   // Draw-Calls und Dreiecke je Bild über alle Durchgänge des Bild-Abschlusses (wie tal.js)
   const inf = renderer.info, upd = inf.update.bind(inf);
   inf.update = (count, mode, instances) => { const t = inf.render.triangles; upd(count, mode, instances); K.proBild.calls++; K.proBild.tris += Math.max(0, inf.render.triangles - t); };
@@ -300,9 +320,13 @@ async function bau(renderer) {
   const sky = createSky(renderer, field, { parts: skyParts });
   const trees = createTrees(field, { cards: S.karten });
   const farWoods = K.farWoods = createFarWoods(field);
-  scene.add(sky.mesh, createHorizon(field, EXTENT / 2), trees.group, farWoods.group, createTarn(field, sky));
-  scene.add(createStones(field).group);
-  if (S.flaum > 0) scene.add(createFluff(field, S.flaum));
+  const horizont = createHorizon(field, EXTENT / 2), see = createTarn(field, sky), steine = createStones(field).group;
+  field.group.name = 'wiese'; sky.mesh.name = 'himmel'; horizont.name = 'horizont'; trees.group.name = 'baeume'; farWoods.group.name = 'ferne'; see.name = 'see'; steine.name = 'steine';
+  scene.add(sky.mesh, horizont, trees.group, farWoods.group, see, steine);
+  if (S.flaum > 0) { const f = createFluff(field, S.flaum); f.name = 'flaum'; scene.add(f); }
+  // nur Tests/Diagnose: ?baeume=0 blendet die Bäume des Tals aus (≈ 1 060 Bäume, 5,1 Mio. Dreiecke je Bild, ohne Sichtkegel-
+  // Test, weil instanziert – im Testbrowser ohne Grafikkarte der größte Posten); Hindernisse im Spiel bleiben
+  if (Q.get('baeume') === '0') trees.group.visible = false;
   // Laufzeit-Korrektur der dunklen Punkte an Waldkanten (tal.js, TAL_BERICHT.md)
   if (Q.get('punkte') !== 'alt') {
     patchShader(sky.mesh.material, 'outC = vec4(col, 1.0 - 0.75 * done);', 'outC = vec4(col, 1.0 - 0.5 * done); // TAL');

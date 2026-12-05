@@ -106,6 +106,7 @@ export class World {
   }
 
   build(w, quality, seedStr = w.id) {
+    const t0 = performance.now(), stunde0 = K.stunde, welt0 = K.welt;
     this.dispose();
     this.def = w; this._q = quality; this._seedStr = seedStr;
     setzeWelt(w.id);
@@ -149,6 +150,9 @@ export class World {
     this.ambient = new Ambient(w.particles, quality.particles); g.add(this.ambient.points);
     this.life = new Life(this, w, rnd, this.fx); g.add(this.life.group);
     this.scene.add(g);
+    const neueStunde = K.sky && (stunde0 !== K.stunde || welt0 !== K.welt);
+    K.weltBau.push({ welt: w.id, seed: seedStr, ms: Math.round(performance.now() - t0), stundeMs: neueStunde ? K.stundeMs : 0, talFertig: K.fertig, bauZahl: K.bauZahl });
+    if (K.weltBau.length > 40) K.weltBau.shift();
     return this;
   }
 

@@ -8,16 +8,23 @@
 #   welten           = welt:wiese welt:sonne welt:teich welt:kirsch welt:abend
 #   werkstatt        Werkstatt öffnen (Vorschau der Figur), Foto
 #   ohne             eigener Seitenaufbau OHNE Schalter: eine Mission lösen (das Spiel wie heute)
-# Aufruf (immer nur EIN Browser am Rechner):
-#   flock /home/hermes/.hermes/profiles/fable/rogwait/browser.lock nice -n 19 timeout 3000 \
+# Aufruf – REGEL (Peter 05.12.2026: „Nur abkacken sollte der Server nicht dabei“; 7,7 GB RAM, kein Auslagerungsspeicher):
+# jeden Browser-Lauf NUR über browser_lauf.sh starten (Sperre, Speicherprüfung ≥ 1500 MB frei, Speicher-Käfig 1800 MB,
+# nice 19, Zeitlimit stecken darin; NICHT zusätzlich flock auf dieselbe Sperre legen – das blockiert sich selbst):
+#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 \
 #     /home/hermes/standby/skript-venv/bin/python tal/tools/spiel_rauch.py titel profil welt:wiese
+# Rückgaben: 75 = nicht gestartet (zu wenig Speicher frei/belegt → ohne Browser weiterarbeiten, später erneut),
+# 137 = Speicher-Käfig überschritten (kleineres Fenster/Stufe handy/kleinere interne Auflösung, NICHT MAX_MB erhöhen),
+# 124 = Zeitlimit.
 # Umgebung: BASE (Standard http://127.0.0.1:8792/), Q (Zusatz-Schalter, Standard &q=handy&skala=0.5), LOG, W/H (Fenster)
 import base64, json, os, sys, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.environ.get('BASE', 'http://127.0.0.1:8792/')
-QZ = os.environ.get('Q', '&q=handy&skala=0.5')
+# Standard-Hebel im Testbrowser: Stufe handy, halbe interne Auflösung, wenig Gras, Bäume des Tals aus (5,1 Mio. Dreiecke je
+# Bild, sonst 2–3 s je Bild in SwiftShader); Q='' für das volle handy-Bild
+QZ = os.environ.get('Q', '&q=handy&skala=0.5&dichte=0.05&ringe=knapp&baeume=0')
 LOG = os.environ.get('LOG', os.path.join(ROOT, 'tal/out/spiel_rauch.log'))
 FOTOS = os.environ.get('FOTOS', os.path.join(ROOT, 'tal/fotos/w2'))
 W, H = int(os.environ.get('W', 640)), int(os.environ.get('H', 300))
@@ -131,12 +138,13 @@ def welt(s, wid):
     n1 = s.ev("__game.state().tasks.reduce((a, t) => a + t.cur, 0)")
     log('  erstes Ziel: Fortschritt', n0, '→', n1)
     for i in range(160):
-        st = s.ev('__game.state().game')
+        st = s.ev("(() => { const g = __game.state().game; if (g === 'play') __game.step(); return g; })()")
         if st in ('won', 'failed'): break
-        s.ev('__game.step()'); time.sleep(1.5)
-        if i % 4 == 0: log('  lösen', json.dumps(s.zustand(), ensure_ascii=False))
+        time.sleep(1.5)
+        if i % 6 == 0: log('  lösen', json.dumps(s.zustand(), ensure_ascii=False))
     gew = s.ev('__game.state().game')
-    s.warte("__app.ui.current === 'result'", 240, was='Ergebnis-Karte')
+    log('  Ergebnis', gew, '– warte auf die Ergebnis-Karte (nach Sieger-Einlage)')
+    s.warte("__app.ui.current === 'result'", 900, takt=5, was='Ergebnis-Karte')
     z1 = s.zustand()
     time.sleep(2)
     f2 = s.foto(f'w2_{wid}_ergebnis')

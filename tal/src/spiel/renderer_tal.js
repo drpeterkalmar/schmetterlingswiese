@@ -69,7 +69,7 @@ export class Renderer {
     return {
       calls: K.proBild.calls, tris: K.proBild.tris, geos: i.memory.geometries, tex: i.memory.textures, tier: this.tier, dpr: this.dpr, w: this.w, h: this.h,
       hdr: true, postFallbacks: 0, postFailed: false, skala: K.frame ? K.frame.scale : K.S.skala, rt: null, autopilot: null, apLog: null, startProbe: null,
-      tal: { stufe: K.stufe, fertig: K.fertig, fortschritt: K.fortschritt, text: K.text, welt: K.welt, stunde: K.stunde, ort: { ...ORT }, timings: K.timings, fehler: K.fehler.slice(-5), programme: i.programs ? i.programs.length : null },
+      tal: { stufe: K.stufe, fertig: K.fertig, fortschritt: K.fortschritt, text: K.text, welt: K.welt, stunde: K.stunde, ort: { ...ORT }, timings: K.timings, fehler: K.fehler.slice(-5), programme: i.programs ? i.programs.length : null, bauZahl: K.bauZahl, weltBau: K.weltBau.slice(-6) },
     };
   }
 }
