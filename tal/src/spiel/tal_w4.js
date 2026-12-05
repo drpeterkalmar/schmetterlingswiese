@@ -1,0 +1,307 @@
+// W4 – Die fünf Welten (nur mit ?welt=tal; ?w4=0 = Stand W3; zur Laufzeit window.__talKern.w4(an) für A/B-Fotos in
+// derselben Sitzung, Feinwerte zur Laufzeit: __talKern.w4fein({ schluessel: wert })). Alles von außen, ohne Eingriff in js/:
+//  (1) Glühwürmchen-Abend: frühe Nacht statt taghell. Der Spender kennt nur 12:00 bis Sonnenuntergang; genommen wird der
+//      Stand kurz vor Sonnenuntergang, dann werden Licht, Himmel, Dunst, Wolkenfarben und der Farbabgleich des Endbilds
+//      für die Nacht umgestellt (kein neuer Himmel, kein neuer Pass): Mondlicht statt Sonne (kühl, gedämpft, höher als der
+//      gemalte Mond, damit die Wiese nicht nur Halmspitzen zeigt), Himmel dunkelblau-violett mit Rest des Abendrots im
+//      Westen, Sterne und Mond im Himmels-Shader (je Himmelspunkt ein paar Rechenschritte), Glühwürmchen als warme
+//      Leuchtpunkte (Kern nicht übermalt, Farbe additiv), Laterne an der Bank mit Lichthof und warmem Lichtkreis im Gras
+//      (die Lampe des Spenders: field.setLamp, lampAt in Gras/Blumen – schon im Shader, kostet nichts extra).
+//  Die Wolken-Würfelkarte wird je Weltwechsel genau EINMAL gemalt (wie bisher bei jeder neuen Stunde), nie je Bild.
+import * as THREE from 'three';
+import { ORT } from './terrain_tal.js';
+
+const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+const num = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
+
+/** Stärken (URL-Regler zum Abstimmen, Standard = abgestimmter Stand); zur Laufzeit über __talKern.w4fein({...}) */
+export const W4 = {
+  an: Q.get('w4') !== '0',
+  // (1) Nacht
+  nachtMond: num('nachtMond', 1), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
+  nachtHimmel: num('nachtHimmel', 1), // Stärke des Himmelslichts (Umgebung)
+  nachtLichtEl: num('nachtLichtEl', 34), // Höhe des Mondlichts in Grad (Licht für Wiese und Baumschatten)
+  mondEl: num('mondEl', 9), // Höhe des gemalten Monds in Grad (Kamera sieht am Startplatz bis etwa 13° über den Horizont)
+  mondAz: num('mondAz', 200), // Richtung des Monds in Grad, gemessen von der Richtung des Sonnenuntergangs
+  mondR: num('mondR', 1.5), // Radius des Monds in Grad (größer als echt: am Handy sonst ein Punkt)
+  sterne: num('sterne', 1), // Helligkeit der Sterne
+  sternDichte: num('sternDichte', 1), // Anteil der Himmelszellen mit Stern (1 = 3 %)
+  glut: num('glut', 1), // Rest des Abendrots über dem Sonnenuntergang
+  dunst: num('nachtDunst', 1.4), // Dichte des Dunsts (Faktor auf den Wert bei Sonnenuntergang)
+  belicht: num('nachtBelicht', 1.0), // Belichtung des Endbilds
+  saett: num('nachtSaett', 0.78), // Sättigung im Endbild
+  blau: num('nachtBlau', 1), // Stärke der kühlen Tönung im Endbild
+  heben: num('nachtHeben', 1), // Anhebung der dunkelsten Töne (Lesbarkeit von Bäumen und Schatten)
+  figur: num('nachtFigur', 0.85), // Helligkeit des Figurenlichts in der Nacht (1 = wie die alte Spielwelt)
+  glueh: num('glueh', 1.9), // Größe der Glühwürmchen (Faktor)
+  gluehHell: num('gluehHell', 1), // Helligkeit der Glühwürmchen
+  gluehZahl: num('gluehZahl', 1.4), // Anzahl der Glühwürmchen (Faktor, höchstens 700 Punkte)
+  lampe: num('lampe', 1.2), // warmes Licht der Laterne im Gras (field.setLamp)
+  lampeHof: num('lampeHof', 1.8), // Lichthof der Laterne (Faktor auf die Stärke)
+  // (2) Seerosenteich
+  teichR: num('teichR', 34), // Radius des Spiel-Teichs (W3: 40 m; Start des Spiels = Radius + 14 m vom Seemittelpunkt), 0 = wie W3
+  lotusK: num('lotusK', 1.5), // Größe der Seerosenblüten (nur Darstellung)
+  // (3) Sonnenblumenfeld
+  feldAbstand: num('feldAbstand', 1), // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
+};
+
+/** gemeinsame Uniforms (per Referenz in den gepatchten Materialien) */
+export const U4 = {
+  uTalNacht: { value: 0 }, // 0 = Tag (Shader wie W3), 1 = Nacht
+  uTalMond: { value: new THREE.Vector4(0, 0.15, 1, 0.026) }, // Richtung (xyz) und Radius (rad) des gemalten Monds
+  uTalGlut: { value: new THREE.Vector4(1, 0, 0, 0) }, // xy = waagrechte Richtung des Sonnenuntergangs (Tal x, z)
+  uTalGlutFarbe: { value: new THREE.Color(0, 0, 0) },
+  uTalSterne: { value: new THREE.Vector2(1, 1) }, // x Helligkeit, y Dichte
+  uTalGlueh: { value: 0 }, // Glühwürmchen im Tal-Stil (0 = wie W3)
+  uTalGluehK: { value: 1 }, // Größe
+  uTalGluehA: { value: new THREE.Color(1.0, 0.62, 0.2) },
+  uTalGluehB: { value: new THREE.Color(1.0, 0.84, 0.42) },
+};
+
+// Welche Stimmung je Welt (W4.an): null = Spender-Stunde unverändert
+export function art(welt) {
+  if (!W4.an) return null;
+  return welt === 'abend' ? 'nacht' : null;
+}
+
+// ---- Himmel: Rest des Abendrots, Sterne, Mond (Patch des Himmels-Shaders, einmal beim Bau) -------------------------
+const SKY_DEKL = 'uniform vec2 uBackdropEl;';
+const SKY_SONNE = '+ uSunColor * smoothstep(0.99988, 0.99996, sd) * 8.0;';
+const SKY_NEU = /* glsl */ `+ uSunColor * smoothstep(0.99988, 0.99996, sd) * 8.0 * (1.0 - uTalNacht);
+  // TAL W4: Nacht – Rest des Abendrots über dem Sonnenuntergang, Sterne, Mond (vor den Wolken: die decken sie zu)
+  float talStern = 0.0;
+  if (uTalNacht > 0.0) {
+    vec2 talGq = normalize(d.xz + vec2(1e-5, 0.0));
+    float talGlut = pow(max(dot(talGq, uTalGlut.xy), 0.0), 2.5) * (1.0 - smoothstep(-0.02, 0.3, d.y));
+    col += uTalGlutFarbe * talGlut * uTalNacht;
+    vec3 talSp = d * 110.0;
+    float talPw = max(length(fwidth(talSp)), 1e-4);
+    vec3 talZc = floor(talSp);
+    vec4 talZr = talHash(talZc);
+    if (talZr.w < 0.03 * uTalSterne.y) {
+      vec3 talSc = normalize(talZc + 0.25 + 0.5 * talZr.xyz) * 110.0;
+      float talSr = mix(0.45, 1.25, talZr.x * talZr.x) * talPw;
+      float talS = smoothstep(talSr + talPw, max(talSr - 0.5 * talPw, 0.0), length(talSp - talSc)) * smoothstep(0.03, 0.2, d.y);
+      float talHell = mix(0.45, 2.0, talZr.y * talZr.y) * (0.85 + 0.15 * sin(uTime * (1.3 + 2.5 * talZr.z) + talZr.x * 40.0));
+      col += vec3(1.0, 0.94, 0.82) * talS * talHell * uTalSterne.x * uTalNacht;
+      talStern = talS;
+    }
+    float talMa = acos(clamp(dot(d, uTalMond.xyz), -1.0, 1.0));
+    float talMpw = max(fwidth(talMa), 1e-5);
+    float talScheibe = smoothstep(uTalMond.w + talMpw, uTalMond.w - talMpw, talMa);
+    col += vec3(0.07, 0.08, 0.13) * exp(-talMa * talMa / 0.01) * uTalNacht;
+    vec2 talMf = vec2(talHash(floor(d * 900.0)).x, 0.0);
+    col = mix(col, vec3(1.3, 1.2, 0.95) * (0.93 + 0.07 * talMf.x), talScheibe * uTalNacht);
+    talStern = max(talStern, talScheibe);
+  }`;
+const SKY_HASH = /* glsl */ `uniform vec2 uBackdropEl;
+uniform float uTalNacht; uniform vec4 uTalMond, uTalGlut; uniform vec3 uTalGlutFarbe; uniform vec2 uTalSterne;
+vec4 talHash(vec3 p) { vec4 p4 = fract(vec4(p.xyzx) * vec4(0.1031, 0.1030, 0.0973, 0.1099)); p4 += dot(p4, p4.wzxy + 33.33); return fract((p4.xxyz + p4.yzzw) * p4.zywx); }`;
+/** Patcht den Himmels-Shader (vor dem Übersetzen). Sterne und Mond: Alpha 0,45 (nicht übermalt: der Pinsel des Endbilds
+ * würde einzelne helle Punkte sonst wegglätten; über 0,23: keine Tusche-Linie). */
+export function himmelPatch(material) {
+  let s = material.fragmentShader;
+  if (!s || s.includes('TAL W4')) return false;
+  if (!s.includes(SKY_DEKL) || !s.includes(SKY_SONNE)) { console.warn('TAL W4: Himmel-Patch nicht gefunden'); return false; }
+  s = s.replace(SKY_DEKL, SKY_HASH).replace(SKY_SONNE, SKY_NEU);
+  s = s.replace(/outC = vec4\(col, (1\.0 - 0\.\d+ \* done)\);/, 'outC = vec4(col, mix($1, 0.45, step(0.2, talStern) * (1.0 - c.a) * (1.0 - done))); // TAL W4');
+  material.fragmentShader = s;
+  Object.assign(material.uniforms, { uTalNacht: U4.uTalNacht, uTalMond: U4.uTalMond, uTalGlut: U4.uTalGlut, uTalGlutFarbe: U4.uTalGlutFarbe, uTalSterne: U4.uTalSterne });
+  material.needsUpdate = true;
+  return true;
+}
+
+// ---- Licht je Stimmung (nach sky.setHour; gibt die Lichtrichtung für die Baumschatten zurück oder null) -------------
+const _v = new THREE.Vector3(), _g = new THREE.Vector2(), _c = new THREE.Color();
+const rgb = (c, r, g, b) => c.setRGB(r, g, b);
+const NACHT_C = { sun: new THREE.Color(), sky: new THREE.Color(), bounce: new THREE.Color(), fog: new THREE.Color(), fogSun: new THREE.Color(), lit: new THREE.Color(), mid: new THREE.Color(), shade: new THREE.Color(), under: new THREE.Color() };
+/** Endbild: Farbabgleich (tal/src/pv/frame.js uTalGrade/uTalTint/uTalLift; Standard = unverändert) */
+export const GRADE_AUS = { sat: 1, tint: [1, 1, 1], lift: [0, 0, 0] };
+export function stimmung(K, a) {
+  const { sky, field } = K;
+  U4.uTalNacht.value = 0;
+  if (K.frame) K.frame.grade = GRADE_AUS;
+  if (a !== 'nacht' || !sky || !field) return null;
+  // Richtung des Sonnenuntergangs (waagrecht) aus dem Spender-Stand kurz vor Sonnenuntergang
+  _g.set(sky.sunDir.x, sky.sunDir.z).normalize();
+  U4.uTalGlut.value.set(_g.x, _g.y, 0, 0);
+  rgb(U4.uTalGlutFarbe.value, 0.32, 0.12, 0.045).multiplyScalar(W4.glut);
+  // gemalter Mond: gegenüber dem Abendrot (gedreht um mondAz), tief über den Bergen
+  const az = THREE.MathUtils.degToRad(W4.mondAz), el = THREE.MathUtils.degToRad(W4.mondEl);
+  const mx = _g.x * Math.cos(az) - _g.y * Math.sin(az), mz = _g.x * Math.sin(az) + _g.y * Math.cos(az);
+  U4.uTalMond.value.set(mx * Math.cos(el), Math.sin(el), mz * Math.cos(el), THREE.MathUtils.degToRad(W4.mondR));
+  U4.uTalSterne.value.set(W4.sterne, W4.sternDichte);
+  // Licht des Monds für Wiese, Bäume, Berge: aus seiner Richtung, aber höher (sonst nur Halmspitzen und lange Schatten)
+  const le = THREE.MathUtils.degToRad(W4.nachtLichtEl);
+  sky.sunDir.set(mx * Math.cos(le), Math.sin(le), mz * Math.cos(le)).normalize();
+  const m = W4.nachtMond, h = W4.nachtHimmel;
+  field.setLight({
+    sunDir: sky.sunDir,
+    sunColor: rgb(NACHT_C.sun, 0.26 * m, 0.33 * m, 0.6 * m),
+    skyColor: rgb(NACHT_C.sky, 0.05 * h, 0.065 * h, 0.15 * h),
+    bounceColor: rgb(NACHT_C.bounce, 0.008, 0.01, 0.016),
+    fogColor: rgb(NACHT_C.fog, 0.05, 0.055, 0.12),
+    fogSunColor: rgb(NACHT_C.fogSun, 0.1, 0.1, 0.18),
+    fogDensity: 0.00017 * W4.dunst,
+    cloudShade: 0.15,
+  });
+  const u = sky.uniforms;
+  u.uZenith.value.setRGB(0.006, 0.011, 0.05);
+  u.uMid.value.setRGB(0.025, 0.032, 0.105);
+  u.uHorizon.value.setRGB(0.1, 0.085, 0.2);
+  u.uGlow.value.setRGB(0.015, 0.018, 0.035);
+  u.uBankLit.value.setRGB(0.14, 0.15, 0.26);
+  u.uBankShade.value.setRGB(0.05, 0.055, 0.11);
+  sky.clouds.setLight({ sunDir: sky.sunDir, lit: rgb(NACHT_C.lit, 0.2, 0.21, 0.34), mid: rgb(NACHT_C.mid, 0.09, 0.095, 0.18), shade: rgb(NACHT_C.shade, 0.04, 0.045, 0.1), under: rgb(NACHT_C.under, 0.03, 0.034, 0.08), haze: NACHT_C.fog });
+  sky.exposure = W4.belicht;
+  U4.uTalNacht.value = 1;
+  const b = W4.blau, l = W4.heben;
+  if (K.frame) K.frame.grade = { sat: W4.saett, tint: [1 - 0.1 * b, 1 - 0.03 * b, 1 + 0.12 * b], lift: [0.004 * l, 0.006 * l, 0.014 * l] };
+  return sky.sunDir;
+}
+
+/** Figurenlicht in der Nacht etwas gedämpft (Figur bleibt gut erkennbar, leuchtet aber nicht wie am Tag) */
+export function figurNacht(G) {
+  if (U4.uTalNacht.value <= 0) return;
+  const f = W4.figur;
+  G.uSunCol.value.multiplyScalar(f); G.uSkyAmb.value.multiplyScalar(f); G.uGndAmb.value.multiplyScalar(f); G.uRim.value.multiplyScalar(f);
+}
+
+// ---- Spiel-Objekte je Welt (world_tal.build) ---------------------------------------------------------------------
+const gluehMats = new Set();
+/** Glühwürmchen (js/world/particles.js Ambient, Art „fireflies“): größer, warm, heller Kern; Farbe additiv, der Kern
+ * schreibt über MIN die Malmaske 0,45 (nicht übermalt, keine Tusche-Linie), der Rest lässt die Maske unverändert. */
+export function gluehPatch(ambient) {
+  const m = ambient && ambient.mat;
+  if (!m || !m.uniforms || !m.uniforms.uMode || m.uniforms.uMode.value !== 1 || m.userData.talW4) return false;
+  const PS = 'gl_PointSize = size * uPx * projectionMatrix[1][1] * 0.5 / max(-mv.z, 0.1);';
+  const FC = 'gl_FragColor = vec4(c, a * vA);';
+  if (!m.vertexShader.includes(PS) || !m.fragmentShader.includes(FC)) { console.warn('TAL W4: Glühwürmchen-Patch nicht gefunden'); return false; }
+  m.userData.talW4 = true;
+  m.vertexShader = 'uniform float uTalGlueh, uTalGluehK;\n' + m.vertexShader.replace(PS, PS + '\n  gl_PointSize *= mix(1.0, uTalGluehK, uTalGlueh); // TAL W4');
+  m.fragmentShader = 'uniform float uTalGlueh; uniform vec3 uTalGluehA, uTalGluehB;\n' + m.fragmentShader.replace(FC, `${FC}
+  if (uTalGlueh > 0.5 && uMode > 0.5 && uMode < 1.5) { // TAL W4: warmer Leuchtpunkt
+    float tg = length(gl_PointCoord - 0.5) * 2.0;
+    float kern = smoothstep(0.34, 0.0, tg), hof = pow(max(1.0 - tg, 0.0), 2.2);
+    gl_FragColor = vec4(mix(uTalGluehA, uTalGluehB, vK) * (hof * 1.0 + kern * 2.4) * vA, mix(1.0, 0.45, step(0.3, kern * vA)));
+  }`);
+  Object.assign(m.uniforms, { uTalGlueh: U4.uTalGlueh, uTalGluehK: U4.uTalGluehK, uTalGluehA: U4.uTalGluehA, uTalGluehB: U4.uTalGluehB });
+  m.needsUpdate = true;
+  gluehMats.add(m);
+  ambient.__talZahl0 = ambient.geo.drawRange.count;
+  gluehAnwenden(ambient);
+  return true;
+}
+let gluehAmbient = null;
+function gluehAnwenden(ambient) {
+  gluehAmbient = ambient || gluehAmbient;
+  const an = W4.an && U4.uTalNacht.value > 0;
+  U4.uTalGlueh.value = an ? 1 : 0;
+  U4.uTalGluehK.value = W4.glueh;
+  U4.uTalGluehA.value.setRGB(1.0 * W4.gluehHell, 0.62 * W4.gluehHell, 0.2 * W4.gluehHell);
+  U4.uTalGluehB.value.setRGB(1.0 * W4.gluehHell, 0.84 * W4.gluehHell, 0.42 * W4.gluehHell);
+  for (const m of gluehMats) {
+    if (an) {
+      m.blending = THREE.CustomBlending;
+      m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneFactor;
+      m.blendEquationAlpha = THREE.MinEquation; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneFactor;
+    } else m.blending = THREE.AdditiveBlending;
+  }
+  const A = gluehAmbient;
+  if (A && A.geo && A.__talZahl0 != null) A.geo.setDrawRange(0, Math.min(A.max || 700, Math.round(A.__talZahl0 * (an ? W4.gluehZahl : 1))));
+}
+
+/** Laterne an der Bank (nature.js buildBench, lantern): Lichthof ohne Wirkung auf die Malmaske, stärker in der Nacht;
+ * warmer Lichtkreis im Gras über die Lampe des Spenders (field.setLamp → lampAt in Gras, Blumen, Schnittgut). */
+let laterne = null;
+export function laternePatch(benchGroup) {
+  laterne = null;
+  if (!benchGroup) return;
+  const gl = benchGroup.children.find((o) => o.isInstancedMesh);
+  if (!gl || !gl.material || !gl.material.uniforms) return;
+  const mm = new THREE.Matrix4(); gl.getMatrixAt(0, mm);
+  const p = new THREE.Vector3().setFromMatrixPosition(mm);
+  const m = gl.material;
+  laterne = { p, m, k0: m.uniforms.uIntensity ? m.uniforms.uIntensity.value : 1 };
+}
+export function laterneAnwenden(K) {
+  const an = W4.an && U4.uTalNacht.value > 0 && laterne;
+  if (laterne && laterne.m) {
+    const m = laterne.m;
+    if (m.uniforms.uIntensity) m.uniforms.uIntensity.value = laterne.k0 * (an ? W4.lampeHof : 1);
+    if (m.blending === THREE.CustomBlending) { m.blendSrcAlpha = an ? THREE.ZeroFactor : THREE.OneFactor; m.blendDstAlpha = THREE.OneFactor; }
+  }
+  if (!K.field) return;
+  if (an) K.field.setLamp(laterne.p.x + ORT.x, laterne.p.y + ORT.y, laterne.p.z + ORT.z, W4.lampe);
+  else K.field.setLamp(0, -9999, 0, 0);
+}
+
+// ---- (2) Seerosenteich: Blätter mitgemalt (Alpha 1: der Pinsel des Tals malt sie mit dem Wasser), Blüten ohne
+// Tusche-Linie (Alpha 0,45: nicht übermalt, kein dunkler Rand – bei 390 Zeilen wurden sie sonst zu dunklen Punkten) und
+// größer (nur die Darstellung: Lage und Größe der Blätter als Landeplätze bleiben, wie das Spiel sie gestreut hat)
+const _m4 = new THREE.Matrix4(), _s4 = new THREE.Matrix4();
+export function teichPatch(pond) {
+  if (!W4.an || !pond || !pond.children || pond.children.length < 3) return false;
+  const [, padsM, lotusM] = pond.children;
+  for (const m of [].concat(padsM.material)) if (m) m.userData.talAlpha = '1.0';
+  for (const m of [].concat(lotusM.material)) if (m) m.userData.talAlpha = '0.45';
+  const k = W4.lotusK;
+  _s4.makeScale(k, k, k);
+  for (let i = 0; i < lotusM.count; i++) { lotusM.getMatrixAt(i, _m4); _m4.multiply(_s4); lotusM.setMatrixAt(i, _m4); }
+  lotusM.instanceMatrix.needsUpdate = true;
+  const upd = pond.userData.update;
+  // (die Spiel-Animation setzt jede dritte Blüte je Bild neu: danach dieselbe Vergrößerung, 5 Matrizen je Bild)
+  pond.userData.update = (dt, t) => {
+    upd(dt, t);
+    for (let i = 0; i < lotusM.count; i += 3) { lotusM.getMatrixAt(i, _m4); _m4.multiply(_s4); lotusM.setMatrixAt(i, _m4); }
+  };
+  return true;
+}
+
+// ---- (3) Sonnenblumenfeld: dichtes Feld kleiner Sonnenblumen in Reihen als reine Kulisse (ein InstancedMesh, ≈ 34
+// Dreiecke je Blume, mitgemalt), zwischen den großen Sonnenblumen des Spiels (Landeplätze, unverändert). Eigene
+// Zufallsfolge: die des Spiels (Bank, Tiere) bleibt unberührt. Keine Kollision (wie Gras).
+export function feldBauen(geo, rngFn, toonMat, sunDir, { R = 64, rMin = 16, frei, boden }) {
+  if (!W4.an) return null;
+  const { Build, P, petalGeo } = geo;
+  const b = new Build();
+  b.add(P.box(0.05, 1.0, 0.05), 0x4f8f33, { p: [0, 0.5, 0] });
+  b.add(petalGeo(0.36, 0.2, 0.05, 2), 0x5c9e3c, { p: [0, 0.5, 0], r: [0, 0.6, 0.6], order: 'YXZ' });
+  const kopf = new THREE.CircleGeometry(0.3, 9); kopf.translate(0, 0, 0.02);
+  const herz = new THREE.CircleGeometry(0.13, 7); herz.translate(0, 0, 0.045);
+  const rueck = new THREE.CircleGeometry(0.22, 7); rueck.rotateY(Math.PI);
+  const neig = { p: [0, 1.02, 0.04], r: [-0.25, 0, 0] };
+  b.add(kopf, 0xffbf1c, neig); b.add(herz, 0x6a3a14, neig); b.add(rueck, 0x5a8a30, neig);
+  const g = b.build();
+  const sy = Math.atan2(sunDir.x, sunDir.z);
+  const pts = [];
+  const dx = 1.75 * W4.feldAbstand, dz = 2.05 * W4.feldAbstand, rot = 0.5;
+  const ca = Math.cos(rot), sa = Math.sin(rot);
+  for (let i = -R; i <= R; i += dz) for (let j = -R; j <= R; j += dx) {
+    const u = j + (rngFn() - 0.5) * 0.6, v = i + (rngFn() - 0.5) * 0.5;
+    const x = u * ca - v * sa, z = u * sa + v * ca, r = Math.hypot(x, z);
+    const zufall = rngFn();
+    if (r < rMin || r > R) continue;
+    // Lücken und weicher Rand (kein Kreis mit harter Kante)
+    const welle = 0.5 + 0.25 * Math.sin(x * 0.07 + 1.3) + 0.25 * Math.sin(z * 0.09 - 0.4);
+    if (zufall > welle * 1.6 + 0.25 || r > R - 10 * zufall) continue;
+    if (frei && !frei(x, z)) continue;
+    const s = 1.05 + rngFn() * 0.5;
+    pts.push({ x, y: boden(x, z), z, s, rot: sy + (rngFn() - 0.5) * 0.8 });
+  }
+  const im = new THREE.InstancedMesh(g, toonMat({ vc: true, rim: 0.6, soft: 0.2, sway: 0.03, side: THREE.DoubleSide }), Math.max(1, pts.length));
+  im.count = pts.length;
+  const o = new THREE.Object3D();
+  pts.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.rot, 0); o.scale.setScalar(p.s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+  im.instanceMatrix.needsUpdate = true;
+  im.computeBoundingSphere();
+  im.userData.talW4Feld = pts.length;
+  im.name = 'w4feld';
+  return im;
+}
+
+/** nach jedem Weltwechsel und Umschalten: alles, was an der Stimmung hängt */
+export function objekteAnwenden(K) {
+  gluehAnwenden(null);
+  laterneAnwenden(K);
+}
