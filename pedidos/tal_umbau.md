@@ -128,3 +128,18 @@ Lehren aus den Fotoläufen in W3 (12 Läufe: 7 mit Bildern, 3 Abbrüche wegen Sp
 - An jede Foto-Adresse `&tonlos` hängen (spart am Mac Speicher, das Bild bleibt gleich).
 - Vorher und nachher in EINEM Lauf fotografieren (Schalter zur Laufzeit), höchstens 6 Bilder je Lauf.
 - Die alte Welt (ohne `?welt=tal`) nur mit `quelle: "seite"` fotografieren; ihr Zeichenpuffer ist sonst schwarz.
+
+## Nachtrag 3 vom 05.12.2026 (abends): Stand nach W3/W4, Reihenfolge W5, Regel fürs Pushen
+
+- Peters Urteil zum Stand W3 am Handy: „Rest perfekt“ – Lichtpunkt über dem Ziel, Schatten, Lichthöfe, Schärfe passen.
+  Abgelehnt hat er nur die seitlichen Zielpfeile („nicht cosy genug und riesig am handy“); sie sind seither ein kleiner
+  Lichttropfen (`tal/src/spiel/zielanzeige_tal.css`, Urteil dazu steht aus). **Was er gelobt hat, bleibt, wie es ist.**
+- W4 ist gebaut (Notiz `tal/notes/W4_fuenf_welten.md`): Nacht, Teich, Sonnenblumenfeld und Kirschhain erkennt der
+  Bildprüfer ohne Vorgabe; der Morgen liest sich weiter als Mittag. Peters Blick auf die fünf Welten steht aus.
+- Gemessen am Mac (Stufe handy, Pixeldichte 1,5): 161–208 Zeichenaufrufe und **6,6–7,1 Millionen Dreiecke je Bild**;
+  bereit nach 19–26 s (Fotoläufe: 25–45 s bis zur Bereit-Meldung).
+- Reihenfolge W5: 1. Startzeit (zweiter Start aus dem Zwischenspeicher, erster Start kürzer), 2. Dreiecke je Bild
+  senken, ohne dass sich das Bild sichtbar ändert, 3. Automatik, die auf schwächeren Handys die Pixeldichte senkt,
+  4. Umschalter „Bild“ im Spiel mit eigenem Speicher-Schlüssel, 5. Schatten der Figur in üblicher Flughöhe.
+- **Pushen:** Vor jedem `git push` ein `git pull --rebase origin talspiel`. Fable schiebt kleine Korrekturen an
+  `tal/src/spiel/zielanzeige_tal.css` und an den Notizen dazwischen; diese Datei gehört nicht den Helfern.
