@@ -243,3 +243,44 @@ liefern die Funktionen exakt die W3-Werte. Bilder: `tal/fotos/w5/r10_schluss/*_w
 - Ferne Bäume mit weniger Laubkarten für den ungünstigsten Blick (4,4–4,7 Mio. Dreiecke beim Blick über das Tal).
 - Schattenkern in Flughöhe etwas heller (Bildprüfer), mit A/B-Foto.
 - Automatik am echten schwachen Handy beobachten (`__app.info().tal.auto`).
+
+## Nachtrag 05.12.2026, 20:40–21:05: Gegenprüfung nach dem Helfer-Lauf (Fable)
+
+**Rauchtest zu Ende geführt** (Testbrowser): Die Abend-Mission lieferte ihre Ergebnis-Karte um 20:41 doch noch (677 s im
+Software-Rendering, die Sieger-Einlage läuft dort mit unter 1 Bild je Sekunde – kein Fehler). Nachgeholt:
+`titel profil werkstatt` – Werkstatt OK, 0 Seitenfehler (`tal/out/w5_rauch2.log`, Foto `tal/fotos/w5/rauch2/w2_werkstatt.jpg`);
+der Schritt „titel“ meldet weiter FEHLER, weil das Werkzeug die absichtlich entfallene Startsperre prüft. `ohne` (Spiel
+OHNE Schalter, alte Welt): 1 von 1 Schritten OK.
+
+**Kontaktbogen des veröffentlichten Endstands am Mac** (Apple M1, Stufe handy, Pixeldichte 1,5, leerer Zwischenspeicher,
+`auto=0`; Auftrag `tal/fotos/w5/auftraege/w5_bogen.json`; Bilder `tal/fotos/w5/r11_endstand/`, `r12_schatten4/`):
+
+| Welt | Dreiecke je Bild W4 → W5 | Anteil | Zeichenaufrufe |
+|---|---|---|---|
+| Wiese | 6 648 787 → 3 246 111 | 49 % | 162 → 160 |
+| Sonne | 7 049 741 → 2 958 769 | 42 % | 180 → 176 |
+| Teich | 7 130 359 → 4 130 591 | 58 % | 208 → 215 |
+| Kirsch | 6 725 729 → 4 565 109 | 68 % | 161 → 162 |
+| Abend | 6 774 543 → 1 846 715 | 27 % | 161 → 159 |
+
+Keine Seitenfehler, `bauZahl` 1, keine Löcher oder fehlenden Landschaftsteile im Bild (Bildprüfer, drei Welten).
+**Erster Start** (`bereitMs`, je ein Lauf): 15 690 ms (Stand 6cd03df, 20:42) und 20 193 ms (Stand 9d698f6, 20:48) – am Mac
+streut derselbe Code also zwischen rund 16 und 20 s; gegenüber W4 (15,7–19,0 s) ist der erste Start nicht belegbar
+schneller oder langsamer. Zwischenspeicher nach dem ersten Start: 8,8 MB.
+
+**(5) Schatten, Runde 4 und 5.** Am Kontaktbogen war der Schatten in Flughöhe ein großer dunkler Fleck (Bildprüfer in zwei
+Welten: „zu groß, zu dunkel, dunkler als der Baumschatten, könnte für ein Loch im Gras gehalten werden“; rund 180×80 px bei
+1266 px Bildbreite). Peter hat das Bild ohne sichtbaren Schatten in Flughöhe gelobt – der Schatten soll ein leiser
+Höhenhinweis sein. Geändert in `tal_w5.js`: Radius wächst halb so stark (`wachsen` 0,4 → 0,2, Obergrenze 2,6 × statt
+3,6 ×), und die Dunkelheit fällt oberhalb von 1,5 m weich auf `dFlug` × W3-Wert. Stufen im selben eingefrorenen Bild
+(`tal/fotos/w5/r13_schatten_stufen/`, Auftrag `w5_schatten_stufen.json`, Regler zur Laufzeit über das Modul gesetzt):
+
+| `dFlug` | Wiese, 3,8 m | Kirsch, 2,8 m |
+|---|---|---|
+| 0,55 | nicht zu sehen (Höhenhinweis 2/10) | „natürlich und dezent, eher zu zart“ (6/10) |
+| 0,72 | „knapp erkennbar“ (3/10, Malstil 8/10) | Höhenhinweis 7/10, Malstil 6/10 („etwas zu dunkel und groß“) |
+| 0,85 | „klar, weich“ (7/10, Malstil 8/10) | – |
+
+Gewählt: `dFlug` 0,8 und `dUeber` 1,2 m (Dunkelheit 0,50 in 2,8 m, 0,48 in 3,8 m; Runde 3 hatte 0,6 bei fast doppeltem
+Radius). Der gewählte Wert liegt zwischen zwei fotografierten Stufen und ist selbst NICHT fotografiert. Bis 1,5 m
+Flughöhe unverändert wie W3 (Node-Test). Node-Suite danach: 80 von 80.

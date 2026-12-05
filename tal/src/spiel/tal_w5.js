@@ -38,8 +38,12 @@ export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schatt
 // und so dunkel wie am Boden (0,6) – der Bildprüfer las in zwei Welten „zu groß, zu dunkel, wie ein Fleck oder ein Loch im
 // Gras, dunkler als der Baumschatten“. Peter hat das Bild OHNE sichtbaren Schatten in Flughöhe gelobt; der Schatten soll
 // deshalb nur ein leiser Höhenhinweis sein: Radius wächst halb so stark (0,4 → 0,2 je m, bei 3,8 m rund 1,45 m), und die
-// Dunkelheit fällt über `dUeber` Meter oberhalb von `ab` weich auf `dFlug` × W3-Wert (bei 3,8 m rund 0,33 statt 0,6).
-SCHATTEN.dFlug = zahl('w5schattenDFlug', 0.55); SCHATTEN.dUeber = zahl('w5schattenDUeber', 2);
+// Dunkelheit fällt über `dUeber` Meter oberhalb von `ab` weich auf `dFlug` × W3-Wert.
+// Stufen im selben eingefrorenen Bild am Mac (r13, 20:52; Auftrag w5_schatten_stufen.json): dFlug 0,55 = in 3,8 m Höhe auf
+// heller Wiese nicht zu sehen (Bildprüfer 2–3/10 als Höhenhinweis), 0,72 = „knapp erkennbar“, 0,85 = „klar, weich, 7/10,
+// passt zum Malstil 8/10“, im Kirschhain in 2,8 m aber schon „etwas zu dunkel“. Deshalb 0,8, und der Übergang ist nach
+// 1,2 m fertig (2,8 m und 3,8 m liegen dann fast gleich: Dunkelheit 0,50 bzw. 0,48 statt 0,6 in Runde 3).
+SCHATTEN.dFlug = zahl('w5schattenDFlug', 0.8); SCHATTEN.dUeber = zahl('w5schattenDUeber', 1.2);
 // Runde 3 (Mac-Lauf 9, Bildprüfer 2/10: „kein klar erkennbarer Schatten“): der Punkt unter der Figur liegt in Flughöhe
 // am UNTEREN BILDRAND (Kamera 6 m hinter und 1,2 m über der Figur, Neigung −8,7°, halber Bildwinkel ≈ 31°). Über `ab`
 // rückt der Schatten deshalb in Blickrichtung der Kamera vor (k × (hh − ab), höchstens vorneMax) – wie bei Sonne im Rücken;

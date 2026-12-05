@@ -1,0 +1,137 @@
+{
+ "status": "ok",
+ "id": "w5-schatten-205157",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_d55",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_wiese_d55.jpg"
+  },
+  {
+   "name": "wiese_d72",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_wiese_d72.jpg"
+  },
+  {
+   "name": "wiese_d85",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_wiese_d85.jpg"
+  },
+  {
+   "name": "kirsch_d72",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_kirsch_d72.jpg"
+  },
+  {
+   "name": "kirsch_d85",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_kirsch_d85.jpg"
+  },
+  {
+   "name": "kirsch_d55",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w5/r13_schatten_stufen/w5-schatten-205157_kirsch_d55.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   52,
+   2
+  ],
+  [
+   5.9,
+   1,
+   50,
+   671
+  ],
+  [
+   11.2,
+   1,
+   47,
+   582
+  ],
+  [
+   16.6,
+   1,
+   46,
+   594
+  ],
+  [
+   22.0,
+   1,
+   41,
+   493
+  ],
+  [
+   27.3,
+   1,
+   42,
+   531
+  ],
+  [
+   32.6,
+   1,
+   41,
+   570
+  ],
+  [
+   37.9,
+   1,
+   39,
+   483
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 20.0,
+ "info": {
+  "S": {
+   "ab": 1.5,
+   "wachsen": 0.2,
+   "rMax": 2.6,
+   "dMin": 0.45,
+   "versatzBis": 2,
+   "dFlug": 0.55,
+   "dUeber": 2,
+   "vorne": 1.3,
+   "vorneMax": 3.5
+  },
+  "fehler": [],
+  "h": 2.8,
+  "level": "4-1"
+ },
+ "dauer_s": 43.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 52,
+  "frei_mb": 2106,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.91,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

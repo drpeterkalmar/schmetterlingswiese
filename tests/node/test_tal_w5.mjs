@@ -162,7 +162,8 @@ test('Schatten der Figur: bis 1,5 m Flughöhe genau wie W3, darüber größer, l
     assert.equal(schattenVorne(h, false), 0); assert.equal(schattenVersatz(h, false), 1);
     const [r, d] = schattenForm(h, r0, d0, true);
     // Runde 4: in Flughöhe größer als W3, aber leiser (höchstens so dunkel wie W3, mindestens die Hälfte davon)
-    assert.ok(r > w3(h)[0] && d <= w3(h)[1] && d >= 0.5 * w3(h)[1], `größer und leiser bei ${h} m`);
+    assert.ok(r > w3(h)[0] && d < d0 && d >= 0.5 * w3(h)[1], `größer, nie so dunkel wie am Boden, mindestens halb so dunkel wie W3 bei ${h} m`);
+    if (h <= 8) assert.ok(d <= w3(h)[1], `in üblicher Flughöhe leiser als W3 bei ${h} m`); // ganz oben hält dMin ihn sichtbar
     assert.ok(schattenVorne(h, true) > 0 && schattenVorne(h, true) <= 3.5);
   }
 });
