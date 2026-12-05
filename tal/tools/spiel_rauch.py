@@ -90,9 +90,15 @@ def titel(s):
     t = time.time()
     ok = s.warte('!!(window.__game && window.__app && window.__app.frames > 2)', 600, was='Spiel geladen')
     log('  Spiel-Schleife läuft nach', round(time.time() - t), 's', s.zustand() if ok else '')
+    gesperrt = None
     while time.time() - t < 1800:
         z = s.zustand()
         log('  Titel', json.dumps(z, ensure_ascii=False))
+        # Startsperre: ein Tipp auf den Titel, solange das Tal noch nicht steht, darf nichts öffnen
+        if gesperrt is None and z.get('tal') and not z['tal']['fertig'] and z.get('screen') == 'title':
+            s.klick('#title'); time.sleep(2)
+            gesperrt = s.ev('__app.ui.current') == 'title'
+            log('  Tipp vor dem Tal: Titel bleibt =', gesperrt)
         if z.get('tal') and z['tal']['fertig']: break
         if z.get('tal') is None and z.get('geladen') is not False: break  # ohne Schalter
         time.sleep(3)
@@ -102,7 +108,7 @@ def titel(s):
     time.sleep(4)
     p = s.foto('w2_titel')
     f = s.fehler_alle()
-    schritt('titel', z.get('screen') == 'title' and z.get('tal', {}) and z['tal']['fertig'] and not f, sekunden=round(time.time() - t), timings=tm, zustand=z, ladebalken=lade, fehler=f[:8], foto=p)
+    schritt('titel', z.get('screen') == 'title' and z.get('tal', {}) and z['tal']['fertig'] and gesperrt is not False and not f, sekunden=round(time.time() - t), startsperre=gesperrt, timings=tm, zustand=z, ladebalken=lade, fehler=f[:8], foto=p)
 
 def profil(s):
     if s.ev('!!(__app.progress.cur)'):

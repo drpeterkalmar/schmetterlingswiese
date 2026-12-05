@@ -1,0 +1,235 @@
+{
+ "schritte": [
+  {
+   "schritt": "titel",
+   "ok": true,
+   "sekunden": 201,
+   "timings": {
+    "himmelBegonnen": 1883,
+    "bodenWorkerMs": 27031,
+    "bodenWarten": 29994,
+    "boden": 936,
+    "bau": 5149,
+    "himmelMs": 87988,
+    "himmelWarten": 51899,
+    "shader": 971,
+    "vorwaermen": 44298,
+    "bereitMs": 135129,
+    "bereitSeitNavigation": 136112
+   },
+   "zustand": {
+    "screen": "title",
+    "mode": "showcase",
+    "game": "idle",
+    "level": null,
+    "tasks": "",
+    "fps": 1,
+    "calls": 88,
+    "tris": 755605,
+    "tal": {
+     "fertig": true,
+     "k": 1,
+     "text": "Das Tal ist bereit",
+     "welt": "wiese",
+     "stunde": 12.5
+    },
+    "fehler": 0
+   },
+   "ladebalken": {
+    "balken": "100%",
+    "text": "🎵 Klänge werden gezaubert … 100 %",
+    "sichtbar": "0"
+   },
+   "fehler": [],
+   "foto": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg"
+  },
+  {
+   "schritt": "profil",
+   "ok": true,
+   "screen": "map",
+   "profil": "Testkind"
+  },
+  {
+   "schritt": "welt:wiese",
+   "ok": true,
+   "mission": "1-1",
+   "weg": "Weltkarte",
+   "sekunden": 346,
+   "hud": {
+    "aufgaben": 1,
+    "playing": true,
+    "timer": "⏱️ 0"
+   },
+   "erstesZiel": [
+    0,
+    1
+   ],
+   "ergebnis": "won",
+   "karte": "Wunderbar! 🎉\n⭐\n⭐\n⭐\n⏱️ 0,8 s ✅\n🔥 Kombo 8\n⭐ Glitzerstern ❌\n🫧\nNeu freigeschaltet:\nSeifenblasen\n🪽\nAbzeichen: Erster Flug\n🗺️ Karte\n🔄 Nochmal\n🎁\nÜberraschung!",
+   "zurueck": true,
+   "zustand_flug": {
+    "screen": null,
+    "mode": "game",
+    "game": "play",
+    "level": "1-1",
+    "tasks": "0/8",
+    "fps": 0,
+    "calls": 94,
+    "tris": 767121,
+    "tal": {
+     "fertig": true,
+     "k": 1,
+     "text": "Das Tal ist bereit",
+     "welt": "wiese",
+     "stunde": 12.5
+    },
+    "fehler": 0
+   },
+   "ort": {
+    "welt": "wiese",
+    "stunde": 12.5,
+    "ort": {
+     "x": -26,
+     "y": 54.543511390686035,
+     "z": 1.9999999999999982
+    }
+   },
+   "fehler": [],
+   "fotos": [
+    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
+    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg"
+   ]
+  },
+  {
+   "schritt": "werkstatt",
+   "ok": true,
+   "zustand": {
+    "screen": "wardrobe",
+    "mode": "showcase",
+    "game": "idle",
+    "level": "1-1",
+    "tasks": "",
+    "fps": 1,
+    "calls": 107,
+    "tris": 789091,
+    "tal": {
+     "fertig": true,
+     "k": 1,
+     "text": "Das Tal ist bereit",
+     "welt": "wiese",
+     "stunde": 12.5
+    },
+    "fehler": 0
+   },
+   "fehler": [],
+   "foto": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
+  },
+  {
+   "schritt": "ohne",
+   "ok": true,
+   "sekunden": 196,
+   "talGeladen": false,
+   "ergebnis": "won",
+   "zustand": {
+    "screen": "result",
+    "mode": "game",
+    "game": "won",
+    "level": "1-1",
+    "tasks": "8/8",
+    "fps": 4,
+    "calls": 156,
+    "tris": 415246,
+    "tal": null,
+    "fehler": 0
+   },
+   "fehler": []
+  }
+ ],
+ "fotos": [
+  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg",
+  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
+  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg",
+  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
+ ],
+ "info": {
+  "calls": 107,
+  "tris": 789091,
+  "geos": 60,
+  "tex": 33,
+  "tier": 0,
+  "dpr": 1,
+  "w": 640,
+  "h": 300,
+  "hdr": true,
+  "postFallbacks": 0,
+  "postFailed": false,
+  "skala": 0.5,
+  "rt": null,
+  "autopilot": null,
+  "apLog": null,
+  "startProbe": null,
+  "tal": {
+   "stufe": "handy",
+   "fertig": true,
+   "fortschritt": 1,
+   "text": "Das Tal ist bereit",
+   "welt": "wiese",
+   "stunde": 12.5,
+   "ort": {
+    "x": -26,
+    "y": 54.543511390686035,
+    "z": 1.9999999999999982
+   },
+   "timings": {
+    "himmelBegonnen": 1883,
+    "bodenWorkerMs": 27031,
+    "bodenWarten": 29994,
+    "boden": 936,
+    "bau": 5149,
+    "himmelMs": 87988,
+    "himmelWarten": 51899,
+    "shader": 971,
+    "vorwaermen": 44298,
+    "bereitMs": 135129,
+    "bereitSeitNavigation": 136112
+   },
+   "fehler": [],
+   "programme": 46,
+   "bauZahl": 1,
+   "weltBau": [
+    {
+     "welt": "wiese",
+     "seed": "menu-wiese",
+     "ms": 158,
+     "stundeMs": 0,
+     "talFertig": false,
+     "bauZahl": 1
+    },
+    {
+     "welt": "wiese",
+     "seed": "menu-wiese",
+     "ms": 150,
+     "stundeMs": 0,
+     "talFertig": false,
+     "bauZahl": 1
+    },
+    {
+     "welt": "wiese",
+     "seed": "1-1",
+     "ms": 253,
+     "stundeMs": 0,
+     "talFertig": true,
+     "bauZahl": 1
+    }
+   ]
+  },
+  "fps": 0,
+  "cpuUpdateMs": 0.72,
+  "cpuRenderSubmitMs": 8.54,
+  "takt": {
+   "aktiv": false,
+   "schritte": 286,
+   "alpha": 0
+  }
+ }
+}
