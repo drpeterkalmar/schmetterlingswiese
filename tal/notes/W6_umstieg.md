@@ -164,21 +164,91 @@ Neue Werkzeuge: `tal/tools/w6_pruef.py`, `tal/tools/w6_veroeffentlichung.py`; an
   Kein Bildlauf (`scrollHeight = clientHeight`). Das Werkzeug meldete im ersten Lauf „Überlappungen“, die keine sind
   (die Hülle `.logo` umfasst Titel und 🦋; seither ausgenommen) und 1–4 px zwischen dem hüpfenden 🦋 bzw. dem wackelnden
   „Neu:“-Schild und der Nachbarzeile – CSS-Animationen seit 2.x, je nach Moment der Messung, nicht vom Knopf.
-- **Fotos mit Grafikkarte** (Mac mini M1, 844×390, Pixeldichte 2, Probe ohne Welt-Schalter; `tal/fotos/w6/`):
+- **Fotos mit Grafikkarte** (Foto-Rechner mit Apple M1 über `mac_foto.py`, 844×390, Pixeldichte 2, Probe ohne Welt-Schalter; `tal/fotos/w6/`):
   `r2_tal/…_titel_tal.jpg` (Tal bereit nach 31 s, gemalte Landschaft, kein Tal-Knopf, kein Ladebalken mehr),
   `r3_einst/…_einstellungen.jpg` und `…_einstellungen_unten.jpg` (Einstellungen im Bau; Herkunftszeile), `r3_einst/…_titel_alt.jpg`
   (alte Wiese mit „🏞️ Zurück ins gemalte Tal“ oben rechts, Bildprüfer: nichts abgeschnitten, keine Überlappung),
   `r4_welt/…_einstellungen_welt.jpg` (🌍 Welt mit „Gemaltes Tal“ gewählt neben 🖼️ Bild „Schön & flüssig“, vollständig
   lesbar), `r4_welt/…_titel_rueckfall.jpg` (nach `talfehler=bau`: alte Wiese mit „🏞️ Gemaltes Tal nochmal versuchen“).
-  Mac-Läufe: **4 von 5** (r1 und r2 und r3 mit `abgebrochen_speicher` nach 29–39 s – Speicherdruck am Mac, nicht der Code;
+  Mac-Läufe: **4 von 5** (r1 und r2 und r3 mit `abgebrochen_speicher` nach 29–39 s – Speicherdruck am Foto-Rechner, nicht der Code;
   r2 lieferte das Titelbild, r3 drei Bilder; r4 ok).
 - Anmerkungen des Bildprüfers, nicht geändert (W5-Wortlaut bzw. altes Layout): „Voll“ ist für Kinder unklar, „Bild“ und
   „Grafik“ klingen ähnlich; im Querformat steht „✨ Grafik“ jetzt allein in der letzten Zeile (vorher neben „Bild“), der
   klebende „Fertig ✓“-Knopf und der Bau-Hinweis überdecken beim Bildlauf kurz den unteren Rand.
 
+## (7) Veröffentlichungs-Prüfung
+
+Werkzeug `tal/tools/w6_veroeffentlichung.py origin/main HEAD` (ändert nichts; Bericht `tal/out/`, hier zusammengefasst).
+Gezählt ist, was gegenüber main neu oder geändert ist und nach dem Vorspulen von main von GitHub Pages ausgeliefert würde
+(der Zweig `talspiel` selbst ist im öffentlichen Repo schon heute lesbar). Schon auf main (3.3.0) und daher nicht neu:
+`tal/ref/`, `tal/assets/`, `tal/index.html`, `tal/src/tal.js`, `tal/src/insekten*`, Teile von `tal/src/pv/`, `TAL_BERICHT.md`.
+
+| Ordner | Dateien | Größe |
+|---|---|---|
+| Wurzel (`index.html`, `sw.js`, `README.md`) | 3 | 34 KB |
+| `js/` (`main.js`, `build.js`, `ui/ui.js`) | 3 | 70 KB |
+| `pedidos/` | 1 | 12 KB |
+| `tal/fotos/w2` … `w6` | 288 | 20,2 MB |
+| `tal/notes/` | 14 | 0,2 MB |
+| `tal/src/spiel/`, `tal/src/pv/` | 14 | 210 KB |
+| `tal/tools/` | 18 | 127 KB |
+| `tests/`, `tests/node/`, `tools/` | 10 | 67 KB |
+| **zusammen** | **351** (337 neu, 14 geändert, 0 gelöscht) | **20,4 MB** |
+
+**Fundstellen** (Datei – Art: Zeilen; ohne die Suchmuster im Werkzeug selbst):
+
+- `pedidos/tal_umbau.md` – Person/Privates: Z. 3, 18, 46, 72, 82, 102, 106, 152; Pfad /home/: Z. 68, 73, 85, 90, 92, 94; Rechnername: Z. 70, 80, 101
+- `tal/fotos/w3/…/*.json` – Pfad /home/ ×5
+- `tal/fotos/w4/…/*.json` – Pfad /home/ ×6
+- `tal/fotos/w5/…/*.json` – Pfad /home/ ×18
+- `tal/notes/W2_spiel_im_tal.md` – Person/Privates: Z. 98, 118; Pfad /home/: Z. 120; Rechnername: Z. 147, 165
+- `tal/notes/W3_figuren_im_licht.md` – Person/Privates: Z. 80, 85, 193, 204, 239, 255
+- `tal/notes/W4_fuenf_welten.md` – Person/Privates: Z. 220
+- `tal/notes/W5_tempo_und_start.md` – Person/Privates: Z. 273
+- `tal/notes/rauch_e2.json` – Pfad /home/: Z. 44, 99, 100, 125, 149, 150, 151, 152
+- `tal/notes/rauch_e2.log` – Pfad /home/: Z. 42, 47, 52, 54, 55
+- `tal/notes/rauch_e3.json` – Pfad /home/: Z. 44, 99, 100, 150, 151, 201, 202, 252, 253, 285, 286, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301
+- `tal/notes/rauch_e3.log` – Pfad /home/: Z. 32, 37, 44, 47, 53, 56, 62, 65, 70, 72, 73, 74
+- `tal/src/spiel/tal_kern.js` – Person/Privates: Z. 4, 42, 59
+- `tal/src/spiel/tal_w5.js` – Person/Privates: Z. 39
+- `tal/src/spiel/zielanzeige_tal.css` – Person/Privates: Z. 2, 36
+- `tal/tools/spiel_rauch.py` – Person/Privates: Z. 15; Pfad /home/: Z. 18, 19
+- `tal/tools/w3_probe.py` – Pfad /home/: Z. 6
+- `tal/tools/w4_diag.py` – Pfad /home/: Z. 4
+- `tal/tools/w4_weltbau.py` – Pfad /home/: Z. 6
+- `tal/tools/w5_sicht.py` – Pfad /home/: Z. 9
+- `tal/tools/w5_start.py` – Pfad /home/: Z. 12
+
+Keine Funde: Tailscale-Adressen 100.64–100.127, `/Users/`, Windows-Pfade, Tokens/Schlüssel, Mail-Adressen (in Dateien).
+Zwei JPEGs mit der Bytefolge „GPS“ (`tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_teich_aus.jpg`,
+`tal/fotos/w5/rauch/w2_kirsch_ergebnis.jpg`): Zufall im komprimierten Bild, kein EXIF-Block (Canvas-Fotos) → bleibt.
+
+**Vorschläge** (nichts davon umgesetzt; geändert habe ich nur eigene neue Dateien: `tal/fotos/w6/**/*.json` ohne
+absolute Pfade, Notiz ohne Namen und ohne Liquid-Klammern):
+- `tal/fotos/` (288 Dateien, 20 MB Test-Artefakte, Fotos und Auftrags-/Ergebnis-JSON mit absoluten Server-Pfaden):
+  **raus aus dem, was Pages ausliefert** – vor dem Vorspulen auf talspiel löschen (bleibt im Verlauf) oder nach main
+  nur ohne `tal/fotos/` übernehmen. Mindestens die `*.json` darin **umformulieren** (relative Pfade).
+- `tal/notes/rauch_e2.*`, `rauch_e3.*` (absolute Pfade in Protokollen): **raus** oder Pfade relativ machen.
+- `/home/…` in `pedidos/tal_umbau.md` (Z. 68–94), `tal/notes/W2_spiel_im_tal.md` (Z. 120) und den Werkzeug-Köpfen
+  `tal/tools/spiel_rauch.py`, `w3_probe.py`, `w4_diag.py`, `w4_weltbau.py`, `w5_sicht.py`, `w5_start.py`: **umformulieren**
+  (`~/…` oder Platzhalter); verrät Benutzername und Ordner des Servers, keine Geheimnisse.
+- Rechnername „rog (Laptop mit Grafikkarte)“ in `pedidos/tal_umbau.md` (Z. 70, 80, 101) und W2-Notiz (Z. 147, 165):
+  **umformulieren** („zweiter Rechner mit Grafikkarte“); steht so allerdings schon 28-mal im `TAL_BERICHT.md` auf main.
+- Vorname des Auftraggebers mit Urteilen zum Spiel (Notizen W2–W5, Kommentare in `tal_kern.js` Z. 4/42/59, `tal_w5.js`
+  Z. 39, `zielanzeige_tal.css` Z. 2/36, `spiel_rauch.py` Z. 15, Auftrag): keine Angaben zu Aufenthalt, Familie, Terminen →
+  **bleibt** (oder einheitlich „Auftraggeber“). `pedidos/tal_umbau.md` Z. 18 („Die Kinder spielen damit“) → **bleibt**
+  (README sagt Ähnliches seit 2.x). `zielanzeige_tal.css` gehört nicht den Helfern – dort nur, wenn Fable es will.
+- Commit-Metadaten (nicht Pages, aber öffentlich im Repo, schon auf main): Autoren-Mail und Rechnernamen
+  `hermes-standby`, `rog.local` – nur mit Verlaufsumschreibung änderbar → bleibt.
+
+**Baum:** `.nojekyll` fehlt (Pages baut mit Jekyll). Dateien mit `{{` liegen nur als `.py` im Baum (23 Testdateien und
+Werkzeuge, von Jekyll unverändert kopiert); in `.md`/`.html` keine `{{`/`{%` mehr (meine Notiz hatte eine Stelle, ersetzt) –
+Jekyll rendert auf Pages auch Markdown ohne Kopfzeilen (optional-front-matter) und bräche an einer kaputten Liquid-Stelle
+den ganzen Bau ab. Vorschlag: beim Live-Gang `.nojekyll` anlegen (die Seite braucht kein Jekyll) – nicht von mir angelegt.
+
 ## LIVE-GANG-LISTE (für den, der nach main übernimmt)
 
-Voraussetzung: Peter hat den Probelink am Handy gesehen. Eigener Klon von `drpeterkalmar/schmetterlingswiese`, sauber.
+Voraussetzung: Der Auftraggeber hat den Probelink am Handy gesehen und den Umstieg freigegeben. Eigener Klon von `drpeterkalmar/schmetterlingswiese`, sauber.
 
 ```bash
 # 0. Stand holen
@@ -192,7 +262,7 @@ cat js/build.js; grep -o 'wiese-build" content="[0-9a-f]*' index.html   # diesel
 python3 tools/load_size.py                            # 92 Einträge, ≈ 3 962 KB roh / 2 539 KB gzip
 bash tests/node/run.sh                                # 94 von 94
 python3 -c "import re,os; f=re.findall(r\"^  '([^']+)'\",open('sw.js').read(),re.M); print(len(f),'Einträge, fehlen:',[x for x in f if x!='./' and not os.path.isfile(x)])"
-grep -c '{{' index.html; test -f .nojekyll || echo "kein .nojekyll (siehe Notiz W6, Abschnitt 7)"
+git ls-files '*.md' '*.html' | xargs grep -l -e '{''{' -e '{''%'   # leer erwartet: Jekyll (kein .nojekyll) bräche sonst den Pages-Bau ab
 
 # 2. Tag für den alten Stand (Rückweg)
 git tag -a v3.3.0 origin/main -m "3.3.0 vor dem Umstieg ins gemalte Tal" && git push origin v3.3.0
@@ -220,7 +290,7 @@ BASE=https://drpeterkalmar.github.io/schmetterlingswiese/ ~/.hermes/profiles/fab
 #   "JSON.stringify({w: window.__welt && __welt.welt, b: window.__welt && __welt.build, f: window.__talKern && __talKern.fertig})"
 ```
 
-Am Handy (Peter): Seite neu öffnen; installierte App lädt nach dem Wechsel des Service-Workers einmal von selbst neu (nur im
+Am Handy: Seite neu öffnen; installierte App lädt nach dem Wechsel des Service-Workers einmal von selbst neu (nur im
 Menü, nie in einer Mission). Spielstände bleiben (gleiche Schlüssel). Erwartung: Titel im Tal, ⚙️ zeigt 🌍 Welt und 🖼️ Bild.
 
 **Rückweg auf 3.3.0** (erst zurücknehmen, dann Ursache suchen; ohne Force-Push, Arbeitsordner unberührt):
