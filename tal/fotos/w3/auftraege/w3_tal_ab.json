@@ -13,25 +13,25 @@
  "schritte": [
   {
    "name": "wiese_ziel_an",
-   "vor": "(()=>{document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>');\n__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile());\nwindow.W3={\nvor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return [p.x,p.y,p.z,v.x,v.y,v.z].map(n=>+n.toFixed(1))},\nstopp(){__game.freeze(true);__app.darst.bereit=false;return true},\nweiter(){__game.freeze(false);window.__w3a=null;return 1},\nproj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*innerWidth),Math.round((1-q.y)/2*innerHeight)]},\nmerk(n){const p=__app.player.pos,t=__app.game.guideTarget&&__app.game.guideTarget();W3.log.push({n,figur:W3.proj(p),ziel:t?W3.proj(t):null,pos:[p.x,p.y,p.z].map(x=>+x.toFixed(2)),k:window.__talKern?{st:__talKern.stunde,w3:__talKern.w3an}:null});return 1},\nlog:[]};\n__game.start('1-2','leicht');return 1})()",
+   "vor": "(()=>{document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>');\n__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile());\nwindow.W3={\nvor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return [p.x,p.y,p.z,v.x,v.y,v.z].map(n=>+n.toFixed(1))},\nstopp(){__game.freeze(true);__app.darst.bereit=false;const c=__app.camera;W3.cam={p:c.position.clone(),q:c.quaternion.clone(),f:c.fov};return true},\nzurueck(){const c=__app.camera,k=W3.cam;if(k){c.position.copy(k.p);c.quaternion.copy(k.q);c.fov=k.f;c.updateProjectionMatrix()}return 1},\nweiter(){__game.freeze(false);window.__w3a=null;return 1},\nproj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*innerWidth),Math.round((1-q.y)/2*innerHeight)]},\nmerk(n){const p=__app.player.pos,t=__app.game.guideTarget&&__app.game.guideTarget();W3.log.push({n,figur:W3.proj(p),ziel:t?W3.proj(t):null,pos:[p.x,p.y,p.z].map(x=>+x.toFixed(2)),k:window.__talKern?{st:__talKern.stunde,w3:__talKern.w3an}:null});return 1},\nlog:[]};\n__game.start('1-2','leicht');return 1})()",
    "bedingung": "__game.state().level==='1-2'&&__game.state().game==='play'&&(window.__w3a||(window.__w3a=W3.vor(16,2.6)))&&__app.t>__t0+0.5&&W3.stopp()",
    "warte_s": 20
   },
   {
-   "name": "wiese_ziel_aus",
-   "vor": "(__talKern.w3(false),1)"
-  },
-  {
-   "name": "figur_nah_aus",
+   "name": "figur_nah_an",
    "vor": "(()=>{W3.merk('wiese_ziel');const pl=__app.player,c=__app.camera,p=pl.pos;const a=pl.yaw+2.3,d=2.4;\nc.position.set(p.x+Math.sin(a)*d,p.y+0.55,p.z+Math.cos(a)*d);c.lookAt(p.x,p.y-0.05,p.z);c.fov=50;c.updateProjectionMatrix();return W3.proj(p)})()"
   },
   {
-   "name": "figur_nah_an",
-   "vor": "(__talKern.w3(true),1)"
+   "name": "figur_nah_aus",
+   "vor": "(__talKern.w3(false),1)"
+  },
+  {
+   "name": "wiese_ziel_aus",
+   "vor": "(W3.zurueck(),1)"
   },
   {
    "name": "abend_ziel_an",
-   "vor": "(W3.weiter(),__game.start('5-1','leicht'),1)",
+   "vor": "(__talKern.w3(true),W3.weiter(),__game.start('5-1','leicht'),1)",
    "bedingung": "__game.state().level==='5-1'&&__game.state().game==='play'&&(window.__w3a||(window.__w3a=W3.vor(13,0.3)))&&__app.t>__t0+0.5&&W3.stopp()",
    "warte_s": 15
   },
