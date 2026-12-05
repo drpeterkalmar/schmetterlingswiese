@@ -36,6 +36,11 @@ Rand der Figur und der Ziele (Tropfen mit Linie = dunkler Fleck).
 | 5 | 14:35 | `w3_tal_ab.json` | dto. | „belegt“ (5 andere Test-Browser am Mac), kein Lauf |
 | 6 | 14:46 | `w3_tal_ab_r6.json` (Stand 8bcbfa6) | A/B in einer Sitzung: wiese_ziel, figur_nah, abend_ziel je an/aus | **ok**, 6 Bilder, 0 Fehler, Canvas 844×390 (Auftrag dpr 1: Stufe handy mit dpr 1,5 ändert die Bildgröße nicht – (6) belegt) |
 | 7 | 14:52 | `w3_tal_guide.json` (Stand 8bcbfa6, ganze Seite) | Zielanzeige vorher/nachher | 5 von 6 Bildern, dann Abbruch (Speicherdruck) |
+| 8 | 15:04 | `w3_tal_ab2.json` (Stand 1b1c900) | Tier nah, Werkstatt, Teich je an/aus | ok, 6 Bilder |
+| 9 | 15:13 | `w3_tal_end.json` (Stand 1fb9a65) | Tiefflug an/aus, Figur nah aus/an, Tier nah, Werkstatt | ok, 6 Bilder |
+| 10 | 15:18 | `w3_tal_guide.json` (Stand b4a7dfb, ganze Seite) | Zielanzeige an/aus: Stern, Pfeil, Abend | ok, 6 Bilder |
+| 11 | 15:26 | `w3_tal_end2.json` (Stand b4a7dfb) | Tiefflug, Wiese mit Ziel, Tier – je an/aus | ok, 6 Bilder |
+| 12 | 15:33 | `w3_alt.json` (ohne Schalter) | alte Welt zum Vergleich | lief, aber alle 5 Bilder schwarz (Mittelwert 0): `&bild` (preserveDrawingBuffer) gibt es nur im Tal-Renderer, die alte Welt hätte `quelle: "seite"` gebraucht |
 
 Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur kurz
 lang vorgerendert (höchstens 3 s; 0,25 s brach `loopify` mit negativer Länge – Testbrowser, 2 Seitenfehler) – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
@@ -130,3 +135,101 @@ wieder mit dünner Linie (Lesbarkeit) und erst ab 20–35 m ohne Linie, dazu fü
 
 Folgerung (Commit 1b1c900): Lichtpunkt größer (60 statt 46 % des Kastens), Gold wärmer, weicher dunkler Schein kräftiger
 (Spitze und Pfeile mit doppeltem dunklem Schatten-Schein und hellem Hof). Lage und Größe setzt weiter `game.js`.
+
+## Schlussstand (Stand 5141715 + Notiz) – je Punkt
+
+Mac-Läufe: **12 von 12** (2 × „belegt“ ohne Browser, 2 Abbrüche wegen Speicher, 1 Teil-Abbruch, 1 Lauf mit schwarzen Bildern).
+Alle Noten: Bildprüfer, feste Frage je Bildart (oben); „an“ = W3, „aus“ = derselbe eingefrorene Augenblick mit `__talKern.w3(false)`
+(= Stand W2). Ein Punkt Unterschied liegt in der Streuung.
+
+### (1) Spielfigur
+- **Geändert:** Kontaktschatten im gemalten Boden (`talSchatten` in `cloudAt` des Spenders, Tusche-frei, der Pinsel malt ihn mit):
+  Radius 0,9 × Figurengröße, mit der Höhe bis 1,8× größer und blasser (0,72 × (1 − h/22)), weicher Verlauf über den ganzen
+  Radius, leicht von der Sonne weg gestreckt. Figurenlicht aus Sonne, Himmel und Boden-Abglanz des Tals zur Stunde,
+  Licht-Zuschlag zur Sonne (helle Stoffe weniger), Glanz weich (0,95), kühler Himmelssaum oben, Pinsel-Tonung (Strich-Textur des
+  Tals über die UV der Figur, ±15 %), dünnere Tusche-Linie (`uInkW` in `tal/src/pv/frame.js`).
+- **Belegt:** Schatten im Tiefflug sichtbar – r9 `tief_an`: „deutlich … Blob-Schatten“, aber „hart, kreisrund“ (Profil: Kante in
+  15 px von −32 % auf 0) → weicher gemacht → r11 `tief_an`: „dunkler, ovaler Blob-Schatten … hilft bei der Höheneinschätzung“,
+  keine Härte-Kritik mehr (Profil jetzt −30 % Mitte, −17 % / −8 % zum Rand). Nahaufnahme A/B (r6): „Konturen dünner und weicher,
+  Glanzpunkt weicher, eingebundener: W3“, „Farben je Körperteil in beiden Bildern gleich geblieben“.
+- **Noten:** wiese_ziel r1 4 → r6 an 5 (aus 4) → r11 an 5; figur_nah r1 4 → r6 an 5; Tiefflug r9 an 5 / aus 5, r11 an 5.
+  Fotos: `tal/fotos/w3/r1_vorher_tal/`, `r6_ab/`, `r9_end/w3-tal_end-151341_tief_{an,aus}.jpg`, `r11_end2/w3-tal_end2-152642_tief_an.jpg`.
+- **Nicht belegt:** Note über der Streuung (Gesamturteil weiter „wirkt aufgeklebt“: flaches Licht, dunkle Kontur, Plastik-Glanz);
+  „nicht schlechter als ohne Schalter“ (Vergleich mit der alten Welt, r12 schwarz); bei 2,6 m Flughöhe liegt der Schatten am
+  unteren Rand der Spielkamera (r11 `wiese_ziel_an`: „kein Bodenschatten zu sehen“).
+
+### (2) Sammelziele und Markierungen
+- **Geändert:** Ziele (`glowMat`) schreiben Alpha 0,45 statt Malmaske → kein Tusche-Rand; hellerer Kern; additiver Lichthof mit
+  Mindestgröße 9 % der Bildhöhe (35 von 390 Zeilen), sanftes Pulsieren aus dem Spiel bleibt; kein Leucht-Pass nötig (am Handy ein
+  zusätzlicher Quad-Anteil je Ziel, kein eigener Pass).
+- **Belegt:** Hof greift (A/B-Differenz am fernen Tropfen r9: 572 Pixel in 29×26 px = Mindestgröße 0,07; r11 mit 0,09: 392 Pixel),
+  Herz „mit weichem, hellem Glow-Hof“ (r6), Glühwürmchen „großer, grün-gelb leuchtender Lichtball, Radius ca. 20 px“ (r6 Abend).
+  Kein dunkler Fleck mit Tusche-Rand an Zielen oder Schatten (Falle 1) in keinem Foto genannt.
+- **Noten:** abend_ziel r6 an 5 / aus 5; Teich r8 an 6 (W2-Ausgang Teich 5); Szene s. (1).
+- **Nicht belegt / offen:** ferne Tropfen weiter „klein und blass“ (r9, r11); das Herz über dem Zieltier liegt in der Spielkamera
+  über der Figur und verdeckt das Tier (Kamera/Spiellogik, nicht W3).
+
+### (3) Tiere und Mitbewohner
+- **Die „kleinen dunklen Punkte“:** kleine Mitbewohner (Marienkäfer, Hummeln, Vögel) mit Tusche-Rand. Im Original ist die Linie
+  1 px bei 1080 Zeilen; bei 390 Zeilen sind das 2,8 px je Seite – ein 5–6 px dunkler Rand um ein 6–10 px großes Tier (Zoom r1).
+  Fehler → behoben im Code: Linienbreite in internen Bildpunkten (`uInkW`), Mitbewohner nah dünne Linie, ab 20–35 m ohne Linie,
+  Luftperspektive ab 20 m (bis 55 % Dunstfarbe) auch für Tiere.
+- **Geändert:** Kontaktschatten der Tiere im Boden (Radius 1,35 × Spielschatten, Dunkelheit 0,9), Gras-Schieber am Tier 0,3 statt
+  0,5 (W2: Füße auf platt gedrücktem Gras).
+- **Belegt:** r11 Messung: Gras unter dem Tier 10,5 % dunkler (105 gegen 118), daneben gleich; „keine harte waagrechte
+  Schnittkante“ (r8, r11).
+- **Nicht belegt:** Prüfer sieht keinen Kontaktschatten (r8, r11 an 5 / aus 5: „praktisch keiner“); die Punkte werden weiter als
+  „Störpixel“ genannt (r9, r11) – Ursache erklärt, Wirkung am Foto nicht nachgewiesen. Pfoten wirken „leicht schwebend“ (Modell:
+  lose Kugeln, vom Gras nicht verdeckt).
+
+### (4) Werkstatt im Querformat
+- **Geändert:** `werkstattKamera()` (nur quer, nur Werkstatt): Abstand 4,2 statt 6,0 × Figurengröße, Höhe 1,45 statt 0,9, Blick so
+  verschoben, dass die Figur links neben der Karte steht.
+- **Belegt:** r8 A/B in einer Sitzung: aus **4/10** („Flügel nur von der Kante“, Körper 50 px) → an **6/10** („ganz im Bild, links
+  von der Karte, Flügel als Form gut erkennbar“). r9 mit 3,8/1,75: 5/10 (Figur in Schräglage) → zurück auf 4,2/1,45 (5141715).
+  Fotos `tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_werkstatt_{aus,an}.jpg`.
+- **Nicht belegt:** Hut/Muster (Testprofil ohne Hut); Hochformat unverändert.
+
+### (5) Zielanzeige (Peter)
+- **Geändert:** Klasse `welt-tal` am `<html>` (Tal-Kern, nur mit Schalter) + `tal/src/spiel/zielanzeige_tal.css` (nur mit Schalter
+  geladen): Zacken-Stern und Kontur-Ellipse ausgeblendet, statt dessen warmer Lichtpunkt (Kern cremeweiß → Gold) mit kleiner
+  Spitze aufs Ziel, weicher dunkler Schein statt 6-px-Kontur, runde Gold-Randpfeile mit hellem Hof, ruhigeres Wippen (2,6 s).
+  Markup in `index.html`, Logik in `game.js` und Bonus-Stern unverändert.
+- **Belegt** (ganze Seite, A/B in einer Sitzung): r7 (erste Fassung) Stern aus 5 / an 5 („zu klein, zu blass“), Pfeil aus 6 / an 5
+  → kräftiger → r10: Stern aus 5 / an 5, Pfeil aus 6 / an 6, Abend an 5. Stil: an „weicher Glow und warme Farbe harmonieren“,
+  aus „harte Outline … Fremdkörper/Sticker“. Fotos `tal/fotos/w3/r10_guide/`.
+- **Nicht belegt:** bessere Lesbarkeit (Noten gleich); Prüfer: Lichtpunkt über der Figur kann als „das bin ich“ gelesen werden,
+  Randpfeil neben dem halbtransparenten Steuerpfeil verwechselbar (beides Lage aus `game.js`).
+
+### (6) Bildstufe am Handy (Peter)
+- **Geändert:** `STUFEN.handy.dpr` 1 → 1,5; Standard ohne `?q=` und ohne `tal_stufe`: `(pointer: coarse)` → `handy`, sonst `mittel`
+  (Kommentar mit Datum und Peters Urteil).
+- **Belegt:** Ergebnis-JSON r6, r8, r9, r11 (Auftrag dpr 1): Canvas 844×390 → Fotos bleiben vergleichbar. Kein Node-Test prüft die
+  Standardstufe des Tals (grep `tal_stufe|stufeWaehlen|STUFEN` in tests/node: nur Flug-Stufen) – nichts anzupassen; Suite grün.
+- **Nicht belegt:** Verhalten am Handy selbst (kein Gerät, kein Lauf mit dpr 2).
+
+## Eingriffe unter js/
+Keine (`git diff f983f78..HEAD -- js/ index.html css/ sw.js tools/ README.md CHANGELOG.md` leer). Alles in `tal/src/spiel/`
+(`tal_w3.js` neu, `zielanzeige_tal.css` neu, `tal_kern.js`, `world_tal.js`, `renderer_tal.js` Kommentar) und `tal/src/pv/frame.js`
+(Uniforms `uInkW`/`uInkK`, Standard = Original).
+
+## Schalter (nur mit `?welt=tal`)
+- `w3=0` = Stand W2; zur Laufzeit `__talKern.w3(true|false)` (für A/B-Fotos in derselben Sitzung).
+- Feinwerte per Adresse: `schatten`, `schattenR`, `glanz`, `strich`, `dunst`, `halo`, `haloMin`, `tierR`, `tierS`, `tierSchieb`,
+  `werkD`, `werkH` (Standardwerte im Kopf von `tal_w3.js`).
+- `tonlos` – nur für Fotoläufe: Klänge höchstens 3 s vorgerendert (spart Speicher am Mac; 0,25 s brach `loopify`).
+
+## Tests
+- `bash tests/node/run.sh`: grün (Rückgabe 0, 19 s; Zahlen siehe Bericht).
+- Rauchtest SwiftShader (`browser_lauf.sh`, `Q=…&tonlos`): `w3_rauch2.log` titel OK, welt:wiese OK (1-1 gewonnen, Ergebnis-Karte),
+  werkstatt FEHLER (ohne Profil: `ui.js s_wardrobe` liest `.look` von null – Testreihenfolge, `profil` fehlte);
+  `w3_rauch3.log` titel OK, profil OK, werkstatt OK (3/3).
+- `w3_probe.py` (A/B SwiftShader) 0 Fehler; `w3_tonlos_probe.py`: Tal + Mission 1-2 nach 92 s, 0 Fehler.
+
+## Offen für W4–W6
+- W4: Abend wirkt taghell (Hauptkritik r6 in beiden Varianten); Figur weiter „aufgeklebt“ → farbige/dünnere Kontur, kräftigeres
+  Randlicht; ferne Tropfen größer/heller; Tierschatten im Seitenblick (Gras vor den Pfoten, Verdeckung); Vergleich mit der alten
+  Welt mit `quelle: "seite"` nachholen (Canvas der alten Welt ist ohne `bild` schwarz); Zielanzeige: Lage über der Figur, Abstand
+  zu den Steuerpfeilen (Logik `game.js`).
+- W5: Startzeit/Tempo nicht angefasst (Tal am Mac nach 35–45 s bereit).
+- W6: Umstieg von main.

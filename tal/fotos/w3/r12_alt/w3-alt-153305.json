@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "id": "w3-alt-153305",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_ziel",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r12_alt/w3-alt-153305_wiese_ziel.jpg"
+  },
+  {
+   "name": "figur_nah",
+   "vor": [
+    872,
+    271
+   ],
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r12_alt/w3-alt-153305_figur_nah.jpg"
+  },
+  {
+   "name": "tier_nah",
+   "vor": "hase",
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r12_alt/w3-alt-153305_tier_nah.jpg"
+  },
+  {
+   "name": "abend_ziel",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r12_alt/w3-alt-153305_abend_ziel.jpg"
+  },
+  {
+   "name": "werkstatt",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r12_alt/w3-alt-153305_werkstatt.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   51,
+   0
+  ],
+  [
+   6.0,
+   1,
+   49,
+   824
+  ],
+  [
+   11.7,
+   1,
+   45,
+   548
+  ],
+  [
+   17.1,
+   1,
+   47,
+   568
+  ],
+  [
+   22.5,
+   1,
+   45,
+   532
+  ],
+  [
+   27.9,
+   1,
+   46,
+   495
+  ],
+  [
+   33.3,
+   1,
+   46,
+   371
+  ],
+  [
+   38.7,
+   1,
+   46,
+   498
+  ],
+  [
+   44.1,
+   1,
+   45,
+   389
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 19.5,
+ "info": {
+  "log": [
+   {
+    "n": "wiese_ziel",
+    "figur": [
+     422,
+     234
+    ],
+    "ziel": [
+     422,
+     221
+    ],
+    "pos": [
+     -32.84,
+     2.09,
+     -8.6
+    ],
+    "k": null
+   },
+   {
+    "n": "tier_nah",
+    "art": "hase",
+    "tier": [
+     876,
+     -118
+    ],
+    "pos": [
+     -43.66,
+     -0.51,
+     -14.04
+    ],
+    "s": 1.2
+   },
+   {
+    "n": "abend_ziel",
+    "figur": [
+     422,
+     234
+    ],
+    "ziel": [
+     429,
+     183
+    ],
+    "pos": [
+     12.36,
+     2,
+     0.86
+    ],
+    "k": null
+   }
+  ],
+  "fehler": [],
+  "kern": null,
+  "frames": 164,
+  "zustand": "wardrobe"
+ },
+ "dauer_s": 46.3,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 51,
+  "frei_mb": 2034,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.64,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
