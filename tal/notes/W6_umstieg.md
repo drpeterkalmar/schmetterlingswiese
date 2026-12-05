@@ -4,17 +4,17 @@ Zweig `talspiel`, Auftrag W6a. Ohne Schalter startet das Spiel im gemalten Tal; 
 bis 3.3.0, unverändert bis auf den Titel-Knopf). Belege: Logs `tal/notes/w6_*.log` (Kopien aus `tal/out/`, das nicht
 eingecheckt wird), Fotos `tal/fotos/w6/`.
 
-## Stand
+## Stand (Endstand dieser Etappe, Build-Kennung 3453e2ddb1)
 
 | Punkt | Stand | Beleg |
 |---|---|---|
-| (1) Standard umstellen | fertig | Node-Test `tests/node/test_welt_wahl.mjs` (14 Fälle), Testbrowser `w6_pruef.py` |
-| (2) Sicherheitsnetz | fertig | Node-Test (Merker, keine Neulade-Schleife), Testbrowser: jeder Rückfall vorgeführt |
-| (3) Service-Worker/offline | siehe Abschnitt (3) | `w6_pruef.py frisch umstieg` |
-| (4) Bedienung | fertig | Rechtecke in 740×360, 915×412, 390×800; Mac-Fotos siehe (4) |
-| (5) Version/Texte | fertig | `js/main.js` 4.0.0, README (Changelog, Schalter, Rückfall, Herkunft) |
-| (6) Tests | siehe Abschnitt (6) | Node 94/94, smoke.py, spiel_rauch.py |
-| (7) Veröffentlichung | Bericht unten | `tal/tools/w6_veroeffentlichung.py` |
+| (1) Standard umstellen | **belegt** | Node `tests/node/test_welt_wahl.mjs` 15/15 (führt den Skripttext aus `index.html` aus); Testbrowser: Tal ohne Schalter (`grund: standard`), `?welt=alt` |
+| (2) Sicherheitsnetz | **belegt** | jeder Rückfall im Testbrowser vorgeführt (2a, 2b ×5 Ursachen, Knopf, 2c Neuladen/Absturz, 2d); Node: keine Neulade-Schleife |
+| (3) Service-Worker/offline | **belegt** | frische Installation + zweiter Start offline bis „bereit“, 0 fehlgeschlagene Abrufe; Umstieg von 3.3.0 nach 2 Neuladen, keine gemischten Fassungen, Spielstand da; Flug-Probe eigene Seite; `welt=alt` offline |
+| (4) Bedienung | **belegt** | Rechtecke in 740×360, 915×412, 390×800; Fotos mit Grafikkarte (Titel Tal, Einstellungen mit Welt/Bild, Titel alte Wiese mit Knopf, Titel nach Rückfall) |
+| (5) Version/Texte | **erledigt** | `VERSION` 4.0.0, README (Neu, Schalter, Rückfall, Changelog, Herkunft), Lizenztexte im Repo geprüft, Danksagung in den Einstellungen |
+| (6) Tests | **belegt** | Node 95/95; `tests/smoke.py` OK; `spiel_rauch.py` 8/9, „titel“ nach Korrektur einzeln OK |
+| (7) Veröffentlichung | **Bericht** | Abschnitt (7): 351 Dateien / 20,4 MB neu öffentlich, Fundstellen mit Vorschlag, kein `.nojekyll` |
 
 ## (1) Rangfolge und Merker
 
@@ -101,13 +101,13 @@ und `w6_pruef_lauf2.log`, Werkzeug `tal/tools/w6_pruef.py rueckfall absturz`):
 | 2b `talfehler=haengt` | Bau bleibt stehen → Wächter (20 s mit Hebel, sonst 240 s) → ein Neuladen nach 44 s, `rueck=haengt` |
 | 2b Modul fehlt | Anfrage `tal_w4.js` abgebrochen → `<script type=module>` meldet Fehler, `__app` fehlt → ein Neuladen, `rueck=laden`, alte Wiese läuft |
 | 2c dreimal Neuladen im Bau | kein Rückfall, Absturz-Liste enthält nur den laufenden Start |
-| 2c zweimal abgestürzt | siehe Lauf 2/3 unten |
+| 2c zweimal abgestürzt | Lauf 3 (`tal/notes/w6_pruef_absturz.log`): zweimal das Tal gestartet und nach 8 s den Renderer-Prozess der Seite hart beendet (SIGKILL über die PID aus CDP `SystemInfo`, wie der Speicher-Wächter des Handys; beide Male `crash`-Ereignis) → Absturz-Liste mit 2 Einträgen; der dritte Start: **alte Wiese ohne Neuladen**, Grund `rueckfall:absturz`, Merker `{"b":"3453e2ddb1","g":"absturz"}`, Liste geleert, Knopf „nochmal versuchen“. (Lauf 2 versuchte es mit `chrome://crash` – das brach im Testbrowser nur die Navigation ab, kein Beleg; CDP `Page.crash` kehrte in Lauf 1 nicht zurück.) |
 
 ## Belege (3) Service-Worker und offline
 
 **Vorab-Liste vorher/nachher** (`python3 tools/load_size.py`, seit W6 mit `.jpg`):
 - vorher (main 3.3.0, sw.js 0190fcec33): **52 Einträge, 1 743,3 KB roh, 640,6 KB gzip**;
-- nachher (b4f576eb0a): **92 Einträge, 3 962,3 KB roh, 2 539,1 KB gzip** (+40 Dateien unter `tal/`: 21 aus
+- nachher (Endstand 3453e2ddb1; Messläufe auf b4f576eb0a mit 3 962,3 KB): **92 Einträge, 3 962,5 KB roh, 2 539,2 KB gzip** (+40 Dateien unter `tal/`: 21 aus
   `tal/ref/painted-valley/src` 277 KB, 5 aus `tal/src/pv` 58 KB, 10 aus `tal/src/spiel` 160 KB inkl.
   `zielanzeige_tal.css`, 4 Bodenbilder 1 716 KB – die Bilder sind 43 % des Ganzen und lassen sich nicht packen).
 - Nicht in der Liste: `tal/ref/painted-valley/src/lib/frame.js` (per Import-Map auf `tal/src/pv/frame.js` umgeleitet),
@@ -176,6 +176,22 @@ Neue Werkzeuge: `tal/tools/w6_pruef.py`, `tal/tools/w6_veroeffentlichung.py`; an
   „Grafik“ klingen ähnlich; im Querformat steht „✨ Grafik“ jetzt allein in der letzten Zeile (vorher neben „Bild“), der
   klebende „Fertig ✓“-Knopf und der Bau-Hinweis überdecken beim Bildlauf kurz den unteren Rand.
 
+## Belege (6) Tests
+
+| Test | Ergebnis |
+|---|---|
+| Node `bash tests/node/run.sh` (Endstand) | **95 von 95** (80 bisherige + 15 neue), 15 s |
+| `tests/node/test_welt_wahl.mjs` (neu) | 15 von 15 |
+| `tests/smoke.py` (alte Wiese über `tests/testwelt.py`, Pixel-7-Fenster, SwiftShader) | Titel → Profil → Karte → 1-1 → gewonnen (2 Sterne) → Ergebnis, `errors []` (`tal/notes/w6_smoke.log`) |
+| `tal/tools/spiel_rauch.py titel profil welten werkstatt ohne` (Tal OHNE Schalter: `?nosw&bild&q=handy&skala=0.5&dichte=0.05&ringe=knapp&baeume=0`) | **8 von 9 OK** (`tal/notes/w6_rauch.log`): Welt-Wahl `tal`/`standard`, bereit nach 80 s; Menü im Bau bedienbar (Tipp auf den Titel nach 14 s → `newprofile`); profil OK; 1-1 Wiese 12:30 (684 s), 2-1 Sonnenblumen 13:30 (640 s), 3-1 Teich 15:30 (366 s), 4-1 Kirsch 19:00 (297 s), 5-1 Abend 20:20 (675 s) je gestartet, erstes Ziel, gewonnen, Ergebnis-Karte, zurück zur Karte, 0 Fehler; Werkstatt OK; `ohne` = alte Wiese mit `welt=alt`, kein Tal-Modul, 1-1 gewonnen, Ergebnis-Karte, 0 Fehler. **titel FEHLER**: der Ladebalken fiel beim Wechsel Klänge → Tal einmal von 71 auf 68 % (W5-Verhalten); behoben in `world_tal.js` (Balken springt nie zurück), Nachprüfung siehe unten |
+| `spiel_rauch.py titel` nach der Korrektur | **OK** (`tal/notes/w6_rauch_titel.log`): Welt-Wahl `tal`/`standard`, Tipp im Bau nach 12 s → `newprofile`, 12 Balkenwerte 5 → 100 % ohne Rücksprung, 0 Fehler |
+| volle Python-Browser-Suite `tests/run_all.sh` | nicht gestartet (Auftrag: läuft später gesondert) |
+
+`tests/util.py` und `tests/perf_gate.py` hängen über `tests/testwelt.py` an jede Spiel-Adresse ohne `welt=` ein `welt=alt`
+(`Page.goto` eingehängt), damit die Browser-Tests der alten Wiese weiter die alte Wiese prüfen; kein Test einzeln geändert.
+`tal/tools/spiel_rauch.py`: Tal ohne Schalter, Schritt „titel“ prüft Welt-Wahl, Menü im Bau, Balken ohne Rücksprung bis
+„bereit“ (mit `w5menue=0` in `Q` die alte Startsperre); `ohne` = alte Wiese mit `welt=alt`.
+
 ## Belege (5) Version und Texte
 
 - `js/main.js` `VERSION = '4.0.0'` (Testbrowser: `__game.version` 4.0.0), Fußzeile der Einstellungen „Schmetterlingswiese 4.0“
@@ -191,6 +207,23 @@ Neue Werkzeuge: `tal/tools/w6_pruef.py`, `tal/tools/w6_veroeffentlichung.py`; an
   `tal/src/vendor/BufferGeometryUtils.js`).
 - Danksagung im Spiel: einzige Info-Stelle ist die Fußzeile der Einstellungen; dort im Tal die Zeile „🏞️ Gemaltes Tal:
   „Painted Valley“ von Patch (Code MIT, Bilder CC0) · Bodenbilder: ambientCG (CC0)“ (Foto `r3_einst/…_einstellungen_unten.jpg`).
+
+## Offene Punkte (nicht belegt)
+
+- **Am echten Handy nichts geprüft:** Umstieg einer installierten App von 3.3.0 (nur im Testbrowser nachgestellt), Tempo
+  und Speicher des ersten Starts, Absturz-Schutz unter echtem Speichermangel, Geräteprüfung auf einem Gerät ohne WebGL2 bzw.
+  ohne Half-Float-Ziele (nur über den Test-Hebel), Verhalten in Firefox/Safari.
+- Ein Gerät mit reinem Software-WebGL (gesperrte Grafikkarte) bekäme das Tal (wie der Testbrowser: 1–3 min bis „bereit“,
+  Menüs bedienbar). Eine Prüfung mit `failIfMajorPerformanceCaveat` könnte solche Geräte in die alte Wiese schicken – nicht
+  gebaut, weil dann auch jeder Testbrowser ohne Grafikkarte die alte Wiese bekäme (bräuchte einen Test-Schalter).
+- Verlorener WebGL-Kontext NACH „bereit“ (z. B. App lange im Hintergrund) löst keinen Rückfall aus (würde ein spielendes
+  Kind aus der Mission werfen); ob three/Painted Valley sich davon erholen, ist nicht geprüft.
+- Ein Tal, das sehr langsam, aber stetig baut (kein Abschnitt länger als 240 s), wird nicht abgebrochen.
+- Zwei gleichzeitig ladende Tabs desselben Spiels zählen füreinander als „unvollendet“ (Rand, nicht behandelt).
+- Bildprüfer-Hinweise zu W5-Wortlaut („Voll“, „Bild“ neben „Grafik“) und zur Einstellungs-Karte im Querformat, siehe (4).
+- `.nojekyll`, Aufräumen von `tal/fotos/` und absoluten Pfaden: Vorschläge in (7), nicht umgesetzt.
+- Die Fotos des Rauchtests (`tal/fotos/w6/rauch/`, `rauch_titel/`) liegen nur lokal (nicht eingecheckt, vgl. (7)).
+- Mac-Läufe: 4 von 5 verbraucht (3 × `abgebrochen_speicher` mit Teilergebnis, 1 × ok).
 
 ## (7) Veröffentlichungs-Prüfung
 

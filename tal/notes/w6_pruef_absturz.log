@@ -1,0 +1,5 @@
+22:45:42 +     0s === w6_pruef absturz Port 8793 ALT ../w6-main33
+22:45:50 +     8s   Absturz 1 Renderer [418206] Merker vorher {"b":"3453e2ddb1","t":[1796507143723]} crash-Ereignis True
+22:46:06 +    24s   Absturz 2 Renderer [418513] Merker vorher {"b":"3453e2ddb1","t":[1796507143723,1796507160338]} crash-Ereignis True
+22:46:25 +    43s SCHRITT 2c zweimal abgestürzt → alte Wiese OK {"abgestuerzt": [1, 2], "zustand": {"url": "?nosw&q=handy&skala=0.5&dichte=0.05&ringe=knapp&baeume=0", "welt": "alt", "grund": "rueckfall:absturz", "rueck": null, "nachRueckfall": true, "kannTal": true, "build": "3453e2ddb1", "app": true, "frames": 5, "screen": "title", "tal": null, "knopf": "🏞️ Gemaltes Tal nochmal versuchen", "version": "4.0.0", "ls": {"welt": null, "rueck": "{\"b\":\"3453e2ddb1\",\"g\":\"absturz\",\"t\":1796507173049}", "start": null}, "sw": null}}
+22:46:26 +    44s === fertig: 1 von 1 Schritten OK
