@@ -28,15 +28,14 @@ export function horizontIndizes(around = 1440, rings = 120) {
   return indices;
 }
 
-/** Landkarte der fernen Ebene (horizon.js farMap): Wald rot, Felder grün */
-export function farMapDaten(size = 1024) {
-  const data = new Uint8Array(size * size * 4);
+/** Zeilen from..to der Landkarte (horizon.js farMap) in data; Zeile j landet bei j - ab (ab = 0: ganzes Feld) */
+export function farMapZeilen(size, data, from, to, ab = 0) {
   const side = REACH * 2;
-  for (let j = 0; j < size; j++) {
+  for (let j = from; j < to; j++) {
     for (let i = 0; i < size; i++) {
       const x = ((i + 0.5) / size - 0.5) * side;
       const z = ((j + 0.5) / size - 0.5) * side;
-      const k = (i + j * size) * 4;
+      const k = (i + (j - ab) * size) * 4;
       data[k] = 255 * forestAt(x, z);
       data[k + 1] = 255 * fieldsAt(x, z);
       data[k + 3] = 255;
@@ -44,9 +43,17 @@ export function farMapDaten(size = 1024) {
   }
   return data;
 }
+/** Landkarte der fernen Ebene (horizon.js farMap): Wald rot, Felder grün */
+export function farMapDaten(size = 1024) {
+  return farMapZeilen(size, new Uint8Array(size * size * 4), 0, size);
+}
 
 /** Punkte, Normalen und Landkarte wie createHorizon(field, inner) */
 export function horizontDaten(inner = 512) {
+  return { ...horizontPunkte(inner), far: farMapDaten() };
+}
+/** nur Punkte und Normalen (ohne Landkarte) */
+export function horizontPunkte(inner = 512) {
   const around = 1440;
   const rings = 120;
   const edge = inner - 6;
@@ -76,5 +83,5 @@ export function horizontDaten(inner = 512) {
   geometry.setIndex(new THREE.BufferAttribute(horizontIndizes(around, rings), 1));
   geometry.computeVertexNormals();
   const normals = geometry.getAttribute('normal').array;
-  return { positions, normals, far: farMapDaten(), around, rings };
+  return { positions, normals, around, rings };
 }

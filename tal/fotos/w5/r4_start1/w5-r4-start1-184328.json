@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "id": "w5-r4-start1-184328",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "erst",
+   "vor": "{\"b\":17972,\"n\":20658,\"bw\":7818,\"bo\":1052,\"ba\":2165,\"hw\":33,\"sh\":2587,\"vw\":1564,\"hi\":1677,\"wk\":6912,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":7643,\"boden\":9191,\"horizont\":12330},\"t\":4,\"vb\":[581,117,169,244,169,229],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r4_start1/w5-r4-start1-184328_erst.jpg"
+  },
+  {
+   "name": "zweit_bau",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r4_start1/w5-r4-start1-184328_zweit_bau.jpg"
+  },
+  {
+   "name": "zweit",
+   "vor": "{\"b\":6849,\"n\":7960,\"bw\":860,\"bo\":872,\"ba\":1460,\"hw\":7,\"sh\":1054,\"vw\":936,\"hi\":724,\"wk\":0,\"c\":\"ttt\",\"l\":{\"ebene\":1825,\"boden\":1965,\"horizont\":4225},\"r\":{},\"t\":0,\"vb\":[222,143,69,191,202,33],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r4_start1/w5-r4-start1-184328_zweit.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   49,
+   0
+  ],
+  [
+   6.0,
+   1,
+   47,
+   608
+  ],
+  [
+   11.3,
+   1,
+   46,
+   562
+  ],
+  [
+   16.6,
+   1,
+   44,
+   642
+  ],
+  [
+   22.3,
+   1,
+   44,
+   593
+  ],
+  [
+   27.8,
+   1,
+   39,
+   515
+  ],
+  [
+   33.2,
+   1,
+   38,
+   608
+  ],
+  [
+   38.7,
+   1,
+   44,
+   747
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 27.5,
+ "info": {
+  "erst": "{\"b\":17972,\"n\":20658,\"bw\":7818,\"bo\":1052,\"ba\":2165,\"hw\":33,\"sh\":2587,\"vw\":1564,\"hi\":1677,\"wk\":6912,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":7643,\"boden\":9191,\"horizont\":12330},\"t\":4,\"vb\":[581,117,169,244,169,229],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+  "zweit": "{\"b\":6849,\"n\":7960,\"bw\":860,\"bo\":872,\"ba\":1460,\"hw\":7,\"sh\":1054,\"vw\":936,\"hi\":724,\"wk\":0,\"c\":\"ttt\",\"l\":{\"ebene\":1825,\"boden\":1965,\"horizont\":4225},\"r\":{},\"t\":0,\"vb\":[222,143,69,191,202,33],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+  "gemerkt": null
+ },
+ "dauer_s": 43.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 49,
+  "frei_mb": 2016,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.79,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

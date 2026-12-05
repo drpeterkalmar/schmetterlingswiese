@@ -1,0 +1,30 @@
+{
+ "id": "w5-start1",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
+ "bedingung": "window.__talKern&&__talKern.fertig===true&&window.__app&&__app.frames>2",
+ "warte_s": 70,
+ "abstand_ms": 200,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 1.5,
+ "handy": true,
+ "qualitaet": 0.7,
+ "quelle": "canvas",
+ "schritte": [
+  {
+   "name": "erst",
+   "vor": "(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})()"
+  },
+  {
+   "name": "zweit_bau",
+   "vor": "(sessionStorage.w5erst=(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})(),window.__alt=1,setTimeout(()=>location.reload(),30),1)",
+   "bedingung": "!window.__alt&&window.__talKern&&__talKern.fertig===true&&window.__app&&__app.frames>2",
+   "warte_s": 60
+  },
+  {
+   "name": "zweit",
+   "vor": "(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})()"
+  }
+ ],
+ "info": "({erst:sessionStorage.w5erst||null,zweit:(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})(),gemerkt:__talKern.timings.w5&&__talKern.timings.w5.gemerkt||null})"
+}

@@ -3,11 +3,12 @@
 // relativen Importpfaden, weil Module-Worker die Import-Map der Seite nicht kennen.
 // W5 (Startzeit): zwei weitere Aufgaben – 'groundRows' (ein Band Zeilen des Bodens, damit mehrere Arbeits-Threads den
 // Boden gleichzeitig lesen; dieselbe Rechnung wie bakeRows, nur in ein kleines Feld ab Zeile `from`) und 'horizont'
-// (Punkte, Normalen und Landkarte der fernen Ebene, sonst auf dem Haupt-Thread in createHorizon).
+// (Punkte, Normalen und Landkarte der fernen Ebene, sonst auf dem Haupt-Thread in createHorizon); dazu in Teilen
+// 'hzPunkte' (Punkte + Normalen) und 'farRows' (ein Band Zeilen der Landkarte) für die Aufgaben-Schlange in tal_w5.js.
 import { bakeRows } from '../../ref/painted-valley/src/lib/bake.js';
 import { heightAt, paint } from '../../ref/painted-valley/src/valley/world.js';
 import { paintFloor } from './floor_worker.js';
-import { horizontDaten } from './horizont_daten.js';
+import { horizontDaten, horizontPunkte, farMapZeilen } from './horizont_daten.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 /** wie bakeRows (lib/bake.js), aber Zeile j landet bei j - from (Feld nur für das eigene Band); x, z gleich gerechnet */
@@ -45,6 +46,13 @@ if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined' && s
   } else if (data.job === 'horizont') {
     const d = horizontDaten(data.inner);
     self.postMessage({ ...d, ms: performance.now() - t0 }, [d.positions.buffer, d.normals.buffer, d.far.buffer]);
+  } else if (data.job === 'hzPunkte') {
+    const d = horizontPunkte(data.inner);
+    self.postMessage({ ...d, ms: performance.now() - t0 }, [d.positions.buffer, d.normals.buffer]);
+  } else if (data.job === 'farRows') {
+    const { size, from, to } = data;
+    const far = farMapZeilen(size, new Uint8Array((to - from) * size * 4), from, to, from);
+    self.postMessage({ far, from, to, ms: performance.now() - t0 }, [far.buffer]);
   } else if (data.job === 'floor') {
     const pixels = paintFloor(data.size);
     self.postMessage({ pixels, ms: performance.now() - t0 }, [pixels.buffer]);
