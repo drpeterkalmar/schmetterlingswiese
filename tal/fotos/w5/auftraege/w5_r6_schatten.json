@@ -1,0 +1,38 @@
+{
+ "id": "w5-schatten",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
+ "bedingung": "window.__talKern&&__talKern.fertig===true&&window.__app&&__app.frames>2",
+ "warte_s": 70,
+ "abstand_ms": 400,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 1.5,
+ "handy": true,
+ "qualitaet": 0.9,
+ "quelle": "canvas",
+ "schritte": [
+  {
+   "name": "w5_start",
+   "vor": "(document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>'),window.W5h={log:[],\nstopp(){__game.freeze(true);__app.darst.bereit=false;return true},\nbilder(n){const f0=__app.frames;return new Promise(r=>{const c=()=>(__app.frames>=f0+n?r():setTimeout(c,20));c()})},\nasync gpu(n){__talKern.w5gpu(true);await W5h.bilder(4);__talKern.gpu.werte.length=0;await W5h.bilder(n);const w=__talKern.gpu.werte.slice().sort((a,b)=>a-b);__talKern.w5gpu(false);return w.length?+w[w.length>>1].toFixed(2):null},\nasync messe(tag,gpu){const K=__talKern,T=await import('./js/world/terrain.js'),p=__app.player.pos,s=K.U3.uTalSchatten.value[0];\nconst o={tag,c:K.proBild.calls,t:K.proBild.tris,b:K.baumStat.gezeichnet,hh:+(p.y-T.height(p.x,p.z)).toFixed(2),sr:+s.z.toFixed(2),sd:+s.w.toFixed(3),sicht:K.baumStat.an,sch:K.W5.schattenAn};\nif(gpu)o.g=await W5h.gpu(24);W5h.log.push(o);return JSON.stringify(o)},\nasync tief(h){const pl=__app.player,T=await import('./js/world/terrain.js'),c=__app.camera,d=c.getWorldDirection(c.position.clone());\n__game.freeze(false);const v=pl.pos.clone();v.y=T.height(v.x,v.z)+h;pl.reset(v,Math.atan2(d.x,d.z));const t0=__app.t;\nawait new Promise(r=>{const k=()=>(__app.t>t0+1.0?r():setTimeout(k,20));k()});W5h.stopp();await W5h.bilder(3);return 1}},1,__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile()),__game.start('1-1','leicht'),(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})())",
+   "bedingung": "__game.state().level==='1-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W5h.stopp()",
+   "warte_s": 20
+  },
+  {
+   "name": "schatten_w3_start",
+   "vor": "(async()=>{const a=await W5h.messe('w5_start',1);__talKern.w5schatten(false);await W5h.bilder(3);return a})()"
+  },
+  {
+   "name": "sicht_aus_w5",
+   "vor": "(async()=>{const a=await W5h.messe('schatten_w3_start',0);__talKern.w5schatten(true);__talKern.w5sicht(false);await W5h.bilder(3);return a})()"
+  },
+  {
+   "name": "schatten_w5_tief",
+   "vor": "(async()=>{const a=await W5h.messe('sicht_aus_w5',1);__talKern.w5sicht(true);await W5h.tief(0.8);__talKern.w5schatten(true);await W5h.bilder(3);return a})()"
+  },
+  {
+   "name": "schatten_w3_tief",
+   "vor": "(async()=>{const a=await W5h.messe('schatten_w5_tief',0);__talKern.w5schatten(false);await W5h.bilder(3);return a})()"
+  }
+ ],
+ "info": "(async()=>{await W5h.messe('schatten_w3_tief',0);return {log:W5h.log,erst:(()=>{const K=__talKern,t=K.timings,w=t.w5||{},c=w.cache||{};const g=__app.renderer.r.getContext();return JSON.stringify({b:t.bereitMs,n:t.bereitSeitNavigation,bw:t.bodenWarten,bo:t.boden,ba:t.bau,hw:t.himmelWarten,sh:t.shader,vw:t.vorwaermen,hi:t.himmelMs,wk:t.bodenWorkerMs,c:Object.values(c).map(x=>x[0]).join(''),l:w.ladeMs,r:w.rechneMs,t:w.teile,vb:t.w5vorwaermBilder,hc:navigator.hardwareConcurrency,tq:!!g.getExtension('EXT_disjoint_timer_query_webgl2'),f:(window.__errors||[]).length+K.fehler.length,st:K.stufe})})()}})()"
+}

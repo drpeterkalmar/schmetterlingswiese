@@ -56,7 +56,22 @@ HELFER = """window.W5t = {
     }
     cam.quaternion.copy(q0); cam.updateMatrixWorld();
     __talKern.w5sicht(true);
-    return { out, fotos, alle: __talKern.baumStat.alle };
+    return { out, fotos, alle: __talKern.baumStat.alle, horizont: __talKern.horizontStat && __talKern.horizontStat() };
+  },
+  async schattenPaar(tag) { // Schatten W5 gegen W3 im selben eingefrorenen Bild (Sichtprüfung an)
+    const T = await import('./js/world/terrain.js'), p = __app.player.pos, s = __talKern.U3.uTalSchatten.value[0];
+    __talKern.w5schatten(true); await W5t.bilder(2); const a = W5t.lese(), r5 = [+s.z.toFixed(2), +s.w.toFixed(3)];
+    const f5 = __app.renderer.r.domElement.toDataURL('image/png');
+    __talKern.w5schatten(false); await W5t.bilder(2); const b = W5t.lese(), r3 = [+s.z.toFixed(2), +s.w.toFixed(3)];
+    const f3 = __app.renderer.r.domElement.toDataURL('image/png');
+    __talKern.w5schatten(true); await W5t.bilder(1);
+    return { tag, hh: +(p.y - T.height(p.x, p.z)).toFixed(2), w5: r5, w3: r3, diff: W5t.diff(a, b), fotos: { w5: f5, w3: f3 } };
+  },
+  async tief(h) {
+    const pl = __app.player, T = await import('./js/world/terrain.js'), c = __app.camera, d = c.getWorldDirection(c.position.clone());
+    __game.freeze(false); __app.darst.bereit = true; const v = pl.pos.clone(); v.y = T.height(v.x, v.z) + h; pl.reset(v, Math.atan2(d.x, d.z)); const t0 = __app.t;
+    await new Promise((r) => { const k = () => (__app.t > t0 + 1.0 ? r() : setTimeout(k, 30)); k(); });
+    __game.freeze(true); __app.darst.bereit = false; await W5t.bilder(2); return 1;
   },
 };"""
 
@@ -97,7 +112,15 @@ def main(welten):
                    'diff_max_anteil': max(x['diff']['anteil'] for x in o), 'diff_max': max(x['diff']['max'] for x in o), 'blicke': o}
             zus['lage'] = lage
             erg[w] = zus
-            log(f'  {w}: Start aus {o[0]["aus"]} an {o[0]["an"]} Bäume {o[0]["baeume"]}/{r["alle"]} diff {o[0]["diff"]} Kontrolle {o[0]["kontrolle"]}')
+            if w == 'wiese' or os.environ.get('SCHATTEN_ALLE'):
+                for tag, h in (('start', None), ('tief', 0.8)):
+                    if h is not None: pg.evaluate(f"W5t.tief({h})")
+                    sp = pg.evaluate(f"W5t.schattenPaar('{tag}')")
+                    for name, d in sp.pop('fotos').items():
+                        with open(os.path.join(FOTOS, f'w5_schatten_{w}_{tag}_{name}.png'), 'wb') as f: f.write(base64.b64decode(d.split(',', 1)[1]))
+                    zus['schatten_' + tag] = sp
+                    log(f'  {w}: Schatten {tag}: {json.dumps(sp)}')
+            log(f'  {w}: Start aus {o[0]["aus"]} an {o[0]["an"]} Bäume {o[0]["baeume"]}/{r["alle"]} Horizont {r.get("horizont")} diff {o[0]["diff"]} Kontrolle {o[0]["kontrolle"]}')
             log(f'  {w}: Drehung Dreiecke aus {zus["tris_aus"]} an {zus["tris_an"]}, Aufrufe an {zus["calls_an"]}, größte Differenz Anteil {zus["diff_max_anteil"]} max {zus["diff_max"]} ({time.time() - t:.0f} s)')
         erg['fehler'] = fehler[:8]
         log('Seitenfehler:', len(fehler), json.dumps(fehler[:5], ensure_ascii=False))

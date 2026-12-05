@@ -149,6 +149,43 @@ test('Aufgaben-Schlange (ohne Arbeits-Threads: Haupt-Thread in Stücken) = Spend
   assert.deepEqual(Object.keys(alt.material.uniforms), Object.keys(neu.material.uniforms));
 });
 
+test('ferne Ebene nur im Bild: gleiche Dreiecke, und jedes Dreieck mit einer Ecke im Sichtkegel wird gezeichnet', { timeout: 120000 }, async () => {
+  const THREE = await import('three');
+  const { horizontPunkte } = await import('../../tal/src/pv/horizont_daten.js');
+  const { horizontIndizes } = await import('../../tal/src/pv/horizont_daten.js');
+  const { horizontSichtEinrichten, horizontSichtTest } = await import('../../tal/src/spiel/tal_w5.js');
+  const d = horizontPunkte(640);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(d.positions, 3));
+  g.setIndex(new THREE.BufferAttribute(horizontIndizes(d.around, d.rings), 1));
+  const alt = g.index.array.slice();
+  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial());
+  const stat = horizontSichtEinrichten(mesh);
+  const neu = g.index.array;
+  const tri = (arr) => { const out = []; for (let t = 0; t < arr.length; t += 3) out.push(arr[t] + ',' + arr[t + 1] + ',' + arr[t + 2]); return out.sort(); };
+  assert.deepEqual(tri(neu), tri(alt), 'dieselben Dreiecke (nur umsortiert)');
+  const pos = d.positions, cam = new THREE.PerspectiveCamera(62, 844 / 390, 0.12, 40000), fr = new THREE.Frustum(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  let geprueft = 0, gespart = 0;
+  for (const [ox, oz, oy] of [[0, 0, 30], [415, 38, 25], [-110, 110, 40], [260, -260, 20]]) {
+    for (let k = 0; k < 8; k++) {
+      cam.position.set(ox, oy, oz); cam.rotation.set(-0.15, (k / 8) * Math.PI * 2 + 0.2, 0, 'YXZ'); cam.updateMatrixWorld();
+      const bereiche = horizontSichtTest(cam);
+      m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(m);
+      const gezeichnet = (t) => bereiche.some(([a, b]) => t >= a && t < b);
+      let n = 0;
+      for (let t = 0; t < neu.length / 3; t++) {
+        let drin = false;
+        for (let c = 0; c < 3 && !drin; c++) { const i = neu[t * 3 + c]; v.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); drin = fr.containsPoint(v); }
+        if (drin) { geprueft++; assert.ok(gezeichnet(t), `Dreieck ${t} im Bild, aber nicht gezeichnet (Blick ${k}, Ort ${ox},${oz})`); }
+        if (!gezeichnet(t)) n++;
+      }
+      gespart += n / (neu.length / 3);
+    }
+  }
+  console.log(`# ferne Ebene: ${stat.dreiecke} Dreiecke, ${geprueft} Dreiecke im Bild geprüft, im Mittel ${(100 * gespart / 32).toFixed(0)} % nicht gezeichnet`);
+  assert.ok(gespart / 32 > 0.3, 'spart im Mittel mehr als 30 %');
+});
+
 test('Zwischenspeicher: Packen/Entpacken bitgleich, kaputter Eintrag erkannt', async () => {
   const { packe, entpacke, pruefsumme } = await import('../../tal/src/spiel/tal_w5.js');
   const f = new Float32Array(50000); for (let i = 0; i < f.length; i++) f[i] = Math.sin(i / 300) * 40 + i * 1e-4;
