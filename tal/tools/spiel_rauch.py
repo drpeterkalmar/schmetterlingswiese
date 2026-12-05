@@ -15,8 +15,8 @@
 # Aufruf – REGEL (Peter 05.12.2026: „Nur abkacken sollte der Server nicht dabei“; 7,7 GB RAM, kein Auslagerungsspeicher):
 # jeden Browser-Lauf NUR über browser_lauf.sh starten (Sperre, Speicherprüfung ≥ 1500 MB frei, Speicher-Käfig 1800 MB,
 # nice 19, Zeitlimit stecken darin; NICHT zusätzlich flock auf dieselbe Sperre legen – das blockiert sich selbst):
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 \
-#     /home/hermes/standby/skript-venv/bin/python tal/tools/spiel_rauch.py titel profil welt:wiese
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 \
+#     ~/standby/skript-venv/bin/python tal/tools/spiel_rauch.py titel profil welt:wiese
 # Rückgaben: 75 = nicht gestartet (zu wenig Speicher frei/belegt → ohne Browser weiterarbeiten, später erneut),
 # 137 = Speicher-Käfig überschritten (kleineres Fenster/Stufe handy/kleinere interne Auflösung, NICHT MAX_MB erhöhen),
 # 124 = Zeitlimit.

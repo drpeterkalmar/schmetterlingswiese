@@ -117,7 +117,7 @@ und legte einen Ring 2 m in den Boden (Node-Test rot) – ein Rückfall der Spie
 
 Peter 05.12.2026: „Nur abkacken sollte der Server nicht dabei“ (7,7 GB RAM, kein Auslagerungsspeicher; bei Speichermangel
 wäre das Hermes-Gateway ein Kandidat für den Kernel-Abschuss). Jeden Browser-Lauf nur so starten:
-`/home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh <sekunden> /home/hermes/standby/skript-venv/bin/python <skript> <argumente…>`
+`~/.hermes/profiles/fable/rogwait/browser_lauf.sh <sekunden> ~/standby/skript-venv/bin/python <skript> <argumente…>`
 (Sperre, Speicherprüfung ≥ 1500 MB frei, Speicher-Käfig 1800 MB, nice 19, Zeitlimit; kein zusätzliches `flock` auf
 dieselbe Sperre). Rückgaben: 75 = nicht gestartet → ohne Browser weiter, später erneut; 137 = Käfig überschritten →
 kleineres Fenster/Stufe handy/kleinere interne Auflösung (MAX_MB nicht erhöhen); 124 = Zeitlimit.

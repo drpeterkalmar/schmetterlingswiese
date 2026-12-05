@@ -41,7 +41,7 @@
     "sichtbar": "0"
    },
    "fehler": [],
-   "foto": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg"
+   "foto": "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg"
   },
   {
    "schritt": "profil",
@@ -96,8 +96,8 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_flug.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_ergebnis.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_flug.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_ergebnis.jpg"
    ]
   },
   {
@@ -147,8 +147,8 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_flug.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_ergebnis.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_flug.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_ergebnis.jpg"
    ]
   },
   {
@@ -198,8 +198,8 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_flug.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_ergebnis.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_flug.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_ergebnis.jpg"
    ]
   },
   {
@@ -249,8 +249,8 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_flug.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_ergebnis.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_flug.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_ergebnis.jpg"
    ]
   },
   {
@@ -282,23 +282,23 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_menue_spur.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_flug_spur.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_menue_spur.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_flug_spur.jpg"
    ]
   }
  ],
  "fotos": [
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_flug.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_ergebnis.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_flug.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_ergebnis.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_flug.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_ergebnis.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_flug.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_ergebnis.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_menue_spur.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_flug_spur.jpg"
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_flug.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_sonne_ergebnis.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_flug.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_teich_ergebnis.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_flug.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_kirsch_ergebnis.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_flug.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_abend_ergebnis.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_menue_spur.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_flug_spur.jpg"
  ],
  "info": {
   "calls": 132,

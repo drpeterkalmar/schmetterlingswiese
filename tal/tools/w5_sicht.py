@@ -6,7 +6,7 @@
 # (Bestimmtheit des Bildes, nur im Startblick). Dreiecke hängen nicht von der Grafikkarte ab; Fenster 844×390 wie am Mac.
 # Fotos des Startblicks aus/an je Welt (PNG aus dem Zeichenpuffer, ?bild).
 # Aufruf NUR über den Starter:
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 /home/hermes/standby/skript-venv/bin/python tal/tools/w5_sicht.py wiese sonne teich kirsch abend
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 ~/standby/skript-venv/bin/python tal/tools/w5_sicht.py wiese sonne teich kirsch abend
 # Umgebung: BASE, Q (Standard &q=handy&skala=0.5&tonlos&bild), N (Blicke je Welt, Standard 12), LOG, FOTOS
 import base64, json, os, sys, time
 from playwright.sync_api import sync_playwright

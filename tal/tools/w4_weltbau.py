@@ -3,7 +3,7 @@
 # und einmal mit W4 an starten, die Welt jeweils neu bauen lassen (__app.world.def = null) und __talKern.weltBau (letzter
 # Eintrag) sowie bauZahl und Seitenfehler protokollieren. Absolute Zeiten gelten nur für SwiftShader; verglichen wird
 # vorher/nachher in derselben Sitzung. Aufruf NUR über browser_lauf.sh (Speicher-Käfig):
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 1500 /home/hermes/standby/skript-venv/bin/python tal/tools/w4_weltbau.py
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 1500 ~/standby/skript-venv/bin/python tal/tools/w4_weltbau.py
 import json, time
 from playwright.sync_api import sync_playwright
 

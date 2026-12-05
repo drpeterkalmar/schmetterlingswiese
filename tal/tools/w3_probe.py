@@ -3,7 +3,7 @@
 # Mac-Auftrag (tal/tools/w3_auftrag.py, Motiv wiese_ziel), eingefroren, Canvas-Fotos mit W3 an und aus in DERSELBEN
 # Sitzung, dazu Zahlen: geänderte Pixel (gesamt, unter der Figur), Klassen der Materialien, Schatten-Uniforms, Fehler.
 # Aufruf NUR über den Starter (Speicher-Käfig, Sperre):
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 900 /home/hermes/standby/skript-venv/bin/python tal/tools/w3_probe.py
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 900 ~/standby/skript-venv/bin/python tal/tools/w3_probe.py
 # Umgebung: BASE (http://127.0.0.1:8792/), Q (Zusatz), OUT (Ordner), MISSION (1-2), LOG
 import base64, io, json, os, sys, time
 from playwright.sync_api import sync_playwright

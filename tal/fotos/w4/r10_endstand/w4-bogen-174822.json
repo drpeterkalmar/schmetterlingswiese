@@ -9,7 +9,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start.jpg"
   },
   {
    "name": "wiese_start_aus",
@@ -17,7 +17,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start_aus.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start_aus.jpg"
   },
   {
    "name": "sonne_start",
@@ -25,7 +25,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_sonne_start.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_sonne_start.jpg"
   },
   {
    "name": "teich_start",
@@ -33,7 +33,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_teich_start.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_teich_start.jpg"
   },
   {
    "name": "kirsch_start",
@@ -41,7 +41,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_kirsch_start.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_kirsch_start.jpg"
   },
   {
    "name": "abend_start",
@@ -49,7 +49,7 @@
    "breite": 1266,
    "hoehe": 585,
    "quelle": "canvas",
-   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_abend_start.jpg"
+   "datei": "~/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_abend_start.jpg"
   }
  ],
  "druck_verlauf": [

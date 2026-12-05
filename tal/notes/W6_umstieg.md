@@ -309,7 +309,7 @@ python3 tools/update_sw.py                            # „sw.js Version <K> 91 
 git diff --exit-code -- sw.js js/build.js index.html  # keine Änderung erwartet (sonst committen, pushen, Schritt 1 neu)
 cat js/build.js; grep -o 'wiese-build" content="[0-9a-f]*' index.html   # dieselbe Kennung <K>
 python3 tools/load_size.py                            # 92 Einträge, ≈ 3 962 KB roh / 2 539 KB gzip
-bash tests/node/run.sh                                # 94 von 94
+bash tests/node/run.sh                                # 95 von 95
 python3 -c "import re,os; f=re.findall(r\"^  '([^']+)'\",open('sw.js').read(),re.M); print(len(f),'Einträge, fehlen:',[x for x in f if x!='./' and not os.path.isfile(x)])"
 git ls-files '*.md' '*.html' | xargs grep -l -e '{''{' -e '{''%'   # leer erwartet: Jekyll (kein .nojekyll) bräche sonst den Pages-Bau ab
 

@@ -41,7 +41,7 @@
     "sichtbar": "0"
    },
    "fehler": [],
-   "foto": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg"
+   "foto": "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg"
   },
   {
    "schritt": "profil",
@@ -96,8 +96,8 @@
    },
    "fehler": [],
    "fotos": [
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
-    "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg"
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
+    "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg"
    ]
   },
   {
@@ -122,7 +122,7 @@
     "fehler": 0
    },
    "fehler": [],
-   "foto": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
+   "foto": "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
   },
   {
    "schritt": "ohne",
@@ -146,10 +146,10 @@
   }
  ],
  "fotos": [
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg",
-  "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_titel.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_flug.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_wiese_ergebnis.jpg",
+  "~/dev/schmetterlingswiese-tal/tal/fotos/w2/w2_werkstatt.jpg"
  ],
  "info": {
   "calls": 107,

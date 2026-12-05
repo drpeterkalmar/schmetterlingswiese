@@ -9,7 +9,7 @@
 #           Pause → Einstellungen → „🖼️ Bild“ → Voll → Neuladen zurück in die Einstellungen, Stufe mittel, eigener
 #           Schlüssel; zurück auf „Schön & flüssig“
 # Aufruf NUR über den Starter (Sperre, Speicher-Käfig, nice 19, Zeitlimit):
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 /home/hermes/standby/skript-venv/bin/python tal/tools/w5_start.py cache
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 ~/standby/skript-venv/bin/python tal/tools/w5_start.py cache
 # Umgebung: BASE (Standard http://127.0.0.1:8792/), Q (Hebel), LOG, W/H
 import json, os, sys, time
 from playwright.sync_api import sync_playwright

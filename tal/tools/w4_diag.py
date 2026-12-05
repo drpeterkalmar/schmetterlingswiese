@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # W4 Diagnose im Testbrowser (SwiftShader, nur ABLAUF/Zustand, kein Aussehen): Glühwürmchen (Ambient) und Ziel-Lichthöfe in
 # Mission 5-1 mit ?welt=tal. Aufruf NUR über browser_lauf.sh (Speicher-Käfig):
-#   /home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh 600 /home/hermes/standby/skript-venv/bin/python tal/tools/w4_diag.py [mission]
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 600 ~/standby/skript-venv/bin/python tal/tools/w4_diag.py [mission]
 import json, sys, time
 from playwright.sync_api import sync_playwright
 
