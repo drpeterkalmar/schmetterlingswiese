@@ -1,0 +1,268 @@
+{
+ "status": "ok",
+ "id": "w4-bogen-170957",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_wiese_start.jpg"
+  },
+  {
+   "name": "wiese_start_aus",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_wiese_start_aus.jpg"
+  },
+  {
+   "name": "sonne_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_sonne_start.jpg"
+  },
+  {
+   "name": "teich_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_teich_start.jpg"
+  },
+  {
+   "name": "kirsch_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_kirsch_start.jpg"
+  },
+  {
+   "name": "abend_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r9_bogen/w4-bogen-170957_abend_start.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   49,
+   0
+  ],
+  [
+   5.9,
+   1,
+   48,
+   568
+  ],
+  [
+   11.4,
+   1,
+   45,
+   517
+  ],
+  [
+   17.2,
+   1,
+   41,
+   442
+  ],
+  [
+   22.7,
+   1,
+   44,
+   568
+  ],
+  [
+   28.1,
+   1,
+   42,
+   509
+  ],
+  [
+   33.5,
+   1,
+   41,
+   514
+  ],
+  [
+   38.7,
+   1,
+   42,
+   472
+  ],
+  [
+   44.0,
+   1,
+   42,
+   458
+  ],
+  [
+   49.3,
+   1,
+   42,
+   459
+  ],
+  [
+   54.6,
+   1,
+   42,
+   468
+  ],
+  [
+   59.9,
+   1,
+   41,
+   477
+  ],
+  [
+   65.2,
+   1,
+   42,
+   475
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 29.8,
+ "info": {
+  "log": [
+   [
+    "wiese_start",
+    160,
+    6628903,
+    1,
+    0,
+    [
+     395,
+     96
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "wiese_start_aus",
+    160,
+    6628903,
+    0,
+    0,
+    [
+     395,
+     96
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "sonne_start",
+    177,
+    7029889,
+    1,
+    0,
+    [
+     93,
+     175
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ],
+   [
+    "teich_start",
+    211,
+    7129595,
+    1,
+    0,
+    [
+     557,
+     204
+    ],
+    [
+     961,
+     182
+    ],
+    [
+     -0.76,
+     -0.63
+    ]
+   ],
+   [
+    "kirsch_start",
+    161,
+    6705377,
+    1,
+    0,
+    [
+     3932,
+     282
+    ],
+    0,
+    [
+     0.81,
+     -0.57
+    ]
+   ],
+   [
+    "abend_start",
+    161,
+    6774099,
+    1,
+    [
+     560,
+     52
+    ],
+    [
+     407,
+     147
+    ],
+    [
+     1781,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ]
+  ],
+  "fehler": [],
+  "kern": {
+   "bereit": 20747,
+   "bau": "w83/0 w202/0 w148/0 s101/21 t102/30 k105/39 a83/25",
+   "bauZahl": 1,
+   "fehler": []
+  },
+  "zustand": null
+ },
+ "dauer_s": 67.8,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 49,
+  "frei_mb": 1974,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.26,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
