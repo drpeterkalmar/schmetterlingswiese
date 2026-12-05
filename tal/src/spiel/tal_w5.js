@@ -18,6 +18,7 @@ export const W5 = {
   teile: AN ? (Q.has('w5teile') ? Math.max(1, Math.min(8, Math.round(Number(Q.get('w5teile'))) || 1)) : 0) : 1, // 0 = nach Kernen
   horizont: AN && Q.get('w5horizont') !== '0',
   sicht: AN && Q.get('w5sicht') !== '0',
+  horizontSicht: AN && Q.get('w5hsicht') !== '0', // ferne Ebene nur im Bild (Teil der Sichtprüfung)
   menue: AN && Q.get('w5menue') !== '0',
   schatten: AN && Q.get('w5schatten') !== '0',
   auto: AN && Q.get('auto') !== '0' && !Q.has('dpr'),
@@ -497,9 +498,10 @@ function alleZeigen(b) {
 export function baumSicht(camera, an) {
   if (!baumListe) return;
   baumStat.an = !!an;
-  if (!an) { for (const b of baumListe) if (b.zuletzt !== b.n || b.sig !== -1 || b.mesh.count !== b.n) alleZeigen(b); baumStat.gezeichnet = baumStat.alle; return; }
+  if (!an) { for (const b of baumListe) if (b.zuletzt !== b.n || b.sig !== -1 || b.mesh.count !== b.n) alleZeigen(b); baumStat.gezeichnet = baumStat.alle; horizontSicht(false); return; }
   _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   _fr.setFromProjectionMatrix(_pm);
+  if (W5.horizontSicht) horizontSicht(true);
   let gez = 0, kop = 0;
   for (const b of baumListe) {
     const kg = b.kugeln;
@@ -522,6 +524,99 @@ export function baumSicht(camera, an) {
     b.zuletzt = k; b.sig = sig; kop++;
   }
   baumStat.gezeichnet = gez; baumStat.kopiert = kop;
+}
+
+// ---- (2b) ferne Ebene (Horizont, 345 600 Dreiecke, ein Mesh ohne Sichtprüfung): nur die Winkel-Abschnitte im Bild ----
+// Beim Bau werden die Dreiecke nach dem Winkel um die Ringmitte in S Abschnitte sortiert (innerhalb eines Abschnitts in der
+// alten Reihenfolge); je Abschnitt eine sichere Hülle aus 10 Punkten (innere Ecken, äußere Ecken, Scheitel der Tangenten am
+// äußeren Bogen; je unterste und oberste Höhe). Je Bild wird der kleinste zusammenhängende Winkelbereich gezeichnet, der alle
+// Abschnitte mit einem Punkt im Sichtkegel enthält (drawRange; läuft er über 0°, ein zweites Mesh mit denselben Puffern).
+// Die Dreiecke überlappen sich nicht (Höhenfeld, undurchsichtig, Tiefentest) – Reihenfolge ändert das Bild nicht (Pixeltest).
+let hz = null;
+export function horizontSichtEinrichten(mesh, S = 48) {
+  const g = mesh.geometry, pos = g.attributes.position.array, alt = g.index.array, nT = alt.length / 3;
+  const TAU = Math.PI * 2, d = TAU / S, sek = new Uint16Array(nT), anz = new Uint32Array(S + 1);
+  for (let t = 0; t < nT; t++) {
+    const a = alt[t * 3], b = alt[t * 3 + 1], c = alt[t * 3 + 2];
+    const x = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, z = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3;
+    const s = Math.min(S - 1, Math.floor(((Math.atan2(z, x) + Math.PI) / TAU) * S));
+    sek[t] = s; anz[s + 1]++;
+  }
+  for (let s = 0; s < S; s++) anz[s + 1] += anz[s];
+  const neu = new Uint32Array(alt.length), fuell = anz.slice(0, S);
+  const amin = new Float64Array(S).fill(Infinity), amax = new Float64Array(S).fill(-Infinity), rmin = new Float64Array(S).fill(Infinity), rmax = new Float64Array(S).fill(0), ymin = new Float64Array(S).fill(Infinity), ymax = new Float64Array(S).fill(-Infinity);
+  for (let t = 0; t < nT; t++) {
+    const s = sek[t], o = fuell[s]++ * 3, mitte = -Math.PI + (s + 0.5) * d;
+    for (let k = 0; k < 3; k++) {
+      const v = alt[t * 3 + k]; neu[o + k] = v;
+      const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+      let w = Math.atan2(z, x) - mitte; w -= TAU * Math.round(w / TAU); // Winkel relativ zur Mitte des Abschnitts
+      const r = Math.hypot(x, z);
+      if (w < amin[s]) amin[s] = w; if (w > amax[s]) amax[s] = w;
+      if (r < rmin[s]) rmin[s] = r; if (r > rmax[s]) rmax[s] = r;
+      if (y < ymin[s]) ymin[s] = y; if (y > ymax[s]) ymax[s] = y;
+    }
+  }
+  const huelle = new Float64Array(S * 30); // 10 Punkte × xyz
+  for (let s = 0; s < S; s++) {
+    const mitte = -Math.PI + (s + 0.5) * d, a0 = mitte + amin[s] - 1e-3, a1 = mitte + amax[s] + 1e-3, am = (a0 + a1) / 2;
+    const ri = rmin[s] * 0.999, ro = rmax[s] * 1.001, rs = ro / Math.cos(Math.min(1.2, (a1 - a0) / 2)); // Scheitel der Tangenten
+    const xz = [[ri, a0], [ri, a1], [ro, a0], [ro, a1], [rs, am]].map(([r, a]) => [r * Math.cos(a), r * Math.sin(a)]);
+    let k = s * 30;
+    for (const y of [ymin[s] - 1, ymax[s] + 1]) for (const [x, z] of xz) { huelle[k++] = x; huelle[k++] = y; huelle[k++] = z; }
+  }
+  g.setIndex(new THREE.BufferAttribute(neu, 1));
+  const g2 = new THREE.BufferGeometry();
+  for (const [n, at] of Object.entries(g.attributes)) g2.setAttribute(n, at);
+  g2.setIndex(g.index);
+  g2.boundingSphere = g.boundingSphere; g2.boundingBox = g.boundingBox;
+  const m2 = new THREE.Mesh(g2, mesh.material);
+  m2.frustumCulled = false; m2.name = 'horizont2'; m2.visible = false; m2.renderOrder = mesh.renderOrder;
+  mesh.parent && mesh.parent.add(m2);
+  hz = { mesh, m2, g, g2, S, off: anz, huelle, sicht: new Uint8Array(S), stat: { abschnitte: 0, dreiecke: nT, gezeichnet: nT } };
+  return hz.stat;
+}
+const _p = new THREE.Vector3();
+function horizontSicht(an) {
+  if (!hz) return;
+  const { g, g2, m2, S, off, huelle, sicht, stat } = hz;
+  if (!an) { g.setDrawRange(0, Infinity); m2.visible = false; hz.mesh.visible = true; stat.gezeichnet = stat.dreiecke; return; }
+  let n = 0;
+  for (let s = 0; s < S; s++) {
+    let drin = 1;
+    for (const pl of _fr.planes) { // alle 10 Punkte hinter einer Ebene → draußen
+      let alle = true;
+      for (let k = s * 30; k < s * 30 + 30; k += 3) { _p.set(huelle[k], huelle[k + 1], huelle[k + 2]); if (pl.distanceToPoint(_p) >= 0) { alle = false; break; } }
+      if (alle) { drin = 0; break; }
+    }
+    sicht[s] = drin; n += drin;
+  }
+  stat.abschnitte = n;
+  if (n === S) { g.setDrawRange(0, Infinity); m2.visible = false; hz.mesh.visible = true; stat.gezeichnet = stat.dreiecke; return; }
+  if (n === 0) { hz.mesh.visible = false; m2.visible = false; stat.gezeichnet = 0; return; }
+  // längste Lücke (im Kreis) finden; gezeichnet wird alles andere
+  let best = 0, bestStart = 0;
+  for (let s = 0; s < S; s++) {
+    if (sicht[s] || sicht[(s + S - 1) % S] === 0) continue; // Lücke beginnt hier
+    let l = 0; while (l < S && !sicht[(s + l) % S]) l++;
+    if (l > best) { best = l; bestStart = s; }
+  }
+  const s0 = (bestStart + best) % S, s1 = (bestStart + S - 1) % S; // sichtbarer Bereich s0 … s1 (im Kreis)
+  hz.mesh.visible = true;
+  if (s0 <= s1) { g.setDrawRange(off[s0] * 3, (off[s1 + 1] - off[s0]) * 3); m2.visible = false; stat.gezeichnet = off[s1 + 1] - off[s0]; }
+  else { g.setDrawRange(off[s0] * 3, (off[S] - off[s0]) * 3); g2.setDrawRange(0, off[s1 + 1] * 3); m2.visible = true; stat.gezeichnet = off[S] - off[s0] + off[s1 + 1]; }
+}
+export const horizontStat = () => (hz ? { ...hz.stat } : null);
+/** nur Tests (Node): Sichtkegel aus der Kamera, dann wie je Bild; Rückgabe: gezeichnete Bereiche [Anfang, Ende) in Dreiecken */
+export function horizontSichtTest(camera) {
+  camera.updateMatrixWorld(); _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
+  horizontSicht(true);
+  const r = [], { g, g2, m2, mesh } = hz;
+  if (!mesh.visible) return r;
+  const a = g.drawRange.start / 3, n = Math.min(g.drawRange.count, g.index.count) / 3;
+  r.push([a, a + n]);
+  if (m2.visible) r.push([g2.drawRange.start / 3, g2.drawRange.start / 3 + g2.drawRange.count / 3]);
+  return r;
 }
 
 // ---- GPU-Zeit je Bild (EXT_disjoint_timer_query_webgl2, falls vorhanden; nur auf Abruf: __talKern.w5gpu(true)) ----

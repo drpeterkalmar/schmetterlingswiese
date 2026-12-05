@@ -27,7 +27,7 @@ import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
 import { W3, U as U3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
 import { W4, U4, art as w4Art, stimmung, himmelPatch, baumPatch, figurNacht, blumenLichtSetzen, objekteAnwenden } from './tal_w4.js';
-import { W5, stufeW5, talDaten, horizontPunkte, farMapZeilen, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
+import { W5, stufeW5, talDaten, horizontPunkte, farMapZeilen, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, horizontSichtEinrichten, horizontStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
 import { createHorizonAus } from '../pv/horizon_w5.js';
 import { bakeRowsAb } from '../pv/bake.worker.js';
 
@@ -127,7 +127,7 @@ K.w4fein = (o) => { Object.assign(W4, o || {}); setHour(K.stunde); objekteAnwend
 Object.defineProperty(K, 'w4an', { get: () => W4.an, enumerable: true });
 K.W4 = W4; K.U4 = U4;
 // W5: Tempo und Start; ?w5=0 = Stand W4; zur Laufzeit __talKern.w5(an) (Bäume außerhalb des Bildes, Schatten der Figur)
-K.W5 = W5; K.stufeWoher = stufeWoher; K.baumStat = baumStat; K.U3 = U3;
+K.W5 = W5; K.stufeWoher = stufeWoher; K.baumStat = baumStat; K.U3 = U3; K.horizontStat = horizontStat;
 let sichtAn = W5.sicht;
 K.w5sicht = (an) => { sichtAn = !!an && W5.an; return sichtAn; };
 K.w5 = (an) => { K.w5sicht(an); W5.schattenAn = !!an && W5.schatten; const app = window.__app; if (app && app.player) proBild(app, app.focus || app.player.pos, K); return !!an; };
@@ -421,7 +421,7 @@ async function bau(renderer) {
   const horizont = daten ? createHorizonAus(field, await daten.horizont) : createHorizon(field, EXTENT / 2), see = createTarn(field, sky), steine = createStones(field).group;
   field.group.name = 'wiese'; sky.mesh.name = 'himmel'; horizont.name = 'horizont'; trees.group.name = 'baeume'; farWoods.group.name = 'ferne'; see.name = 'see'; steine.name = 'steine';
   scene.add(sky.mesh, horizont, trees.group, farWoods.group, see, steine);
-  if (W5.an) K.timings.w5baumMeshes = baumSichtEinrichten(trees); // W5 (2)
+  if (W5.an) { K.timings.w5baumMeshes = baumSichtEinrichten(trees); if (W5.horizontSicht) K.timings.w5horizont = horizontSichtEinrichten(horizont).dreiecke; } // W5 (2)
   if (S.flaum > 0) { const f = createFluff(field, S.flaum); f.name = 'flaum'; scene.add(f); }
   // nur Tests/Diagnose: ?baeume=0 blendet die Bäume des Tals aus (≈ 1 060 Bäume, 5,1 Mio. Dreiecke je Bild, ohne Sichtkegel-
   // Test, weil instanziert – im Testbrowser ohne Grafikkarte der größte Posten); Hindernisse im Spiel bleiben

@@ -48,7 +48,7 @@ def sicht():
         'id': 'w5-sicht', 'url': q, 'bedingung': FERTIG, 'warte_s': 70, 'abstand_ms': 400,
         'breite': 844, 'hoehe': 390, 'dpr': 1.5, 'handy': True, 'qualitaet': 0.9, 'quelle': 'canvas',
         'schritte': [
-            {'name': 'wiese_sicht_an', 'vor': "(document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>')," + HELFER[1:-1] + ",__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile()),__game.start('1-1','leicht'),1)",
+            {'name': 'wiese_sicht_an', 'vor': "(document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>')," + HELFER[1:-1] + ",__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile()),__game.start('1-1','leicht')," + ZEITEN + ")",
              'bedingung': start, 'warte_s': 20},
             {'name': 'wiese_sicht_aus', 'vor': "(async()=>{const a=await W5h.messe('sicht_an',1);__talKern.w5sicht(false);await W5h.bilder(3);return a})()"},
             {'name': 'schatten_w3_start', 'vor': "(async()=>{const a=await W5h.messe('sicht_aus',1);__talKern.w5sicht(true);__talKern.w5schatten(false);await W5h.bilder(3);return a})()"},
@@ -59,9 +59,25 @@ def sicht():
         'info': "(async()=>{await W5h.messe('schatten_w3_tief',0);return {log:W5h.log,erst:" + ZEITEN + "}})()",
     }
 
+def schatten():
+    """kurz (Speicherdruck am Mac): Schatten W5/W3 im Startblick, dann Bäume außerhalb des Bildes aus; GPU-Zeit je Zustand"""
+    a = sicht()
+    a['id'] = 'w5-schatten'
+    st = a['schritte']
+    a['schritte'] = [
+        dict(st[0], name='w5_start'),  # Sichtprüfung an, Schatten W5
+        {'name': 'schatten_w3_start', 'vor': "(async()=>{const a=await W5h.messe('w5_start',1);__talKern.w5schatten(false);await W5h.bilder(3);return a})()"},
+        {'name': 'sicht_aus_w5', 'vor': "(async()=>{const a=await W5h.messe('schatten_w3_start',0);__talKern.w5schatten(true);__talKern.w5sicht(false);await W5h.bilder(3);return a})()"},
+        {'name': 'schatten_w5_tief', 'vor': "(async()=>{const a=await W5h.messe('sicht_aus_w5',1);__talKern.w5sicht(true);await W5h.tief(0.8);__talKern.w5schatten(true);await W5h.bilder(3);return a})()"},
+        {'name': 'schatten_w3_tief', 'vor': "(async()=>{const a=await W5h.messe('schatten_w5_tief',0);__talKern.w5schatten(false);await W5h.bilder(3);return a})()"},
+    ]
+    return a
+
 if __name__ == '__main__':
     art = sys.argv[1] if len(sys.argv) > 1 else 'start'
     if art == 'start':
         print(json.dumps(start(sys.argv[2] if len(sys.argv) > 2 else '1'), ensure_ascii=False, indent=1))
+    elif art == 'schatten':
+        print(json.dumps(schatten(), ensure_ascii=False, indent=1))
     elif art == 'sicht':
         print(json.dumps(sicht(), ensure_ascii=False, indent=1))
