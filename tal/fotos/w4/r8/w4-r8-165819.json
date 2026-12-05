@@ -1,0 +1,83 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w4-r8-165819",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "sonne_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r8/w4-r8-165819_sonne_start_an.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   1.1,
+   1,
+   43,
+   2
+  ],
+  [
+   6.4,
+   1,
+   40,
+   369
+  ],
+  [
+   11.8,
+   1,
+   40,
+   488
+  ],
+  [
+   17.2,
+   1,
+   36,
+   446
+  ],
+  [
+   23.2,
+   1,
+   39,
+   557
+  ],
+  [
+   28.5,
+   1,
+   40,
+   605
+  ],
+  [
+   33.9,
+   1,
+   36,
+   470
+  ],
+  [
+   39.3,
+   2,
+   35,
+   477
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 32.9,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 40.0,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 43,
+  "frei_mb": 1723,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.94,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
