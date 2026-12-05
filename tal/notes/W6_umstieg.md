@@ -241,8 +241,8 @@ absolute Pfade, Notiz ohne Namen und ohne Liquid-Klammern):
 - Commit-Metadaten (nicht Pages, aber öffentlich im Repo, schon auf main): Autoren-Mail und Rechnernamen
   `hermes-standby`, `rog.local` – nur mit Verlaufsumschreibung änderbar → bleibt.
 
-**Baum:** `.nojekyll` fehlt (Pages baut mit Jekyll). Dateien mit `{{` liegen nur als `.py` im Baum (23 Testdateien und
-Werkzeuge, von Jekyll unverändert kopiert); in `.md`/`.html` keine `{{`/`{%` mehr (meine Notiz hatte eine Stelle, ersetzt) –
+**Baum:** `.nojekyll` fehlt (Pages baut mit Jekyll). Dateien mit zwei öffnenden geschweiften Klammern liegen nur als `.py` im Baum (23 Testdateien und
+Werkzeuge, von Jekyll unverändert kopiert); in `.md`/`.html` keine Liquid-Klammern (zwei geschweifte bzw. geschweift + Prozent) mehr (meine Notiz hatte eine Stelle, ersetzt) –
 Jekyll rendert auf Pages auch Markdown ohne Kopfzeilen (optional-front-matter) und bräche an einer kaputten Liquid-Stelle
 den ganzen Bau ab. Vorschlag: beim Live-Gang `.nojekyll` anlegen (die Seite braucht kein Jekyll) – nicht von mir angelegt.
 
