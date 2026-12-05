@@ -188,10 +188,12 @@ export function setHour(h) {
   const { sky, trees, field } = K;
   if (!sky) return;
   const t0 = performance.now();
-  const hh = Math.min(SUNSET, Math.max(12, h));
+  const a = w4Art(K.welt);
+  // W4 (5): Morgen = Sonnenhöhe/Farben einer späteren Spender-Stunde, Richtung gespiegelt (tal_w4.js morgenStimmung)
+  const hh = Math.min(SUNSET, Math.max(12, a === 'morgen' && !Q.has('stunde') ? W4.morgenStunde : h));
   // W4: Stimmung je Welt (Nacht) über dem Spender-Stand dieser Stunde. Die Wolken-Würfelkarte wird je Weltwechsel genau
   // EINMAL gemalt (Schlüssel Stunde + Stimmung), wie bisher bei jeder neuen Stunde; nie je Bild.
-  const a = w4Art(K.welt), sp = K.skyParts;
+  const sp = K.skyParts;
   if (sp) sp.drawn = hh; // sky.setHour malt dann nicht selbst
   sky.setHour(hh);
   const lichtDir = stimmung(K, a);

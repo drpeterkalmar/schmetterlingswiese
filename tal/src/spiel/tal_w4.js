@@ -10,6 +10,7 @@
 //  Die Wolken-Würfelkarte wird je Weltwechsel genau EINMAL gemalt (wie bisher bei jeder neuen Stunde), nie je Bild.
 import * as THREE from 'three';
 import { ORT } from './terrain_tal.js';
+import { HERO } from '../../ref/painted-valley/src/valley/world.js';
 
 const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const num = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
@@ -53,6 +54,10 @@ export const W4 = {
   rosaR: num('rosaR', 140), // Umkreis in m um den Spiel-Ursprung (Spielgrenze 108 m)
   blattK: num('blattK', 1.6), // Größe der fallenden Blütenblätter (Faktor)
   blattZahl: num('blattZahl', 2), // Anzahl der Blütenblätter (Faktor, höchstens 700)
+  // (5) Morgen (Welt wiese)
+  morgen: num('morgen', 1), // 1 = Morgenstimmung an
+  morgenStunde: num('morgenStunde', 17.4), // Spender-Stunde für Sonnenhöhe und Farben (≈ 29° hoch), Richtung gespiegelt
+  morgenDunst: num('morgenDunst', 1.8), // Dunst im Tal (Faktor auf den Wert der Stunde)
   // (3) Sonnenblumenfeld
   feldAbstand: num('feldAbstand', 1), // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
 };
@@ -76,7 +81,7 @@ export const U4 = {
 // Welche Stimmung je Welt (W4.an): null = Spender-Stunde unverändert
 export function art(welt) {
   if (!W4.an) return null;
-  return welt === 'abend' ? 'nacht' : welt === 'kirsch' ? 'kirsch' : null;
+  return welt === 'abend' ? 'nacht' : welt === 'kirsch' ? 'kirsch' : welt === 'wiese' && W4.morgen > 0 ? 'morgen' : null;
 }
 
 // ---- Himmel: Rest des Abendrots, Sterne, Mond (Patch des Himmels-Shaders, einmal beim Bau) -------------------------
@@ -176,6 +181,7 @@ export function stimmung(K, a) {
   U4.uTalNacht.value = 0; U4.uTalWolke.value = 1;
   if (K.frame) K.frame.grade = GRADE_AUS;
   U4.uTalRosa.value.set(ORT.x, ORT.z, W4.rosaR, a === 'kirsch' ? W4.rosa : 0);
+  if (a === 'morgen' && sky && field) return morgenStimmung(K);
   if (a !== 'nacht' || !sky || !field) return null;
   // Richtung des Sonnenuntergangs (waagrecht) aus dem Spender-Stand kurz vor Sonnenuntergang
   _g.set(sky.sunDir.x, sky.sunDir.z).normalize();
@@ -216,6 +222,28 @@ export function stimmung(K, a) {
   const b = W4.blau, l = W4.heben;
   if (K.frame) K.frame.grade = { sat: W4.saett, kon: W4.kontrast, tint: [1 - 0.13 * b, 1 - 0.03 * b, 1 + 0.23 * b], lift: [0.004 * l, 0.006 * l, 0.014 * l] };
   return sky.sunDir;
+}
+
+// ---- (5) Morgen: Sonne der gewählten Spender-Stunde (tief, warm), Richtung an der Talachse gespiegelt (Morgen- statt
+// Abendseite), frischere Farben (kühleres Himmelslicht, heller blauer Dunst), mehr Dunst im Tal. Wolken einmal neu gemalt.
+const MORGEN_C = { sun: new THREE.Color(), sky: new THREE.Color(), fog: new THREE.Color(), fogSun: new THREE.Color(), lit: new THREE.Color(), mid: new THREE.Color(), shade: new THREE.Color(), under: new THREE.Color() };
+function morgenStimmung(K) {
+  const { sky, field } = K;
+  const L = Math.hypot(HERO[0], HERO[1]) || 1, hx = HERO[0] / L, hz = HERO[1] / L;
+  const d = sky.sunDir, dot = d.x * hx + d.z * hz;
+  d.set(2 * dot * hx - d.x, d.y, 2 * dot * hz - d.z).normalize(); // gespiegelt an der Talachse
+  const u = field.uniforms;
+  field.setLight({
+    sunDir: d,
+    sunColor: MORGEN_C.sun.copy(u.uSunColor.value).lerp(_c.setRGB(2.8, 2.3, 1.7), 0.5),
+    skyColor: MORGEN_C.sky.copy(u.uSkyColor.value).lerp(_c.setRGB(0.3, 0.46, 0.8), 0.6),
+    fogColor: MORGEN_C.fog.copy(u.uFogColor.value).lerp(_c.setRGB(0.56, 0.7, 0.86), 0.6),
+    fogSunColor: MORGEN_C.fogSun.copy(u.uFogSunColor.value).lerp(_c.setRGB(1.15, 1.0, 0.8), 0.5),
+    fogDensity: u.uFogDensity.value * W4.morgenDunst,
+  });
+  sky.clouds.setLight({ sunDir: d, lit: MORGEN_C.lit.setRGB(1.4, 1.22, 1.0), mid: MORGEN_C.mid.setRGB(0.7, 0.72, 0.8), shade: MORGEN_C.shade.setRGB(0.38, 0.47, 0.66), under: MORGEN_C.under.setRGB(0.3, 0.4, 0.6), haze: MORGEN_C.fog });
+  sky.exposure = 1;
+  return d;
 }
 
 /** Blumen, Blütenteppiche und Bank: eigenes (in der Nacht gedämpftes) Licht statt des Figurenlichts. Die Toon-Materialien
