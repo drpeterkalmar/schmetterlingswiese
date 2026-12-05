@@ -53,11 +53,11 @@ function stufeWaehlen() {
   return finger ? 'handy' : 'mittel';
 }
 const stufe = stufeWaehlen();
-// Test-Hebel (W3, nur für Fotoläufe am Mac, dort bricht das Werkzeug bei Speicherdruck ab): ?tonlos → die Klänge werden nur
-// 0,25 s lang vorgerendert (ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben
+// Test-Hebel (W3, nur für Fotoläufe am Mac, dort bricht das Werkzeug bei Speicherdruck ab): ?tonlos → die Klänge werden
+// höchstens 3 s lang vorgerendert (kürzer bricht loopify in synth.js: Überblendung bis 2 s) (ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben
 // dem Bau des Tals). Ohne den Hebel unverändert; ohne ?welt=tal wird dieses Modul gar nicht geladen.
 if (Q.has('tonlos') && typeof window !== 'undefined' && typeof window.OfflineAudioContext === 'function') {
-  const O = window.OfflineAudioContext, kurz = (n, sr) => Math.max(1, Math.min(n, Math.ceil((sr || 44100) * 0.25)));
+  const O = window.OfflineAudioContext, kurz = (n, sr) => Math.max(1, Math.min(n, Math.ceil((sr || 44100) * 3)));
   const Kurz = function (a, len, sr) {
     return a && typeof a === 'object' ? new O({ ...a, length: kurz(a.length, a.sampleRate) }) : new O(a, kurz(len, sr), sr);
   };

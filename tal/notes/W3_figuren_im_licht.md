@@ -33,8 +33,8 @@ Rand der Figur und der Ziele (Tropfen mit Linie = dunkler Fleck).
 | 2 | 13:40 | `w3_alt.json` | Vergleich heutige Welt | abgebrochen (Speicherdruck Mac) nach 22 s, kein Bild |
 | 3 | 14:04 | `w3_tal_ab.json` | A/B in einer Sitzung (W3 an/aus) | abgebrochen (Speicherdruck Mac, Tal nach 44 s noch nicht bereit, eine Queue-Aufgabe lief am Mac), kein Bild |
 
-Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur 0,25 s
-lang vorgerendert – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
+Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur kurz
+lang vorgerendert (höchstens 3 s; 0,25 s brach `loopify` mit negativer Länge – Testbrowser, 2 Seitenfehler) – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
 des Tals; das Bild bleibt gleich. Aufträge kürzer (höchstens 6 Bilder, A/B in derselben Sitzung statt zweier Läufe).
 
 ## Was W3 ändert (alles nur mit `?welt=tal`; `?w3=0` = Stand W2)
