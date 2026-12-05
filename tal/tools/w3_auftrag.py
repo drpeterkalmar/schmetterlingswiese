@@ -56,7 +56,9 @@ def ziel_bed(level, d, h):
 
 def auftrag(variante, zusatz=""):
     tal = variante.startswith("tal")
-    q = "?welt=tal&q=handy&nosw&bild" if tal else "?nosw&bild"
+    # tonlos (Test-Hebel in tal_kern.js): Klänge nur 0,25 s vorgerendert – spart Speicher am Mac (Läufe 1–3 brachen wegen
+    # Speicherdruck ab); ändert nichts am Bild
+    q = "?welt=tal&q=handy&nosw&bild&tonlos" if tal else "?nosw&bild"
     if zusatz:
         q += "&" + zusatz
     bereit = ("window.__talKern&&__talKern.fertig===true&&window.__game&&window.__app&&__app.frames>2" if tal
