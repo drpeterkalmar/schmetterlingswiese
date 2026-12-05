@@ -1,0 +1,204 @@
+{
+ "status": "ok",
+ "id": "w3-tal_end-151341",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "tief_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_tief_an.jpg"
+  },
+  {
+   "name": "tief_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_tief_aus.jpg"
+  },
+  {
+   "name": "figur_nah_aus",
+   "vor": [
+    872,
+    271
+   ],
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_figur_nah_aus.jpg"
+  },
+  {
+   "name": "figur_nah_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_figur_nah_an.jpg"
+  },
+  {
+   "name": "tier_nah_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_tier_nah_an.jpg"
+  },
+  {
+   "name": "werkstatt_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r9_end/w3-tal_end-151341_werkstatt_an.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.5,
+   1,
+   54,
+   0
+  ],
+  [
+   5.8,
+   1,
+   51,
+   528
+  ],
+  [
+   11.3,
+   1,
+   49,
+   487
+  ],
+  [
+   17.1,
+   1,
+   46,
+   476
+  ],
+  [
+   22.7,
+   1,
+   43,
+   367
+  ],
+  [
+   28.3,
+   1,
+   44,
+   317
+  ],
+  [
+   33.6,
+   1,
+   40,
+   339
+  ],
+  [
+   39.0,
+   1,
+   42,
+   299
+  ],
+  [
+   44.4,
+   1,
+   41,
+   272
+  ],
+  [
+   49.7,
+   1,
+   52,
+   67
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 34.5,
+ "info": {
+  "log": [
+   {
+    "n": "wiese_ziel",
+    "figur": [
+     422,
+     234
+    ],
+    "ziel": [
+     422,
+     228
+    ],
+    "pos": [
+     27.34,
+     -0.21,
+     -5.23
+    ],
+    "k": {
+     "st": 12.5,
+     "w3": false
+    }
+   },
+   {
+    "n": "tier_nah",
+    "art": "capy",
+    "tier": [
+     738,
+     -89
+    ],
+    "pos": [
+     31.98,
+     -1.41,
+     -7.38
+    ],
+    "s": 1.03
+   },
+   {
+    "n": "tier",
+    "figur": [
+     304,
+     95
+    ],
+    "ziel": [
+     738,
+     -89
+    ],
+    "pos": [
+     27.34,
+     -0.21,
+     -5.23
+    ],
+    "k": {
+     "st": 12.5,
+     "w3": true
+    }
+   }
+  ],
+  "fehler": [],
+  "kern": {
+   "stunde": 12.5,
+   "welt": "wiese",
+   "bereitMs": 25969,
+   "fehler": [],
+   "w3": true
+  },
+  "frames": 232,
+  "zustand": "wardrobe"
+ },
+ "dauer_s": 50.9,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 55,
+  "frei_mb": 2190,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.71,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

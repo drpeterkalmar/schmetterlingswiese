@@ -9,6 +9,7 @@ Varianten:
   tal_ab   – Tal, A/B in EINER Sitzung (Schalter __talKern.w3(an)): wiese_ziel an/aus, figur_nah aus/an, abend_ziel an/aus
   tal_ab2  – Tal, A/B: tier_nah an/aus, werkstatt aus/an, teich an/aus (Mission 3-1)
   tal_ab3  – wie tal_ab, statt Abend Tiefflug 1 m (Schatten an der Figur) an/aus
+  tal_end  – Schlusslauf: Tiefflug an/aus, Figur nah aus/an, Tier nah, Werkstatt (Tal, W3 an)
   tal_guide – Tal, ganze Seite (Zielanzeige): Stern an/aus, Randpfeil aus/an (Figur 1,9 rad weggedreht), Abend-Stern an/aus
 Zusatz-Parameter (z. B. "w3=0") werden an die Adresse gehängt.
 
@@ -90,6 +91,30 @@ def auftrag(variante, zusatz=""):
             {"name": "tief_an", "vor": "(__talKern.w3(true),W3.weiter(),1)",
              "bedingung": "(window.__w3a||(window.__w3a=W3.vor(9,1.0)))&&__app.t>__t0+0.5&&W3.stopp()", "warte_s": 10},
             {"name": "tief_aus", "vor": "(__talKern.w3(false),1)"},
+        ]
+    if variante == "tal_end":
+        # Schlusslauf (Stand 1fb9a65): Tiefflug 1,2 m (Schatten neben der Figur im Spielbild) an/aus, Nahaufnahme an derselben
+        # Stelle aus/an, Tier nah und Werkstatt mit den Werten nach r8
+        aus = "(__talKern.w3(false),1)"
+        schritte = [
+            {"name": "tief_an", "vor": HELFER, "bedingung": ziel_bed("1-2", 9, 1.2), "warte_s": 20},
+            {"name": "tief_aus", "vor": aus},
+            {"name": "figur_nah_aus", "vor": NAH},
+            {"name": "figur_nah_an", "vor": "(__talKern.w3(true),1)"},
+            {"name": "tier_nah_an", "vor": "(" + TIER + ",1)"},
+            {"name": "werkstatt_an", "vor": "(W3.merk('tier'),W3.weiter(),__app.toShowcase('wardrobe'),__game.show('wardrobe'),window.__t1=__app.t,1)",
+             "bedingung": "__app.ui.current==='wardrobe'&&__app.t>__t1+1.2&&W3.stopp()", "warte_s": 8},
+        ]
+    if variante == "tal_end2":
+        # Schlusslauf 2 (nach r9: weicherer Schatten, Lichthof-Mindestgröße 0,09): Tiefflug, Wiese mit Ziel, Tier – je an/aus
+        aus = "(__talKern.w3(false),1)"
+        schritte = [
+            {"name": "tief_an", "vor": HELFER, "bedingung": ziel_bed("1-2", 9, 1.2), "warte_s": 20},
+            {"name": "tief_aus", "vor": aus},
+            {"name": "wiese_ziel_an", "vor": "(__talKern.w3(true),W3.weiter(),1)", "bedingung": ziel_bed("1-2", 16, 2.6), "warte_s": 10},
+            {"name": "wiese_ziel_aus", "vor": aus},
+            {"name": "tier_nah_an", "vor": "(__talKern.w3(true)," + TIER + ",1)"},
+            {"name": "tier_nah_aus", "vor": aus},
         ]
     if variante == "tal_ab2":
         aus = "(__talKern.w3(false),1)"
