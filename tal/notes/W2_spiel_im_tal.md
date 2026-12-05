@@ -175,3 +175,9 @@ Lauf zusätzlich `dichte=0.05&ringe=knapp&baeume=0` (sonst 2–3 s je Bild). Pro
 
 - **Startsperre belegt** (Lauf `tal/notes/rauch_sperre.log`, 12:12): Tipp auf den Titel 9 s nach dem Laden, Tal noch nicht
   fertig → Bildschirm bleibt `title`; nach dem Fertigwerden (bereit nach ≈ 200 s, Server stark belastet) Schritt `titel` OK.
+- **Lauf mit Bäumen des Tals** (`tal/notes/rauch_baeume.log`, `?q=handy&skala=0.5&dichte=0.05&ringe=knapp`, Bäume an):
+  Titel bereit nach 104 s, Startsperre wieder belegt; Mission 2-1 (Sonnenblumenfeld, 26 Tal-Bäume im Feld) gestartet,
+  erstes Ziel, **gewonnen**, 0 Fehler, 167 Draw-Calls / 6,05 Mio. Dreiecke je Bild. Die Ergebnis-Karte kam in 15 min nicht
+  (Sieger-Einlage bei 2–3 s je Bild in SwiftShader, Takt höchstens 3 Schritte je Bild → 1 s Spielzeit ≈ 1 min) – derselbe
+  Ablauf ohne Bäume lief in allen fünf Welten durch. Foto `tal/fotos/w2/mit_baeumen/w2_sonne_flug.jpg`, Bildprüfer: Bäume
+  stehen auf dem Boden, versperren nichts, Sonnenblumen am Boden, Ziel in vernünftiger Höhe, keine groben Fehler.
