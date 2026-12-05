@@ -14,29 +14,31 @@ html.welt-tal #guide .gm .gb { animation: gTalBob 2.6s ease-in-out infinite alte
 /* Lichthof hinter dem Punkt: wie der Lichthof der Ziele (Mitte hell, weich auslaufend), langsames Atmen */
 html.welt-tal #guide .gm .gb::before {
   left: 2%; top: 4%; width: 96%; height: 82%;
-  background: radial-gradient(circle, rgba(255, 252, 236, .9) 0, rgba(255, 238, 186, .55) 30%, rgba(255, 226, 150, .18) 55%, rgba(255, 226, 150, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 252, 236, .95) 0, rgba(255, 238, 186, .6) 32%, rgba(255, 226, 150, .22) 56%, rgba(255, 226, 150, 0) 72%);
   animation: gTalGlow 2.6s ease-in-out infinite alternate;
 }
-/* der Punkt: heller Kern, warmes Gold zum Rand, weicher dunkler Schein (Lesbarkeit auf hellem Himmel) statt Kontur */
+/* der Punkt: heller Kern, warmes Gold zum Rand, weicher dunkler Schein (Lesbarkeit auf hellem Himmel und Gras) statt
+   Kontur. r7 (Mac): mit 46 % Größe und schwachem Schein „zu klein, zu blass, ohne Kontur“ → größer, Schein kräftiger */
 html.welt-tal #guide .gm .gb::after {
-  content: ''; position: absolute; left: 27%; top: 21%; width: 46%; height: 46%; border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%, #fffef8 0, #fff6d6 28%, #ffe2a0 58%, #f2b860 100%);
-  box-shadow: 0 0 0 1.5px rgba(255, 246, 214, .55), 0 0 7px 2px rgba(96, 56, 16, .42), 0 0 16px 6px rgba(255, 232, 170, .55);
-  opacity: .94;
+  content: ''; position: absolute; left: 20%; top: 12%; width: 60%; height: 60%; border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fffef6 0, #fff3c8 30%, #ffd77e 62%, #eea444 100%);
+  box-shadow: 0 0 0 2px rgba(255, 248, 225, .75), 0 0 5px 3px rgba(92, 52, 12, .62), 0 0 18px 8px rgba(255, 226, 150, .6);
+  opacity: .97;
 }
 /* Spitze aufs Ziel: rund, cremegold, ohne dunkle Kontur (Strich in Füllfarbe rundet die Ecken) */
 html.welt-tal #guide .gm polygon.tip {
-  fill: #ffe7ad; stroke: #ffe7ad; stroke-width: 7; stroke-linejoin: round; opacity: .92;
-  filter: drop-shadow(0 0 2.5px rgba(96, 56, 16, .5));
+  fill: #ffd98a; stroke: #ffd98a; stroke-width: 9; stroke-linejoin: round; opacity: .97;
+  filter: drop-shadow(0 0 2px rgba(92, 52, 12, .85)) drop-shadow(0 0 5px rgba(92, 52, 12, .4));
 }
 
 /* ---- Randpfeil: runde, cremegoldene Winkel mit weichem Schein, sanfteres Hinausschieben ---- */
 html.welt-tal #guide .ge .gc { animation: gTalNudge 1.8s ease-in-out infinite; }
+/* r7 (Mac): Creme ohne sichtbaren Schein ging auf hellem Gras „fast unter“ → wärmeres Gold, dunkler weicher Schein */
 html.welt-tal #guide .ge polygon {
-  fill: #ffeab6; stroke: #ffeab6; stroke-width: 9; stroke-linejoin: round; opacity: .93;
+  fill: #ffd98a; stroke: #ffd98a; stroke-width: 10; stroke-linejoin: round; opacity: .97;
 }
-html.welt-tal #guide .ge .gh { opacity: .5; }
-html.welt-tal #guide .ge svg { filter: drop-shadow(0 0 3px rgba(96, 56, 16, .55)) drop-shadow(0 0 9px rgba(255, 234, 170, .7)); }
+html.welt-tal #guide .ge .gh { opacity: .62; }
+html.welt-tal #guide .ge svg { filter: drop-shadow(0 0 2px rgba(92, 52, 12, .9)) drop-shadow(0 0 6px rgba(92, 52, 12, .45)) drop-shadow(0 0 12px rgba(255, 230, 160, .75)); }
 html.welt-tal #guide .ge.l svg { transform: scaleX(-1); }
 html.welt-tal #guide .ge .gc::before {
   inset: -6%;
