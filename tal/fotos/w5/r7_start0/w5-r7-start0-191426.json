@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "id": "w5-r7-start0-191426",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "erst",
+   "vor": "{\"b\":15715,\"n\":19866,\"bw\":7753,\"bo\":630,\"ba\":3464,\"hw\":60,\"sh\":1258,\"vw\":1020,\"hi\":1362,\"wk\":7272,\"c\":\"\",\"s\":null,\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r7_start0/w5-r7-start0-191426_erst.jpg"
+  },
+  {
+   "name": "zweit_bau",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r7_start0/w5-r7-start0-191426_zweit_bau.jpg"
+  },
+  {
+   "name": "zweit",
+   "vor": "{\"b\":11769,\"n\":12256,\"bw\":4941,\"bo\":576,\"ba\":3423,\"hw\":42,\"sh\":664,\"vw\":1298,\"hi\":981,\"wk\":4396,\"c\":\"\",\"s\":null,\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r7_start0/w5-r7-start0-191426_zweit.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.5,
+   1,
+   48,
+   2
+  ],
+  [
+   5.8,
+   1,
+   44,
+   648
+  ],
+  [
+   11.4,
+   1,
+   45,
+   641
+  ],
+  [
+   16.7,
+   1,
+   42,
+   772
+  ],
+  [
+   22.1,
+   1,
+   44,
+   827
+  ],
+  [
+   27.4,
+   1,
+   41,
+   854
+  ],
+  [
+   32.7,
+   1,
+   38,
+   711
+  ],
+  [
+   38.0,
+   1,
+   39,
+   772
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 26.0,
+ "info": {
+  "erst": "{\"b\":15715,\"n\":19866,\"bw\":7753,\"bo\":630,\"ba\":3464,\"hw\":60,\"sh\":1258,\"vw\":1020,\"hi\":1362,\"wk\":7272,\"c\":\"\",\"s\":null,\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+  "zweit": "{\"b\":11769,\"n\":12256,\"bw\":4941,\"bo\":576,\"ba\":3423,\"hw\":42,\"sh\":664,\"vw\":1298,\"hi\":981,\"wk\":4396,\"c\":\"\",\"s\":null,\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+  "gemerkt": null
+ },
+ "dauer_s": 41.1,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 48,
+  "frei_mb": 1905,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.75,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

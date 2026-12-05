@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "id": "w5-r8-schatten2-192046",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "w5_start",
+   "bedingung_zuletzt": "False",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r8_schatten2/w5-r8-schatten2-192046_w5_start.jpg"
+  },
+  {
+   "name": "schatten_w3_start",
+   "vor_fehler": "JS: ReferenceError: W5h is not defined\n    at <anonymous>:1:20\n    at <anonymous>:1:108",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r8_schatten2/w5-r8-schatten2-192046_schatten_w3_start.jpg"
+  },
+  {
+   "name": "schatten_w5_tief",
+   "vor_fehler": "JS: ReferenceError: W5h is not defined\n    at <anonymous>:1:20\n    at <anonymous>:1:163",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r8_schatten2/w5-r8-schatten2-192046_schatten_w5_tief.jpg"
+  },
+  {
+   "name": "schatten_w3_tief",
+   "vor_fehler": "JS: ReferenceError: W5h is not defined\n    at <anonymous>:1:20\n    at <anonymous>:1:116",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r8_schatten2/w5-r8-schatten2-192046_schatten_w3_tief.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   49,
+   0
+  ],
+  [
+   5.9,
+   1,
+   47,
+   855
+  ],
+  [
+   11.2,
+   1,
+   44,
+   744
+  ],
+  [
+   16.8,
+   1,
+   44,
+   866
+  ],
+  [
+   22.4,
+   1,
+   44,
+   876
+  ],
+  [
+   27.7,
+   1,
+   39,
+   764
+  ],
+  [
+   32.9,
+   1,
+   40,
+   811
+  ],
+  [
+   38.3,
+   1,
+   41,
+   751
+  ],
+  [
+   43.6,
+   1,
+   40,
+   598
+  ],
+  [
+   49.1,
+   1,
+   48,
+   0
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 26.2,
+ "info_fehler": "JS: ReferenceError: W5h is not defined\n    at <anonymous>:1:12\n    at <anonymous>:1:697",
+ "dauer_s": 49.8,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 49,
+  "frei_mb": 2012,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.62,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
