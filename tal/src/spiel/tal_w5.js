@@ -34,6 +34,16 @@ const zahl = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q
 // wächst stärker (0,3 → 0,4), und der Versatz von der Sonne weg (W3: bis 1,6 m, schob den Schatten bei Gegenlicht zur Kamera
 // und aus dem Bild) schwindet zwischen 1,5 und 3,5 m Höhe auf 0 – der Schatten liegt dann unter der Figur.
 export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.4), rMax: zahl('w5schattenRMax', 3.6), dMin: zahl('w5schattenDMin', 0.45), versatzBis: zahl('w5schattenVersatz', 2) };
+// Runde 3 (Mac-Lauf 9, Bildprüfer 2/10: „kein klar erkennbarer Schatten“): der Punkt unter der Figur liegt in Flughöhe
+// am UNTEREN BILDRAND (Kamera 6 m hinter und 1,2 m über der Figur, Neigung −8,7°, halber Bildwinkel ≈ 31°). Über `ab`
+// rückt der Schatten deshalb in Blickrichtung der Kamera vor (k × (hh − ab), höchstens vorneMax) – wie bei Sonne im Rücken;
+// auf dem Bildschirm liegt er dann unter der Figur, und sein Abstand zu ihr zeigt die Höhe. Unter `ab` unverändert (W3).
+SCHATTEN.vorne = zahl('w5schattenVorne', 1.3); SCHATTEN.vorneMax = zahl('w5schattenVorneMax', 3.5);
+/** Meter, um die der Figurenschatten in Blickrichtung der Kamera vorrückt (0 bis zur Höhe `ab`) */
+export function schattenVorne(hh, an) {
+  if (!an || hh <= SCHATTEN.ab || !(SCHATTEN.vorne > 0)) return 0;
+  return Math.min(SCHATTEN.vorneMax, SCHATTEN.vorne * (hh - SCHATTEN.ab));
+}
 /** Anteil des W3-Versatzes von der Sonne weg in der Höhe hh (1 bis `ab`, dann linear auf 0 über versatzBis Meter) */
 export function schattenVersatz(hh, an) {
   if (!an || hh <= SCHATTEN.ab || !(SCHATTEN.versatzBis > 0)) return 1;

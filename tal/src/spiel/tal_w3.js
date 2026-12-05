@@ -12,7 +12,7 @@
 //  4. Kleine Mitbewohner (Schmetterlinge, Bienen, Käfer, Vögel von life.js) ohne Tusche-Linie: das waren die „kleinen
 //     dunklen Punkte über der Wiese“ (Linie 2,8 Bildpunkte je Seite bei 390 Zeilen um 6–12 Bildpunkte große Tiere).
 import * as THREE from 'three';
-import { W5, schattenForm, schattenVersatz } from './tal_w5.js';
+import { W5, schattenForm, schattenVersatz, schattenVorne } from './tal_w5.js';
 import { G } from '../../../js/engine/gfx.js';
 import { height, pond, ORT } from './terrain_tal.js';
 
@@ -246,7 +246,10 @@ export function proBild(app, focus, K) {
     const off = Math.min(1.6, Math.min(hh, 4) * cot * 0.2) * schattenVersatz(hh, W5.an && W5.schattenAn); // W5 (5): in Flughöhe unter die Figur
     // W5 (5): bis 1,5 m Flughöhe wie hier in W3, darüber größer und weniger verblassend (tal_w5.js schattenForm; aus: w5schatten=0)
     const [rS, dS] = schattenForm(hh, W3.schattenR * gr, W3.schatten, W5.an && W5.schattenAn);
-    S[n++].set(focus.x + ORT.x + ax * off, focus.z + ORT.z + az * off, rS, dS);
+    let vx = 0, vz = 0; // W5 (5) Runde 3: in Flughöhe in Blickrichtung der Kamera vor (sonst am unteren Bildrand)
+    const vS = schattenVorne(hh, W5.an && W5.schattenAn);
+    if (vS > 0 && app.camera) { const dx = focus.x - app.camera.position.x, dz = focus.z - app.camera.position.z, l = Math.hypot(dx, dz) || 1; vx = (dx / l) * vS; vz = (dz / l) * vS; }
+    S[n++].set(focus.x + ORT.x + ax * off + vx, focus.z + ORT.z + az * off + vz, rS, dS);
     // Tiere (auch Häschen der Mitbewohner): die 7 nächsten zur Kamera
     _kand.length = 0;
     const cam = app.camera ? app.camera.position : focus;

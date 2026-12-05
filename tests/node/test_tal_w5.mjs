@@ -149,6 +149,23 @@ test('Aufgaben-Schlange (ohne Arbeits-Threads: Haupt-Thread in Stücken) = Spend
   assert.deepEqual(Object.keys(alt.material.uniforms), Object.keys(neu.material.uniforms));
 });
 
+test('Schatten der Figur: bis 1,5 m Flughöhe genau wie W3, darüber größer und vorgerückt', async () => {
+  const { schattenForm, schattenVersatz, schattenVorne } = await import('../../tal/src/spiel/tal_w5.js');
+  const r0 = 0.9, d0 = 0.72;
+  const w3 = (h) => [r0 * Math.min(1.8, 1 + 0.04 * h), d0 * Math.min(1, Math.max(0.25, 1 - h / 22))];
+  for (const h of [0, 0.3, 0.8, 1.2, 1.5]) {
+    assert.deepEqual(schattenForm(h, r0, d0, true), w3(h), `Form bei ${h} m`);
+    assert.equal(schattenVersatz(h, true), 1); assert.equal(schattenVorne(h, true), 0);
+  }
+  for (const h of [2, 3.8, 8, 20]) {
+    assert.deepEqual(schattenForm(h, r0, d0, false), w3(h), 'aus = W3');
+    assert.equal(schattenVorne(h, false), 0); assert.equal(schattenVersatz(h, false), 1);
+    const [r, d] = schattenForm(h, r0, d0, true);
+    assert.ok(r > w3(h)[0] && d >= w3(h)[1], `größer und nicht blasser bei ${h} m`);
+    assert.ok(schattenVorne(h, true) > 0 && schattenVorne(h, true) <= 3.5);
+  }
+});
+
 test('ferne Ebene nur im Bild: gleiche Dreiecke, und jedes Dreieck mit einer Ecke im Sichtkegel wird gezeichnet', { timeout: 120000 }, async () => {
   const THREE = await import('three');
   const { horizontPunkte } = await import('../../tal/src/pv/horizont_daten.js');

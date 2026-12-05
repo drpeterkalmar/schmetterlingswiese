@@ -1,0 +1,161 @@
+{
+ "status": "ok",
+ "id": "w5-r9-schatten3-192753",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "w5_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r9_schatten3/w5-r9-schatten3-192753_w5_start.jpg"
+  },
+  {
+   "name": "schatten_w3_start",
+   "vor": "{\"tag\":\"w5_start\",\"c\":163,\"t\":3256959,\"b\":1231,\"hh\":3.79,\"sr\":1.86,\"sd\":0.596,\"sicht\":true,\"sch\":true,\"g\":14.92}|{\"b\":19961,\"bw\":9483,\"ba\":3226,\"sh\":1885,\"r\":{\"ebene\":5056,\"boden\":10866,\"horizont\":14721},\"t\":2,\"st\":\"handy\"}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r9_schatten3/w5-r9-schatten3-192753_schatten_w3_start.jpg"
+  },
+  {
+   "name": "schatten_w5_tief",
+   "vor": "{\"tag\":\"schatten_w3_start\",\"c\":163,\"t\":3256959,\"b\":1231,\"hh\":3.79,\"sr\":1.04,\"sd\":0.596,\"sicht\":true,\"sch\":false}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r9_schatten3/w5-r9-schatten3-192753_schatten_w5_tief.jpg"
+  },
+  {
+   "name": "schatten_w3_tief",
+   "vor": "{\"tag\":\"schatten_w5_tief\",\"c\":162,\"t\":3311971,\"b\":1222,\"hh\":1.34,\"sr\":0.95,\"sd\":0.676,\"sicht\":true,\"sch\":true}",
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r9_schatten3/w5-r9-schatten3-192753_schatten_w3_tief.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   51,
+   0
+  ],
+  [
+   6.0,
+   1,
+   48,
+   831
+  ],
+  [
+   11.4,
+   1,
+   44,
+   726
+  ],
+  [
+   17.0,
+   1,
+   44,
+   845
+  ],
+  [
+   22.5,
+   1,
+   44,
+   829
+  ],
+  [
+   27.8,
+   1,
+   39,
+   734
+  ],
+  [
+   33.2,
+   1,
+   39,
+   780
+  ],
+  [
+   38.5,
+   1,
+   41,
+   683
+  ],
+  [
+   43.8,
+   1,
+   40,
+   661
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 27.5,
+ "info": {
+  "log": [
+   {
+    "tag": "w5_start",
+    "c": 163,
+    "t": 3256959,
+    "b": 1231,
+    "hh": 3.79,
+    "sr": 1.86,
+    "sd": 0.596,
+    "sicht": true,
+    "sch": true,
+    "g": 14.92
+   },
+   {
+    "tag": "schatten_w3_start",
+    "c": 163,
+    "t": 3256959,
+    "b": 1231,
+    "hh": 3.79,
+    "sr": 1.04,
+    "sd": 0.596,
+    "sicht": true,
+    "sch": false
+   },
+   {
+    "tag": "schatten_w5_tief",
+    "c": 162,
+    "t": 3311971,
+    "b": 1222,
+    "hh": 1.34,
+    "sr": 0.95,
+    "sd": 0.676,
+    "sicht": true,
+    "sch": true
+   },
+   {
+    "tag": "schatten_w3_tief",
+    "c": 162,
+    "t": 3311971,
+    "b": 1222,
+    "hh": 1.34,
+    "sr": 0.95,
+    "sd": 0.676,
+    "sicht": true,
+    "sch": false
+   }
+  ],
+  "erst": "{\"b\":19961,\"n\":21662,\"bw\":9483,\"bo\":1048,\"ba\":3226,\"hw\":6,\"sh\":1885,\"vw\":1562,\"hi\":1610,\"wk\":11184,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":5056,\"boden\":10866,\"horizont\":14721},\"t\":2,\"s\":[10,40,3908],\"v\":1043,\"vb\":[553,185,180,149,186,188],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}"
+ },
+ "dauer_s": 48.8,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 51,
+  "frei_mb": 2047,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.14,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
