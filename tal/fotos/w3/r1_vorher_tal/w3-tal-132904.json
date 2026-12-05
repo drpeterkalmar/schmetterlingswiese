@@ -1,0 +1,102 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w3-tal-132904",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_ziel",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r1_vorher_tal/w3-tal-132904_wiese_ziel.jpg"
+  },
+  {
+   "name": "figur_nah",
+   "vor": [
+    872,
+    270
+   ],
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r1_vorher_tal/w3-tal-132904_figur_nah.jpg"
+  },
+  {
+   "name": "tier_nah",
+   "vor": "capy",
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r1_vorher_tal/w3-tal-132904_tier_nah.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   57,
+   0
+  ],
+  [
+   6.0,
+   1,
+   54,
+   529
+  ],
+  [
+   11.4,
+   1,
+   51,
+   532
+  ],
+  [
+   17.0,
+   1,
+   50,
+   629
+  ],
+  [
+   22.4,
+   1,
+   50,
+   526
+  ],
+  [
+   27.8,
+   1,
+   48,
+   502
+  ],
+  [
+   33.3,
+   1,
+   47,
+   564
+  ],
+  [
+   38.7,
+   2,
+   37,
+   387
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 29.9,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 39.3,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 57,
+  "frei_mb": 2302,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.36,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

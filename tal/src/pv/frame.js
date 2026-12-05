@@ -511,7 +511,7 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
   const finalMaterial = fs(
     head +
       /* glsl */ `
-    uniform sampler2D tHdr, tBloom; uniform float uBloom, uExposure, uVignette, uPaint, uInk; uniform vec2 uPaintTexel; uniform highp sampler2D tDepth;
+    uniform sampler2D tHdr, tBloom; uniform float uBloom, uExposure, uVignette, uPaint, uInk, uInkW, uInkK; uniform vec2 uPaintTexel; uniform highp sampler2D tDepth;
     // The frame as paint: round each point, four overlapping patches; the calmest of them gives its colour. Edges
     // stay where they are and everything between them goes flat, as a loaded brush leaves it.
     vec3 painted(vec2 uv) {
@@ -559,7 +559,9 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
     float inkAt(vec2 uv) {
       float a = textureLod(tHdr, uv, 0.0).a;
       float da = textureLod(tDepth, uv, 0.0).r;
-      vec2 w = uPaintTexel * max(1.0, 1.0 / (uPaintTexel.y * 1080.0));
+      // TAL W3: uInkW = Breite in Bildpunkten der internen Auflösung (0 = wie im Original: 1 Punkt bei 1080 Zeilen, bei
+      // 390 Zeilen 2,8 Punkte je Seite – am Handy wurde daraus ein 5–6 Punkte dicker Rand, kleine Tiere wurden zu dunklen Punkten)
+      vec2 w = uPaintTexel * (uInkW > 0.0 ? uInkW : max(1.0, 1.0 / (uPaintTexel.y * 1080.0)));
       float e = 0.0;
       for (int k = 0; k < 4; k++) {
         vec2 o = k == 0 ? vec2(1.0, 0.0) : k == 1 ? vec2(-1.0, 0.0) : k == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
@@ -578,7 +580,7 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
     void main() {
       vec3 c = (uPaint > 0.5 ? painted(vUv) : texture(tHdr, vUv).rgb) + texture(tBloom, vUv).rgb * uBloom;
       // (the line is the colour under it, gone dark and a little warm: never a black wire)
-      if (uInk > 0.5) c = mix(c, min(c, vec3(1.2)) * vec3(0.2, 0.14, 0.15), inkAt(vUv) * 0.92); // TAL: abschaltbar
+      if (uInk > 0.5) c = mix(c, min(c, vec3(1.2)) * vec3(0.2, 0.14, 0.15), inkAt(vUv) * uInkK); // TAL: abschaltbar, W3: Stärke uInkK (Original 0,92)
       vec2 d = vUv - 0.5;
       c *= 1.0 - uVignette * dot(d, d) * 1.6;
       c *= uExposure;
@@ -590,7 +592,7 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
       float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
       outC = vec4(c + (n - 0.5) / 255.0, 1.0);
     }`,
-    { tHdr: { value: rtComposite.texture }, tBloom: { value: rtUp[0].texture }, uBloom: { value: bloom }, uExposure: { value: exposure }, uVignette: { value: 0.14 }, uPaint: { value: 0 }, uInk: { value: 1 }, tDepth: { value: depth }, uPaintTexel: { value: new THREE.Vector2(1, 1) } },
+    { tHdr: { value: rtComposite.texture }, tBloom: { value: rtUp[0].texture }, uBloom: { value: bloom }, uExposure: { value: exposure }, uVignette: { value: 0.14 }, uPaint: { value: 0 }, uInk: { value: 1 }, uInkW: { value: 0 }, uInkK: { value: 0.92 }, tDepth: { value: depth }, uPaintTexel: { value: new THREE.Vector2(1, 1) } },
   );
 
   field.renderer = renderer;
@@ -635,6 +637,8 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
     fireScale,
     scale: 1, // TAL: interne Auflösung (Anteil des Zeichenpuffers)
     ink: true, // TAL
+    inkW: 0, // TAL W3: Breite der Tusche-Linie in Bildpunkten (0 = Original)
+    inkK: 0.92, // TAL W3: Deckkraft der Tusche-Linie (Original 0,92)
     alwaysCompose: false, // TAL: true = Verhalten wie im Original (Zusammensetz-Pass immer)
     particles,
     /** A flame to carry: set .position (its foot) and .size (its height in metres, 0 for none). */
@@ -705,6 +709,8 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
       }
       finalMaterial.uniforms.tBloom.value = bloomOn ? rtUp[0].texture : noBloom;
       finalMaterial.uniforms.uInk.value = frame.ink === false ? 0 : 1;
+      finalMaterial.uniforms.uInkW.value = frame.inkW || 0;
+      finalMaterial.uniforms.uInkK.value = frame.inkK ?? 0.92;
       finalMaterial.uniforms.uBloom.value = frame.bloom;
       finalMaterial.uniforms.uExposure.value = frame.exposure;
       finalMaterial.uniforms.uPaint.value = frame.paint ?? 0;

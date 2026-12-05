@@ -8,7 +8,7 @@
 // Kamera wird um O verschoben; danach wird die Spiel-Szene wieder abgehängt und ihre Weltmatrizen zurückgerechnet
 // (das Spiel liest matrixWorld zwischen den Bildern: Zielanzeige, Figurenhülle, Werkstatt).
 //
-// URL: ?q=hoch|mittel|niedrig|handy (sonst localStorage tal_stufe, Standard mittel), einzelne Hebel wie in tal.js
+// URL: ?q=hoch|mittel|niedrig|handy (sonst localStorage tal_stufe, Standard mittel, mit Fingerbedienung handy), einzelne Hebel wie in tal.js
 // (samples, paint, dichte, ringe, skala, dpr, bloom, wolken, schritte, wolkenLive, berge, boden, karten, flaum, pvblumen,
 // tusche, blumenK), stunde=12.5…20.4 (alle Welten), figlicht=heute|tal, tinte=0|1, punkte=alt, bild (Zeichenpuffer halten).
 import * as THREE from 'three';
@@ -25,6 +25,7 @@ import { createTarn } from '../../ref/painted-valley/src/valley/water.js';
 import { fromValley, heightAt, HERO, paint, START, TARN } from '../../ref/painted-valley/src/valley/world.js';
 import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
+import { W3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
 
 const Q = new URLSearchParams(location.search);
 
@@ -33,7 +34,9 @@ export const STUFEN = {
   hoch: { samples: 4, paint: 3, dichte: 1, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 2048, schritte: 240, wolkenLive: 1, berge: 12288, boden: 1536, karten: 1, flaum: 320, pvblumen: 1, tusche: 1, blumenK: 1 },
   mittel: { samples: 4, paint: 2, dichte: 0.7, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 1024, schritte: 240, wolkenLive: 1, berge: 4096, boden: 1536, karten: 0.8, flaum: 200, pvblumen: 1, tusche: 1, blumenK: 1 },
   niedrig: { samples: 0, paint: 0, dichte: 0.45, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.6, flaum: 0, pvblumen: 1, tusche: 1, blumenK: 0.8 },
-  handy: { samples: 0, paint: 1, dichte: 0.4, ringe: 'handy', skala: 1, dpr: 1, bloom: 0, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.5, flaum: 0, pvblumen: 0, tusche: 1, blumenK: 0.64 },
+  // 05.12.2026, Peter am Handy (Probe): Stufe handy „super flüssig“, pixelt aber; mit &dpr=1.5 „läuft perfekt und ist richtig
+  // schön“; Stufe mittel nur rund 15 Bilder/s → handy mit Pixeldichte 1,5 (das Spiel nimmt das Minimum aus Gerät und Stufe)
+  handy: { samples: 0, paint: 1, dichte: 0.4, ringe: 'handy', skala: 1, dpr: 1.5, bloom: 0, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.5, flaum: 0, pvblumen: 0, tusche: 1, blumenK: 0.64 },
 };
 const RINGE = {
   voll: null,
@@ -43,7 +46,11 @@ const RINGE = {
 function stufeWaehlen() {
   let q = Q.get('q');
   if (!STUFEN[q]) { try { q = localStorage.getItem('tal_stufe'); } catch (e) { q = null; } }
-  return STUFEN[q] ? q : 'mittel';
+  if (STUFEN[q]) return q;
+  // 05.12.2026 (Peter: mittel am Handy nur rund 15 Bilder/s, handy mit Pixeldichte 1,5 „läuft perfekt“): ohne ?q= und ohne
+  // gespeicherte Wahl auf Geräten mit Fingerbedienung handy, sonst wie bisher mittel
+  const finger = typeof matchMedia === 'function' && (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+  return finger ? 'handy' : 'mittel';
 }
 const stufe = stufeWaehlen();
 const S = { ...STUFEN[stufe] };
@@ -75,6 +82,26 @@ export const K = {
   alphaFigur: (Q.has('tinte') ? Q.get('tinte') !== '0' : true) ? '0.09' : '0.45',
 };
 window.__talKern = K;
+// W3: Schalter zur Laufzeit (A/B-Fotos in derselben Sitzung); ?w3=0 = Stand W2
+// W3 (5) Zielanzeige im Stil des Tals: Klasse welt-tal am <html> und eigene Stildatei (nur mit ?welt=tal geladen, weil nur
+// dieses Modul sie einhängt; ohne Klasse gilt keine Regel daraus)
+function zielanzeigeTal() {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  document.documentElement.classList.toggle('welt-tal', W3.an);
+  if (!W3.an || document.getElementById('zielanzeige-tal')) return;
+  const l = document.createElement('link');
+  l.id = 'zielanzeige-tal'; l.rel = 'stylesheet'; l.href = new URL('./zielanzeige_tal.css', import.meta.url).href;
+  (document.head || document.documentElement).appendChild(l);
+}
+zielanzeigeTal();
+K.w3 = (an) => {
+  W3.an = !!an; anwenden(K); figurLicht(weltDef); zielanzeigeTal();
+  const app = window.__app; // Schatten sofort neu (eingefroren ruft das Spiel world.update nicht auf)
+  if (app && app.player) proBild(app, app.focus || app.player.pos, K);
+  return W3.an;
+};
+Object.defineProperty(K, 'w3an', { get: () => W3.an, enumerable: true });
+K.W3 = W3;
 spielModus();
 /** Diagnose: Dreiecke je Teil des Tals (Instanzen × Dreiecke, ohne Sichtkegel-Test), größte zuerst */
 K.dreiecke = () => {
@@ -111,7 +138,9 @@ export function figurLicht(w) {
   G.uBend.value = 0; // das Tal ist flach gemalt (keine Kugelwelt)
   if (K.sky) G.uSunDir.value.copy(K.sky.sunDir);
   else { const el = w.sun.el, az = w.sun.az; G.uSunDir.value.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize(); }
-  if (K.figlicht === 'tal' && K.field) {
+  // W3: Farbe aus der Sonne des Tals, Helligkeit wie in der Spielwelt (?figlicht=heute|tal = Fassungen von W2)
+  if (!Q.has('figlicht') && figurLichtW3(w, K.field)) { /* gesetzt */ }
+  else if (K.figlicht === 'tal' && K.field) {
     const u = K.field.uniforms;
     G.uSunCol.value.copy(u.uSunColor.value).multiplyScalar(0.46);
     G.uSkyAmb.value.copy(u.uSkyColor.value).multiplyScalar(0.9);
@@ -167,6 +196,7 @@ export function talBaeume(r = 130) {
 const ALPHA_ALT = 'gl_FragColor = vec4(c, clamp(vCol.a + uEmis, 0.0, 1.0));';
 const gesehen = new WeakSet();
 function alphaPatch(root) {
+  markiereSpiel(window.__app); // W3: Klassen (Figur, Ziel, kleine Mitbewohner)
   root.traverse((o) => {
     const ms = o.material;
     if (!ms) return;
@@ -175,7 +205,8 @@ function alphaPatch(root) {
       gesehen.add(m);
       if (!m.fragmentShader || !m.fragmentShader.includes(ALPHA_ALT)) continue;
       const wert = m.userData.talAlpha ?? K.alphaFigur;
-      m.fragmentShader = m.fragmentShader.replace(ALPHA_ALT, `gl_FragColor = vec4(c, ${wert}); // TAL`);
+      const ersatz = m.userData.talAlpha ? null : toonErsatz(m, wert); // W3 (immer gepatcht, Wirkung über Uniforms)
+      m.fragmentShader = m.fragmentShader.replace(ALPHA_ALT, ersatz ?? `gl_FragColor = vec4(c, ${wert}); // TAL`);
       m.needsUpdate = true;
     }
   });
@@ -336,6 +367,8 @@ async function bau(renderer) {
       });
     }
   }
+  K.timings.w3Materialien = pvPatch(scene); // W3: Kontaktschatten im Boden des Tals
+  anwenden(K);
   mark('bau');
   // ab hier: gebackener Boden für das Spiel (Ort neu, gleiche Welt)
   setzeWelt(K.welt);
