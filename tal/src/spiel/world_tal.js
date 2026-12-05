@@ -135,7 +135,17 @@ export class World {
     g.add(carpet); markiere(carpet, '1.0'); blumenLicht(carpet);
     this.bushes = new THREE.Group();
     this.bushes.userData.pts = tal.buesche.map((b) => ({ x: b.x, y: height(b.x, b.z), z: b.z, s: b.scale }));
-    if (w.sunflowers) { this.sunflowers = N.buildSunflowers(rnd, Math.round(w.sunflowers * k), sfC.x, sfC.z, sfC.R, (x, z) => unterBaum(x, z, 0.5)); g.add(this.sunflowers); }
+    if (w.sunflowers) {
+      // W4 (3): Das Spiel dreht die Köpfe zur Sonne (G.uSunDir); im Tal steht sie so, dass der Startblick die dunklen
+      // Rückseiten zeigte (r7: „braune, verwelkte Sonnenblumen … harte Störpixel“) → Köpfe zum Startblick (sfBlick), nur die
+      // Drehung der Instanzen; Lage und Zufallsfolge (Landeplätze) unverändert. Mitgemalt ohne Tusche-Kontur.
+      const sd = W4.an && W4.sfBlick >= 0 ? G.uSunDir.value.clone() : null;
+      if (sd) G.uSunDir.value.set(Math.sin(W4.sfBlick), 0.5, Math.cos(W4.sfBlick)).normalize();
+      this.sunflowers = N.buildSunflowers(rnd, Math.round(w.sunflowers * k), sfC.x, sfC.z, sfC.R, (x, z) => unterBaum(x, z, 0.5));
+      if (sd) G.uSunDir.value.copy(sd);
+      if (W4.an) markiere(this.sunflowers, '1.0');
+      g.add(this.sunflowers);
+    }
     else this.sunflowers = null;
     // W4 (3): dichtes Feld kleiner Sonnenblumen als Kulisse (eigene Zufallsfolge, keine Spieldaten)
     if (w.sunflowers) {
