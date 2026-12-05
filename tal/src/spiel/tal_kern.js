@@ -26,7 +26,7 @@ import { fromValley, heightAt, HERO, paint, START, TARN } from '../../ref/painte
 import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
 import { W3, U as U3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
-import { W4, U4, art as w4Art, stimmung, himmelPatch, figurNacht, objekteAnwenden } from './tal_w4.js';
+import { W4, U4, art as w4Art, stimmung, himmelPatch, baumPatch, figurNacht, blumenLichtSetzen, objekteAnwenden } from './tal_w4.js';
 
 const Q = new URLSearchParams(location.search);
 
@@ -179,6 +179,7 @@ export function figurLicht(w) {
   G.uWaterY.value = w.terrain && w.terrain.pond ? 0 : -99;
   G.uNight.value = 0;
   figurNacht(G); // W4: in der Nacht etwas gedämpft
+  blumenLichtSetzen(G); // W4: Blumen/Bank in der Nacht dunkler als die Figur
 }
 let weltDef = null;
 export function merkeWeltDef(w) { weltDef = w; }
@@ -399,6 +400,7 @@ async function bau(renderer) {
   }
   K.timings.w3Materialien = pvPatch(scene); // W3: Kontaktschatten im Boden des Tals
   K.timings.w4Himmel = himmelPatch(sky.mesh.material); // W4: Rest des Abendrots, Sterne, Mond (nur in der Nacht wirksam)
+  K.timings.w4Baeume = baumPatch(trees.group); // W4: Kirschblüten-Hain (nur dort wirksam)
   anwenden(K);
   mark('bau');
   // ab hier: gebackener Boden für das Spiel (Ort neu, gleiche Welt)

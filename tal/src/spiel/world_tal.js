@@ -19,7 +19,7 @@ import { Life } from '../../../js/world/life.js';
 import { height, pond } from './terrain_tal.js';
 import { K, setzeWelt, figurLicht, merkeWeltDef, talBaeume, schieber } from './tal_kern.js';
 import { W3, proBild, werkstattKamera } from './tal_w3.js';
-import { gluehPatch, laternePatch, objekteAnwenden, teichPatch, feldBauen, zielFarben } from './tal_w4.js';
+import { W4, gluehPatch, laternePatch, objekteAnwenden, teichPatch, feldBauen, zielFarben, blumenLicht, blumenLichtSetzen } from './tal_w4.js';
 import * as GEO from '../../../js/engine/geo.js';
 import { toonMat } from '../../../js/engine/gfx.js';
 
@@ -125,13 +125,14 @@ export class World {
     const avoid = (x, z) => (avoidPond && avoidPond(x, z)) || (sfC && Math.hypot(x - sfC.x, z - sfC.z) < sfC.R + 4) || Math.hypot(x, z) < 10 || unterBaum(x, z, 1);
     const k = (K.S.blumenK ?? 1) * (quality.deco ?? 1);
     this.flowers = N.buildFlowers(w, rnd, Math.round(w.flowerN * k)); g.add(this.flowers);
-    markiere(this.flowers, '1.0');
+    markiere(this.flowers, '1.0'); blumenLicht(this.flowers); // W4: eigenes Licht (Nacht gedämpft)
     // Bäume: die des Tals (Hindernisse, Sitzplätze der Vögel); im Kirschblütenhain dazu die Kirschbäume der Wiese
     this.trees = w.id === 'kirsch' ? N.buildTrees(w, rnd, avoid) : new THREE.Group();
+    if (w.id === 'kirsch' && W4.an) markiere(this.trees, '1.0'); // W4 (4): Kirschbäume der Wiese mitgemalt (keine Tusche-Kontur, weicher)
     this.trees.userData.tal = tal.baeume.map((t) => ({ x: t.x, z: t.z, s: Math.min(this.baumS, Math.max(0.6, t.crown / 2.5)), kind: 'tal' }));
     g.add(this.trees);
     const carpet = N.buildCarpet(w, rnd, Math.round(22 * k), (x, z) => (avoidPond && avoidPond(x, z)) || unterBaum(x, z, 0));
-    g.add(carpet); markiere(carpet, '1.0');
+    g.add(carpet); markiere(carpet, '1.0'); blumenLicht(carpet);
     this.bushes = new THREE.Group();
     this.bushes.userData.pts = tal.buesche.map((b) => ({ x: b.x, y: height(b.x, b.z), z: b.z, s: b.scale }));
     if (w.sunflowers) { this.sunflowers = N.buildSunflowers(rnd, Math.round(w.sunflowers * k), sfC.x, sfC.z, sfC.R, (x, z) => unterBaum(x, z, 0.5)); g.add(this.sunflowers); }
@@ -155,7 +156,7 @@ export class World {
         const x = (P0[2] > 1 ? P0[0] : 0) + Math.cos(a) * r, z = (P0[2] > 1 ? P0[1] : 0) + Math.sin(a) * r;
         if (trees.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < 49) || unterBaum(x, z, 2) || height(x, z) < 0.3) continue;
         const bank = N.buildBench(x, z, Math.atan2(-Math.cos(a), -Math.sin(a)), w.bench === 'lantern');
-        g.add(bank);
+        g.add(bank); blumenLicht(bank);
         if (w.bench === 'lantern') laternePatch(bank); // W4: Laterne leuchtet in der Nacht
         this.benchPos = new THREE.Vector3(x, height(x, z), z);
         break;
@@ -165,7 +166,7 @@ export class World {
     gluehPatch(this.ambient); // W4: Glühwürmchen als warme Leuchtpunkte (nur in der Nacht wirksam)
     this.life = new Life(this, w, rnd, this.fx); g.add(this.life.group);
     this.scene.add(g);
-    objekteAnwenden(K); // W4
+    blumenLichtSetzen(G); objekteAnwenden(K); // W4
     const neueStunde = K.sky && (stunde0 !== K.stunde || welt0 !== K.welt);
     K.weltBau.push({ welt: w.id, seed: seedStr, ms: Math.round(performance.now() - t0), stundeMs: neueStunde ? K.stundeMs : 0, talFertig: K.fertig, bauZahl: K.bauZahl });
     if (K.weltBau.length > 40) K.weltBau.shift();
