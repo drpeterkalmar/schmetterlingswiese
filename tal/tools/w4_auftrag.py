@@ -111,6 +111,16 @@ def auftrag(variante, zusatz=""):
             schritte.append({"name": f"{w}_start_an", "vor": vor, "bedingung": start_bed(lv[w]), "warte_s": 20 if prev is None else 12})
             schritte.append({"name": f"{w}_start_aus", "vor": AUS.format(f"{w}_start_an")})
             prev = f"{w}_start_aus"
+    elif variante == "r4":
+        # Abend (v4) an/aus, Teich aus (w4 aus, Start) / an (w4 an, Neustart), Sonnenblumenfeld an/aus (Kulisse schaltbar)
+        schritte = [
+            {"name": "abend_start_an", "vor": helfer("__game.start('5-1','leicht')"), "bedingung": start_bed("5-1"), "warte_s": 20},
+            {"name": "abend_start_aus", "vor": AUS.format("abend_start_an")},
+            {"name": "teich_start_aus", "vor": start("3-1", False, "abend_start_aus"), "bedingung": start_bed("3-1"), "warte_s": 12},
+            {"name": "teich_start_an", "vor": start("3-1", True, "teich_start_aus"), "bedingung": start_bed("3-1"), "warte_s": 12},
+            {"name": "sonne_start_an", "vor": start("2-1", True, "teich_start_an"), "bedingung": start_bed("2-1"), "warte_s": 12},
+            {"name": "sonne_start_aus", "vor": AUS.format("sonne_start_an")},
+        ]
     elif variante == "teich_ab":
         schritte = [
             {"name": "teich_start_aus", "vor": helfer("__talKern.w4(false);__game.start('3-1','leicht')"), "bedingung": start_bed("3-1"), "warte_s": 20},

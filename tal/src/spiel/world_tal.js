@@ -142,7 +142,7 @@ export class World {
       const gross = this.sunflowers.userData.pts || [];
       const frei = (x, z) => !unterBaum(x, z, 1.5) && !gross.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < 2.6) && height(x, z) > -0.3;
       const feld = feldBauen(GEO, rng(hashStr(seedStr + ':w4feld')), toonMat, G.uSunDir.value, { R: sfC.R + 2, rMin: 16, frei, boden: height });
-      if (feld) { markiere(feld, '1.0'); g.add(feld); }
+      if (feld) { markiere(feld, '1.0'); feld.visible = W4.an; g.add(feld); }
     }
     if (w.terrain.pond && P0[2] > 1) { this.pond = N.buildPondStuff(rnd, w.pads || 30); seeAnpassen(this.pond); teichPatch(this.pond); g.add(this.pond); }
     else this.pond = null;

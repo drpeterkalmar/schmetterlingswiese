@@ -1,0 +1,256 @@
+{
+ "status": "ok",
+ "id": "w4-mix-abend-kirsch-sonne-162042",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "abend_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_abend_start_an.jpg"
+  },
+  {
+   "name": "abend_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_abend_start_aus.jpg"
+  },
+  {
+   "name": "kirsch_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_kirsch_start_an.jpg"
+  },
+  {
+   "name": "kirsch_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_kirsch_start_aus.jpg"
+  },
+  {
+   "name": "sonne_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_sonne_start_an.jpg"
+  },
+  {
+   "name": "sonne_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r3_mix/w4-mix-abend-kirsch-sonne-162042_sonne_start_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   53,
+   2
+  ],
+  [
+   6.0,
+   1,
+   50,
+   684
+  ],
+  [
+   11.5,
+   1,
+   46,
+   569
+  ],
+  [
+   17.0,
+   1,
+   45,
+   556
+  ],
+  [
+   22.4,
+   1,
+   45,
+   614
+  ],
+  [
+   27.7,
+   1,
+   44,
+   435
+  ],
+  [
+   33.0,
+   1,
+   43,
+   567
+  ],
+  [
+   38.4,
+   1,
+   44,
+   469
+  ],
+  [
+   43.8,
+   1,
+   43,
+   539
+  ],
+  [
+   49.2,
+   1,
+   44,
+   543
+  ],
+  [
+   54.5,
+   1,
+   44,
+   507
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 30.0,
+ "info": {
+  "log": [
+   [
+    "abend_start_an",
+    152,
+    6650935,
+    1,
+    [
+     560,
+     52
+    ],
+    [
+     436,
+     146
+    ],
+    [
+     1837,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ],
+   [
+    "abend_start_aus",
+    152,
+    6650935,
+    0,
+    0,
+    [
+     436,
+     146
+    ],
+    [
+     1837,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ],
+   [
+    "kirsch_start_an",
+    162,
+    6749445,
+    1,
+    0,
+    [
+     2523,
+     204
+    ],
+    0,
+    [
+     0.81,
+     -0.57
+    ]
+   ],
+   [
+    "kirsch_start_aus",
+    162,
+    6749445,
+    0,
+    0,
+    [
+     2523,
+     204
+    ],
+    0,
+    [
+     0.81,
+     -0.57
+    ]
+   ],
+   [
+    "sonne_start_an",
+    179,
+    7026316,
+    1,
+    0,
+    [
+     106,
+     174
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ],
+   [
+    "sonne_start_aus",
+    179,
+    7026316,
+    0,
+    0,
+    [
+     106,
+     174
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ]
+  ],
+  "fehler": [],
+  "kern": {
+   "bereit": 23081,
+   "bau": "w110/0 w73/0 a79/26 k137/47 s110/22",
+   "bauZahl": 1,
+   "fehler": []
+  },
+  "zustand": null
+ },
+ "dauer_s": 56.7,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 53,
+  "frei_mb": 2156,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.22,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
