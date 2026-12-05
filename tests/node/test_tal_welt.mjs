@@ -56,6 +56,7 @@ test('Tal: Ziele aller 40 Missionen im Spielfeld, über dem Boden, nicht im Wass
     assert.ok(WELT_ORTE[w.id], 'Ort für Welt ' + w.id);
     const pw = proWelt[w.id] || (proWelt[w.id] = { ort: { ...ORT }, missionen: new Set(), minFrei: 1e9, maxHoch: 0, talBaeume: (app.world.trees.userData.tal || []).length });
     pw.missionen.add(lvl.id);
+    if (app.world.pond) { pw.seerosen = app.world.pond.userData.pads.length; pw.seerosenWeg = app.world.pond.userData.padsWeg; }
     const P0 = terrain.pond();
     const pruefe = (art, p, o = {}) => {
       zahl.ziele++;
@@ -84,7 +85,7 @@ test('Tal: Ziele aller 40 Missionen im Spielfeld, über dem Boden, nicht im Wass
     for (const a of game.animals.list) pruefe(`Tier ${a.kind}`, a.pos, { y: false, wasser: a.kind === 'ente', rMax: 108 });
   }
   for (const [id, pw] of Object.entries(proWelt)) {
-    console.log(`# ${id}: Ort (${pw.ort.x.toFixed(1)}, ${pw.ort.y.toFixed(2)}, ${pw.ort.z.toFixed(1)}), ${pw.missionen.size} Missionen, Tal-Bäume im Feld ${pw.talBaeume}, Ziele ${pw.minFrei.toFixed(2)}–${pw.maxHoch.toFixed(2)} m über Boden/Wasser`);
+    console.log(`# ${id}: Ort (${pw.ort.x.toFixed(1)}, ${pw.ort.y.toFixed(2)}, ${pw.ort.z.toFixed(1)}), ${pw.missionen.size} Missionen, Tal-Bäume im Feld ${pw.talBaeume}, Ziele ${pw.minFrei.toFixed(2)}–${pw.maxHoch.toFixed(2)} m über Boden/Wasser${pw.seerosen !== undefined ? `, Seerosen ${pw.seerosen} auf dem See (${pw.seerosenWeg} über Land entfernt, letzte Mission)` : ''}`);
   }
   console.log(`# geprüft: ${zahl.ziele} Ziele, davon ${zahl.wasserErlaubt} gewollt über Wasser; Fehler ${fehler.length}`);
   if (fehler.length) console.log(fehler.slice(0, 40).join('\n'));
