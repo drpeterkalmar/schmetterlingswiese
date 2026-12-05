@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-# W2 Rauchtest: das echte Spiel mit ?welt=tal im Testbrowser (SwiftShader, kleines Fenster, Stufe handy).
+# W2 Rauchtest: das echte Spiel im Tal im Testbrowser (SwiftShader, kleines Fenster, Stufe handy).
+# Seit W6 (4.0.0) ist das Tal der Standard: geprüft wird die Seite OHNE welt-Schalter (nur Test-Hebel wie nosw, bild, q=…).
 # Schritte einzeln aufrufbar und in einem Seitenaufbau kombinierbar (das Tal baut nur einmal):
-#   titel            Seite mit ?welt=tal laden, warten bis das Tal steht (Ladebalken), Foto, Fehler prüfen
+#   titel            Seite ohne Schalter laden: Welt-Wahl = Tal (Standard); Stand seit W5: Menüs im Bau bedienbar (Tipp
+#                    auf den Titel öffnet das Profil, zurück zum Titel), Ladebalken läuft ohne Rücksprung bis „bereit“;
+#                    Foto, Fehler prüfen. Mit w5menue=0 in Q gilt die alte Startsperre (Tipp im Bau tut nichts).
 #   profil           Profil über den Titel anlegen (Tipp auf den Titel, Name, Anlegen) → Weltkarte
 #   welt:<id>        je Welt eine Mission (wiese über die Weltkarte, sonst __game.start) lösen: Start, HUD, Ziel,
 #                    __game.step() bis gewonnen, Ergebnis-Karte, zurück zur Weltkarte; Fotos aus dem Canvas
 #   welten           = welt:wiese welt:sonne welt:teich welt:kirsch welt:abend
 #   werkstatt        Werkstatt öffnen (Vorschau der Figur), Foto
 #   spur             Regenbogen-Schweif im Menü und im Flug (Autopilot), Partikel/Blumen der Welt, Fotos
-#   ohne             eigener Seitenaufbau OHNE Schalter: eine Mission lösen (das Spiel wie heute)
+#   ohne             eigener Seitenaufbau der ALTEN WIESE mit ?welt=alt: kein Tal-Modul, eine Mission lösen (Spiel wie 3.3.0)
 # Aufruf – REGEL (Peter 05.12.2026: „Nur abkacken sollte der Server nicht dabei“; 7,7 GB RAM, kein Auslagerungsspeicher):
 # jeden Browser-Lauf NUR über browser_lauf.sh starten (Sperre, Speicherprüfung ≥ 1500 MB frei, Speicher-Käfig 1800 MB,
 # nice 19, Zeitlimit stecken darin; NICHT zusätzlich flock auf dieselbe Sperre legen – das blockiert sich selbst):
@@ -90,17 +93,27 @@ def titel(s):
     t = time.time()
     ok = s.warte('!!(window.__game && window.__app && window.__app.frames > 2)', 600, was='Spiel geladen')
     log('  Spiel-Schleife läuft nach', round(time.time() - t), 's', s.zustand() if ok else '')
-    gesperrt = None
+    welt = s.ev("window.__welt ? { welt: __welt.welt, grund: __welt.grund, build: __welt.build } : null")
+    log('  Welt-Wahl', json.dumps(welt, ensure_ascii=False))
+    sperre = 'w5menue=0' in QZ
+    menue, balken, rueck = None, [], []
     while time.time() - t < 1800:
         z = s.zustand()
         log('  Titel', json.dumps(z, ensure_ascii=False))
-        # Startsperre: ein Tipp auf den Titel, solange das Tal noch nicht steht, darf nichts öffnen
-        if gesperrt is None and z.get('tal') and not z['tal']['fertig'] and z.get('screen') == 'title':
+        if z.get('screen') == 'title':
+            w = s.ev("(() => { const b = document.querySelector('.loadbar > div'); return b ? parseFloat(b.style.width) : null; })()")
+            if w is not None:
+                if balken and w < balken[-1] - 0.5: rueck.append((balken[-1], w))
+                balken.append(w)
+        # seit W5: Menüs im Bau bedienbar – ein Tipp auf den Titel öffnet das Profil (mit w5menue=0: Startsperre)
+        if menue is None and z.get('tal') and not z['tal']['fertig'] and z.get('screen') == 'title' and len(balken) >= 2:
             s.klick('#title'); time.sleep(2)
-            gesperrt = s.ev('__app.ui.current') == 'title'
-            log('  Tipp vor dem Tal: Titel bleibt =', gesperrt)
+            scr = s.ev('__app.ui.current')
+            menue = (scr == 'title') if sperre else (scr in ('newprofile', 'profiles', 'map'))
+            log('  Tipp im Bau: Bildschirm =', scr, '→', 'bedienbar' if scr != 'title' else 'gesperrt')
+            s.ev("__game.show('title')"); time.sleep(1)
         if z.get('tal') and z['tal']['fertig']: break
-        if z.get('tal') is None and z.get('geladen') is not False: break  # ohne Schalter
+        if z.get('tal') is None and z.get('geladen') is not False: break  # alte Wiese
         time.sleep(3)
     tm = s.ev('window.__talKern ? window.__talKern.timings : null')
     z = s.zustand()
@@ -108,7 +121,10 @@ def titel(s):
     time.sleep(4)
     p = s.foto('w2_titel')
     f = s.fehler_alle()
-    schritt('titel', z.get('screen') == 'title' and z.get('tal', {}) and z['tal']['fertig'] and gesperrt is not False and not f, sekunden=round(time.time() - t), startsperre=gesperrt, timings=tm, zustand=z, ladebalken=lade, fehler=f[:8], foto=p)
+    ok = (z.get('screen') == 'title' and z.get('tal', {}) and z['tal']['fertig'] and welt and welt['welt'] == 'tal' and welt['grund'] == 'standard'
+          and menue is not False and not rueck and not f)
+    schritt('titel', ok, sekunden=round(time.time() - t), welt=welt, menue_im_bau=menue, balken_werte=len(balken), balken_rueckspruenge=rueck,
+            balken_erst_letzt=[balken[0], balken[-1]] if balken else None, timings=tm, zustand=z, ladebalken=lade, fehler=f[:8], foto=p)
 
 def profil(s):
     if s.ev('!!(__app.progress.cur)'):
@@ -193,11 +209,11 @@ def spur(s):
     schritt('spur', z.get('game') == 'play' and not f, zustand=z, teile=teile, fehler=f[:8], fotos=[p1, p2])
 
 def ohne(pw):
-    s = Seite(pw, '?nosw')
+    s = Seite(pw, '?nosw&welt=alt')  # seit W6: die alte Wiese (das Spiel bis 3.3.0) nur noch mit welt=alt
     try:
         t = time.time()
         ok = s.warte('!!(window.__game && window.__app && window.__app.frames > 2)', 600, was='Spiel geladen')
-        tal = s.ev("!!window.__talKern || !!(__game.info().tal)")
+        tal = s.ev("!!window.__talKern || !!(__game.info().tal) || !(window.__welt && __welt.welt === 'alt')")
         s.ev("__app.progress.cur || (__app.progress.create('Testkind'), __app.setLookFromProfile())")
         s.ev("__game.start('1-1', 'leicht')")
         s.warte("__game.state().game === 'play'", 300, was='play')
@@ -219,7 +235,7 @@ def main(args):
     with sync_playwright() as pw:
         talschritte = [a for a in args if a != 'ohne']
         if talschritte:
-            s = Seite(pw, '?welt=tal&nosw&bild' + QZ)
+            s = Seite(pw, '?nosw&bild' + QZ)  # seit W6 ohne welt-Schalter: das Tal ist der Standard
             try:
                 if talschritte[0] != 'titel': talschritte.insert(0, 'titel')
                 for a in talschritte:

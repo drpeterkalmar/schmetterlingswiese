@@ -3,7 +3,8 @@
 import gzip, os, re, sys, json
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sw = open(os.path.join(ROOT, 'sw.js'), encoding='utf-8').read()
-files = sorted(set(re.findall(r"'([^']+\.(?:js|css|html|png|webmanifest))'", sw)) | {'sw.js'})
+# 4.0.0: auch .jpg (Bodenbilder des Tals stehen seitdem in der Vorab-Liste; vorher zählte das Werkzeug sie nicht)
+files = sorted(set(re.findall(r"'([^']+\.(?:js|css|html|png|jpg|webmanifest))'", sw)) | {'sw.js'})
 raw = gz = 0; per = {}
 for f in files:
     p = os.path.join(ROOT, f)

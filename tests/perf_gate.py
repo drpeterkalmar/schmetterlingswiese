@@ -19,6 +19,8 @@
 #   = Schleife bis Bedingung (z. B. Auto im Looping), {"bilder": n} = n Bilder abwarten.
 import os, sys, json, time, gzip, argparse, socket, threading, functools, subprocess, datetime, urllib.parse
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import testwelt  # 4.0.0: Spiel-Adressen ohne welt-Schalter bekommen welt=alt (die Tests prüfen die alte Wiese)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)

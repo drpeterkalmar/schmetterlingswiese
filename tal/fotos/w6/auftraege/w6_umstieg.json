@@ -1,0 +1,51 @@
+{
+ "id": "w6",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?tonlos&auto=0",
+ "bedingung": "window.__welt&&__welt.welt==='tal'&&__welt.grund==='standard'&&window.__talKern&&__talKern.fertig===true&&window.__app&&__app.ui.current==='title'",
+ "warte_s": 60,
+ "abstand_ms": 1200,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 2,
+ "handy": true,
+ "qualitaet": 0.9,
+ "quelle": "seite",
+ "schritte": [
+  {
+   "name": "titel_tal",
+   "vor": "(window.__t0=performance.now(),1)",
+   "bedingung": "performance.now()>__t0+2500&&!document.querySelector('.talgo')",
+   "warte_s": 10
+  },
+  {
+   "name": "einstellungen",
+   "vor": "(__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile()),__game.show('map'),document.querySelector('[data-a=settings]').click(),1)",
+   "bedingung": "!!document.querySelector('[data-a=welt].sel')&&!!document.querySelector('[data-a=talbild].sel')",
+   "warte_s": 10
+  },
+  {
+   "name": "einstellungen_unten",
+   "vor": "(document.querySelectorAll('#ui .screen,#ui .card,#ui .setgrid').forEach(e=>{e.scrollTop=99999}),window.__t0=performance.now(),1)",
+   "bedingung": "performance.now()>__t0+800",
+   "warte_s": 8
+  },
+  {
+   "name": "titel_alt",
+   "vor": "(localStorage.setItem('wiese_welt','alt'),setTimeout(()=>location.replace(location.pathname+'?tonlos&auto=0'),50),1)",
+   "bedingung": "!!(window.__welt&&__welt.welt==='alt'&&__welt.grund==='wahl'&&window.__app&&__app.frames>5&&__app.ui.current==='title'&&document.querySelector('.talgo'))",
+   "warte_s": 45
+  },
+  {
+   "name": "titel_rueckfall",
+   "vor": "(localStorage.removeItem('wiese_welt'),setTimeout(()=>location.replace(location.pathname+'?tonlos&auto=0&talfehler=bau'),50),1)",
+   "bedingung": "!!(location.search.indexOf('rueck=bau')>0&&window.__welt&&__welt.welt==='alt'&&window.__app&&__app.frames>5&&document.querySelector('.talgo'))",
+   "warte_s": 50
+  },
+  {
+   "name": "aufraeumen",
+   "vor": "(['wiese_welt','wiese_welt_rueck','wiese_welt_start'].forEach(k=>localStorage.removeItem(k)),1)",
+   "bedingung": "!localStorage.getItem('wiese_welt_rueck')",
+   "warte_s": 5
+  }
+ ]
+}
