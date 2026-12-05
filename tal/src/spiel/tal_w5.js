@@ -30,7 +30,15 @@ export const W5 = {
 // und 5 m über dem Boden – der Punkt unter der Figur liegt am unteren Bildrand; mit dem W3-Radius (1 m) blieb vom Schatten
 // kaum etwas im Bild. Regler: w5schattenAb, w5schattenWachsen, w5schattenRMax, w5schattenDMin.
 const zahl = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
-export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.3), rMax: zahl('w5schattenRMax', 3.4), dMin: zahl('w5schattenDMin', 0.45) };
+// Runde 2 (Mac-Lauf 6, Bildprüfer: Schatten 1 → 3 von 10, „zu weit vor der Figur, am Bildrand angeschnitten“): Radius
+// wächst stärker (0,3 → 0,4), und der Versatz von der Sonne weg (W3: bis 1,6 m, schob den Schatten bei Gegenlicht zur Kamera
+// und aus dem Bild) schwindet zwischen 1,5 und 3,5 m Höhe auf 0 – der Schatten liegt dann unter der Figur.
+export const SCHATTEN = { ab: zahl('w5schattenAb', 1.5), wachsen: zahl('w5schattenWachsen', 0.4), rMax: zahl('w5schattenRMax', 3.6), dMin: zahl('w5schattenDMin', 0.45), versatzBis: zahl('w5schattenVersatz', 2) };
+/** Anteil des W3-Versatzes von der Sonne weg in der Höhe hh (1 bis `ab`, dann linear auf 0 über versatzBis Meter) */
+export function schattenVersatz(hh, an) {
+  if (!an || hh <= SCHATTEN.ab || !(SCHATTEN.versatzBis > 0)) return 1;
+  return Math.max(0, 1 - (hh - SCHATTEN.ab) / SCHATTEN.versatzBis);
+}
 /** [Radius, Dunkelheit] des Figurenschattens in der Höhe hh; r0 = Grundradius (W3.schattenR × Figurgröße), d0 = W3.schatten */
 export function schattenForm(hh, r0, d0, an) {
   const w3 = [r0 * Math.min(1.8, 1 + 0.04 * hh), d0 * Math.min(1, Math.max(0.25, 1 - hh / 22))];

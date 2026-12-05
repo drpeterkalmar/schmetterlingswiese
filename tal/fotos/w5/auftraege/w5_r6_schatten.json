@@ -1,5 +1,5 @@
 {
- "id": "w5-schatten",
+ "id": "w5-r6-schatten",
  "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
  "bedingung": "window.__talKern&&__talKern.fertig===true&&window.__app&&__app.frames>2",
  "warte_s": 70,

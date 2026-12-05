@@ -1,0 +1,187 @@
+{
+ "status": "ok",
+ "id": "w5-r6-schatten-190734",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "w5_start",
+   "vor": "{\"b\":18545,\"n\":20922,\"bw\":10218,\"bo\":1044,\"ba\":1744,\"hw\":39,\"sh\":1374,\"vw\":1443,\"hi\":1299,\"wk\":11716,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":6740,\"boden\":11638,\"horizont\":14071},\"t\":4,\"vb\":[381,95,196,198,177,312],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}",
+   "breite": 1055,
+   "hoehe": 487,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r6_schatten/w5-r6-schatten-190734_w5_start.jpg"
+  },
+  {
+   "name": "schatten_w3_start",
+   "vor": "{\"tag\":\"w5_start\",\"c\":162,\"t\":3256579,\"b\":1231,\"hh\":3.79,\"sr\":1.65,\"sd\":0.596,\"sicht\":true,\"sch\":true,\"g\":13.93}",
+   "breite": 1055,
+   "hoehe": 487,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r6_schatten/w5-r6-schatten-190734_schatten_w3_start.jpg"
+  },
+  {
+   "name": "sicht_aus_w5",
+   "vor": "{\"tag\":\"schatten_w3_start\",\"c\":162,\"t\":3256579,\"b\":1231,\"hh\":3.79,\"sr\":1.04,\"sd\":0.596,\"sicht\":true,\"sch\":false}",
+   "breite": 1055,
+   "hoehe": 487,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r6_schatten/w5-r6-schatten-190734_sicht_aus_w5.jpg"
+  },
+  {
+   "name": "schatten_w5_tief",
+   "vor": "{\"tag\":\"sicht_aus_w5\",\"c\":162,\"t\":6659671,\"b\":3189,\"hh\":3.79,\"sr\":1.65,\"sd\":0.596,\"sicht\":false,\"sch\":true,\"g\":16.95}",
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r6_schatten/w5-r6-schatten-190734_schatten_w5_tief.jpg"
+  },
+  {
+   "name": "schatten_w3_tief",
+   "vor": "{\"tag\":\"schatten_w5_tief\",\"c\":161,\"t\":3310951,\"b\":1222,\"hh\":1.34,\"sr\":0.95,\"sd\":0.676,\"sicht\":true,\"sch\":true}",
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w5/r6_schatten/w5-r6-schatten-190734_schatten_w3_tief.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   48,
+   0
+  ],
+  [
+   6.0,
+   1,
+   45,
+   506
+  ],
+  [
+   11.6,
+   1,
+   43,
+   504
+  ],
+  [
+   17.3,
+   1,
+   41,
+   584
+  ],
+  [
+   23.0,
+   1,
+   42,
+   709
+  ],
+  [
+   28.4,
+   1,
+   42,
+   646
+  ],
+  [
+   33.8,
+   1,
+   42,
+   672
+  ],
+  [
+   39.1,
+   1,
+   41,
+   532
+  ],
+  [
+   44.5,
+   1,
+   41,
+   440
+  ],
+  [
+   49.9,
+   1,
+   41,
+   462
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 27.2,
+ "info": {
+  "log": [
+   {
+    "tag": "w5_start",
+    "c": 162,
+    "t": 3256579,
+    "b": 1231,
+    "hh": 3.79,
+    "sr": 1.65,
+    "sd": 0.596,
+    "sicht": true,
+    "sch": true,
+    "g": 13.93
+   },
+   {
+    "tag": "schatten_w3_start",
+    "c": 162,
+    "t": 3256579,
+    "b": 1231,
+    "hh": 3.79,
+    "sr": 1.04,
+    "sd": 0.596,
+    "sicht": true,
+    "sch": false
+   },
+   {
+    "tag": "sicht_aus_w5",
+    "c": 162,
+    "t": 6659671,
+    "b": 3189,
+    "hh": 3.79,
+    "sr": 1.65,
+    "sd": 0.596,
+    "sicht": false,
+    "sch": true,
+    "g": 16.95
+   },
+   {
+    "tag": "schatten_w5_tief",
+    "c": 161,
+    "t": 3310951,
+    "b": 1222,
+    "hh": 1.34,
+    "sr": 0.95,
+    "sd": 0.676,
+    "sicht": true,
+    "sch": true
+   },
+   {
+    "tag": "schatten_w3_tief",
+    "c": 161,
+    "t": 3310951,
+    "b": 1222,
+    "hh": 1.34,
+    "sr": 0.95,
+    "sd": 0.676,
+    "sicht": true,
+    "sch": false
+   }
+  ],
+  "erst": "{\"b\":18545,\"n\":20922,\"bw\":10218,\"bo\":1044,\"ba\":1744,\"hw\":39,\"sh\":1374,\"vw\":1443,\"hi\":1299,\"wk\":11716,\"c\":\"nnn\",\"l\":{},\"r\":{\"ebene\":6740,\"boden\":11638,\"horizont\":14071},\"t\":4,\"vb\":[381,95,196,198,177,312],\"hc\":8,\"tq\":true,\"f\":0,\"st\":\"handy\"}"
+ },
+ "dauer_s": 55.2,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 48,
+  "frei_mb": 1912,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.37,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
