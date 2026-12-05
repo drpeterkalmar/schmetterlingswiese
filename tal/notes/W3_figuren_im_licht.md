@@ -32,6 +32,8 @@ Rand der Figur und der Ziele (Tropfen mit Linie = dunkler Fleck).
 | 1 | 13:29 | `w3_tal_vorher.json` | Ausgangsnote im Tal | abgebrochen (Speicherdruck Mac) nach 3 von 5 Bildern: wiese_ziel, figur_nah, tier_nah |
 | 2 | 13:40 | `w3_alt.json` | Vergleich heutige Welt | abgebrochen (Speicherdruck Mac) nach 22 s, kein Bild |
 | 3 | 14:04 | `w3_tal_ab.json` | A/B in einer Sitzung (W3 an/aus) | abgebrochen (Speicherdruck Mac, Tal nach 44 s noch nicht bereit, eine Queue-Aufgabe lief am Mac), kein Bild |
+| 4 | 14:25 | `w3_tal_ab.json` | dto. | „belegt“ (Last 5,5 über 4 Kernen), kein Lauf |
+| 5 | 14:35 | `w3_tal_ab.json` | dto. | „belegt“ (5 andere Test-Browser am Mac), kein Lauf |
 
 Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur kurz
 lang vorgerendert (höchstens 3 s; 0,25 s brach `loopify` mit negativer Länge – Testbrowser, 2 Seitenfehler) – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
@@ -78,3 +80,25 @@ Tusche-Linie), Stildatei `tal/src/spiel/zielanzeige_tal.css`. **Eingriffe unter 
 
 URL-Regler zum Abstimmen (nur Tal): `schatten, schattenR, tuscheB, tuscheK, flicht, glanz, saum, halo, haloMin,
 tierSchieb, werkD, werkH`; `tonlos` (Test).
+
+## Feste Fragen an den Bildprüfer (vorher und nachher dieselben)
+
+- **Szene** (wiese_ziel, abend_ziel, teich): „Dies ist ein Bild aus einem Kinderspiel (Querformat-Handy, 844×390). Ein Kind
+  steuert die Figur (Schmetterling/Insekt) und soll Ziele anfliegen (hier: …). Beantworte: (1) Wo ist die Spielfigur,
+  wirkt sie wie Teil der gemalten Landschaft oder aufgeklebt (Licht, Schatten, Kontur)? (2) Erkennt ein Kind sofort,
+  wohin es fliegen soll – welche Ziele sind wo zu sehen und wie gut heben sie sich ab? (3) Stehen Tiere sichtbar auf dem
+  Boden, mit Schatten? (4) Kleine dunkle Punkte über der Wiese – wo? Note 1–10 (10 = Figur und Ziele fügen sich perfekt
+  in die gemalte Landschaft ein und Ziele sind sofort erkennbar; 7 = hübsches heutiges Handyspiel; 4 = einfaches
+  Browserspiel) und die drei größten Mängel.“
+- **Figur nah**: „Nahaufnahme einer Spielfigur in einer gemalten Landschaft. Beurteile die Figur: Material (Stoff/Plüsch
+  oder Plastik), Farbe je Körperteil, Licht (woher, passt es zur Landschaft?), Randlicht/Kontur, Schatten, wirkt sie
+  eingebunden oder aufgeklebt? Note 1–10 (10 = Figur wirkt wie Teil des Gemäldes und bleibt liebenswert erkennbar; 7 =
+  hübsches heutiges Handyspiel; 4 = einfaches Browserspiel) und die drei größten Mängel.“
+- **Tier nah**: „Nahaufnahme eines Tiers in einer gemalten Wiese. Beurteile: Steht es auf dem Boden (Füße sichtbar, im
+  Gras, darüber schwebend oder im Boden versenkt – harte waagrechte Schnittkante?), Kontaktschatten, Licht passend zur
+  Landschaft? Note 1–10 (10 = steht glaubhaft im gemalten Gras, eingebunden; 7 = hübsches heutiges Handyspiel; 4 =
+  einfaches Browserspiel) und die drei größten Mängel.“
+- **Zielanzeige** (ganze Seite): „Passt die Zielanzeige zum Malstil der Landschaft? Erkennt ein Kind sofort die
+  Richtung?“ + Note 1–10 und die drei größten Mängel.
+- **Werkstatt**: „Ist die Figur gut im Bild (Größe, Lage, nicht angeschnitten, nicht von der Karte verdeckt), sieht man
+  ihre Flügel und Werkstatt-Teile gut?“ + Note 1–10 und die drei größten Mängel.

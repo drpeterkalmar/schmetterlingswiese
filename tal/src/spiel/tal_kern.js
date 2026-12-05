@@ -25,7 +25,7 @@ import { createTarn } from '../../ref/painted-valley/src/valley/water.js';
 import { fromValley, heightAt, HERO, paint, START, TARN } from '../../ref/painted-valley/src/valley/world.js';
 import { G } from '../../../js/engine/gfx.js';
 import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
-import { W3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
+import { W3, U as U3, pvPatch, markiereSpiel, toonErsatz, figurLichtW3, anwenden, proBild } from './tal_w3.js';
 
 const Q = new URLSearchParams(location.search);
 
@@ -337,6 +337,7 @@ async function bau(renderer) {
   field.uniforms.uFloor.value.set(HERO[0], HERO[1], FLOOR.u0, FLOOR.v0);
   field.uniforms.uFloorInv.value = 1 / FLOOR.size;
   field.uniforms.tStrokes.value = createStrokes(renderer);
+  U3.tTalStrich.value = field.uniforms.tStrokes.value; // W3: Pinsel-Tonung der Figuren
   {
     const RES = 512, data = new Uint8Array(RES * RES * 2), step = EXTENT / RES;
     const byte = (slope) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + slope * 2)));

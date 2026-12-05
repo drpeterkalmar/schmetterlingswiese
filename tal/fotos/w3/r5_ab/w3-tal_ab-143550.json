@@ -1,0 +1,19 @@
+{
+ "speicher": {
+  "druckstufe": 1,
+  "frei_prozent": 51,
+  "frei_mb": 2185,
+  "ok": true
+ },
+ "last": {
+  "last_1min": 2.11,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 1,
+ "test_browser": 5,
+ "schwere_kinder": [],
+ "status": "belegt",
+ "grund": "5 anderer Test-Browser",
+ "id": "w3-tal_ab-143550"
+}
