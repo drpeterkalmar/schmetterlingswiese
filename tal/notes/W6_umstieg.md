@@ -359,3 +359,37 @@ Cache von 4.0.0, die Seite lädt im Menü einmal neu → 3.3.0. Spielstände ble
 von 3.3.0 lässt `/tal/` ins Netz) → Rückfall `laden`/`bau` → einmal neu laden → 3.3.0. Für einen späteren zweiten Versuch:
 `talspiel` ist dann Vorfahre von `main` (Merge wäre leer) → Dateistand von talspiel wieder als neuen Commit auf main setzen
 (`git commit-tree "talspiel^{tree}" -p origin/main …`). README/Auftrag im Arbeitszweig danach berichtigen.
+
+## Nachtrag 05.12.2026, 22:55–23:45: Gegenprüfung, Freigabe, Live-Gang (Fable)
+
+**Gegenprüfung des Helfer-Stands (Build 3453e2ddb1):** Node 95 von 95. `w6_pruef.py frisch umstieg` auf dem Endstand
+(`tal/out/w6_nacht/pruef.log`): 6 von 6 Schritten OK – erster Start online, zweiter Start offline bis „bereit“, `welt=alt`
+offline, Nur-Fliegen-Seite als eigene Seite, Umstieg von 3.3.0 nach 2 Neuladen mit Spielstand und ohne gemischte
+Fassungen. `tests/test_pwa_input.py` (alte Wiese): Installierbarkeit, Service-Worker, Offline-Start, Tasten und Touch ohne
+Fehler; der Test endete trotzdem mit Fehler, weil der Ordner `tests/out/` in diesem Klon fehlte (angelegt).
+`tests/test_ui.py` lief am Server in ein Zeitlimit (wartet 20 s auf die Ergebnis-Karte; die Sieger-Einlage dauert ohne
+Grafikkarte länger) – die zeitabhängigen Browser-Tests sind für den Rechner mit Grafikkarte geschrieben und am Server
+ohne Aussage. `tests/test_levels.py` (alle Missionen der alten Wiese) lief beim Live-Gang noch, bis dahin alle gewonnen.
+Ein übrig gebliebener Testserver des Helfers (Port 8792) wurde beendet.
+
+**Vor der Übernahme geändert:** absolute Server-Pfade in Auftrag, Notizen, Protokollen und Werkzeug-Köpfen durch `~/`
+ersetzt; `.nojekyll` angelegt; README ohne Verweise auf Arbeitsnotizen.
+
+**Freigabe:** Der Auftraggeber hat den Freigabe-Kandidaten am Handy gespielt („sieht unglaublich gut aus und spielt sich
+herrlich“) und den Umstieg freigegeben, mit einem Wunsch: „Vielleicht die seitlichen Wegweiserpfeile etwas kleiner und
+weniger grell“. Umgesetzt in `zielanzeige_tal.css`: Randtropfen 26 → 22 px (am Bildschirm rund 21×15 statt 25×18 px),
+heller Lichthof 16+7 px bei .55 → 10+4 px bei .36, Kern eine Spur wärmer, Schweif etwas kleiner; der Lichtpunkt über dem
+Ziel ist unverändert. Fotos der gewählten Stufe im Spiel (Foto-Rechner, Stand ohne Welt-Schalter, keine Seitenfehler):
+`tal/fotos/w6/r7_rand/` (erste, schwächere Stufe: `r6_rand/`). Helle Fläche des Tropfens im Foto: 243 CSS-px² gegenüber
+401 in der Fassung von 17:42 (die am Handy gesehene Fassung war noch kräftiger und ist im Spiel nicht fotografiert). Der
+Bildprüfer hält den Tropfen auf hellem Gras eher für zu unauffällig; maßgeblich ist das Urteil am Handy.
+
+**Live-Gang 4.0.0 (23:37), anders als in der Liste oben:** main bekommt EINEN neuen Commit mit dem Dateistand von
+`talspiel` OHNE Arbeitsmaterial – `pedidos/` und `tal/notes/` fehlen, `tal/fotos/` bleibt wie auf main (Grund: Was im
+veröffentlichten Zweig liegt, liefert die Webseite öffentlich aus). Eltern des Commits: `origin/main` und `talspiel`, kein
+Force-Push. Geprüft vor dem Schieben: außerhalb des Arbeitsmaterials gleich `talspiel`, jede Datei der Vorab-Liste im
+Commit, Suchlauf nach privaten Spuren über alle 49 neuen/geänderten Dateien ohne Befund. Tag `v3.3.0` auf dem alten Stand.
+Danach live: Build-Kennung 3bc605a8bb in `js/build.js`, `index.html` und `sw.js`; alle 92 Dateien der Vorab-Liste per
+Prüfsumme gleich; Pages-Lauf „success“; `pedidos/…` und `tal/notes/…` liefern 404.
+Künftige Live-Gänge deshalb nicht per `git push origin talspiel:main`, sondern wieder als gefilterter Commit
+(`commit-tree <Baum ohne Arbeitsmaterial> -p origin/main -p talspiel`). Der Rückweg auf 3.3.0 bleibt wie oben beschrieben.
