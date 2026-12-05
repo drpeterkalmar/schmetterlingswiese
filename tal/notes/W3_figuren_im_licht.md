@@ -233,3 +233,24 @@ Keine (`git diff f983f78..HEAD -- js/ index.html css/ sw.js tools/ README.md CHA
   zu den Steuerpfeilen (Logik `game.js`).
 - W5: Startzeit/Tempo nicht angefasst (Tal am Mac nach 35–45 s bereit).
 - W6: Umstieg von main.
+
+## Nachtrag 05.12.2026, 17:45: Randanzeige neu (Peters Urteil am Handy zum Stand W3)
+
+Peter: „Die seitlichen zielpfeile sind nicht cosy genug und riesig am handy“, „Rest perfekt“ (der Lichtpunkt über dem
+Ziel und alles andere aus W3 passt).
+
+Geändert, nur `tal/src/spiel/zielanzeige_tal.css` (Commits fb9acb3, d8d9d89 und der dieses Nachtrags):
+- Statt der runden goldenen Doppelwinkel ein kleiner **Lichttropfen** in der Farbe des Lichtpunkts, Spitze nach außen,
+  zwei verblassende Pünktchen als Schweif auf der Innenseite. Das Winkel-SVG bleibt im Markup, ist im Tal ausgeblendet.
+- Größe am Bildschirm (Querformat 844×390): Tropfen rund 32×19 px statt 50×57 px Doppelwinkel samt Schein, also etwa ein
+  Fünftel der Fläche (gemessen am Foto mit dpr 2).
+- Ziel höher/tiefer: Der Tropfen neigt sich um 32° nach oben bzw. unten, das runde ▲/▼-Abzeichen entfällt (`:has()`;
+  ohne `:has()` bleibt ein kleineres Abzeichen). Lage, Umschalten, Skalierung: unverändert in `js/game/game.js`.
+
+Belegt (Mac, Apple M1, Stufe handy, dpr 2, ganze Seite, Auftrag `tal/fotos/w3/auftraege/w3_rand.json`, Lauf 17:42,
+keine Seitenfehler): `tal/fotos/w3/r13_rand/rand-174236_{rand_rechts,rand_links,rand_tiefer,abend_rand}.jpg` – Seite und
+Richtung stimmen, Neigung bei höher/tiefer greift, kein Abzeichen, nichts verdeckt. Der letzte Feinschliff (Schein etwas
+kräftiger) ist nur an einer Testseite mit denselben Stilregeln geprüft, nicht mehr am Mac.
+Nicht belegt: ob ein Kind den kleinen Tropfen in Bewegung schnell genug findet. Der Bildprüfer hält ihn am hellen Gras
+für zu zurückhaltend und wünscht 8–10 % der Bildhöhe (jetzt rund 5 %); Peter wollte ihn kleiner. Das entscheidet Peter
+am Handy.
