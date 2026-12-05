@@ -585,7 +585,8 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
       vec2 d = vUv - 0.5;
       c *= 1.0 - uVignette * dot(d, d) * 1.6;
       c *= uExposure;
-      { float tl = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(tl), c, uTalSat) * uTalTint, 0.0); if (uTalKon != 1.0) c = pow(c / 0.12, vec3(uTalKon)) * 0.12; c += uTalLift; } // TAL W4 (Kontrast um 0,12 linear)
+      // TAL W4: Farbabgleich (Kontrast um 0,12 linear); helle Lichter (Glühwürmchen, Laterne, Mond, Ziele) behalten ihre Farbe
+      { float tl = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec3 cg = max(mix(vec3(tl), c, uTalSat) * uTalTint, 0.0); if (uTalKon != 1.0) cg = pow(cg / 0.12, vec3(uTalKon)) * 0.12; c = mix(cg + uTalLift, c, smoothstep(0.45, 1.4, tl)); }
       // a painter's curve: what is below white stays as it was mixed, and only the brightest lights are eased in
       vec3 hi = max(c - 0.62, 0.0);
       c = min(c, 0.62) + 0.38 * (1.0 - exp(-hi / 0.38));

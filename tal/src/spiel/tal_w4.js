@@ -135,19 +135,28 @@ export function himmelPatch(material) {
 // Bau; ohne uTalRosa.w > 0 unverändert). Nach dem Farbverlauf des Laubs, vor dem Licht: der Maler beleuchtet die Blüten
 // wie das Laub (goldene Stunde: warm), Ton je Laubbüschel wie bisher.
 const LAUB_ALT = 'col = mix(col, vec3(0.3, 0.56, 0.15), smoothstep(0.84, 0.92, tone));';
+const KERN_ALT = 'col = mix(col, vec3(0.09, 0.33, 0.11), smoothstep(0.58, 0.7, tone));';
 export function baumPatch(root) {
   let n = 0;
   root.traverse((o) => {
     const m = o.material;
+    if (m && !Array.isArray(m) && m.fragmentShader && m.fragmentShader.includes(KERN_ALT) && !m.fragmentShader.includes('TAL W4')) {
+      m.fragmentShader = m.fragmentShader.replace('layout(location = 0) out vec4 outC;', 'layout(location = 0) out vec4 outC;\nuniform vec4 uTalRosa;').replace(KERN_ALT, `${KERN_ALT}
+  float talR = uTalRosa.w * (1.0 - smoothstep(uTalRosa.z * 0.8, uTalRosa.z, distance(vWorld.xz, uTalRosa.xy))); // TAL W4: Kern rosa
+  if (talR > 0.0) col = mix(col, mix(vec3(0.24, 0.1, 0.15), vec3(0.52, 0.28, 0.35), smoothstep(0.35, 0.7, tone)), talR);`);
+      m.uniforms.uTalRosa = U4.uTalRosa; m.needsUpdate = true; n++;
+      return;
+    }
     if (!m || Array.isArray(m) || !m.fragmentShader || !m.fragmentShader.includes(LAUB_ALT) || m.fragmentShader.includes('TAL W4')) return;
     m.fragmentShader = m.fragmentShader.replace('layout(location = 0) out vec4 outC;', 'layout(location = 0) out vec4 outC;\nuniform vec4 uTalRosa;').replace(LAUB_ALT, `${LAUB_ALT}
   // TAL W4: Kirschblüten-Hain
   float talR = uTalRosa.w * (1.0 - smoothstep(uTalRosa.z * 0.8, uTalRosa.z, distance(vWorld.xz, uTalRosa.xy)));
   if (talR > 0.0) {
-    vec3 talRosa = mix(vec3(0.15, 0.05, 0.08), vec3(0.4, 0.16, 0.23), smoothstep(0.3, 0.42, tone));
-    talRosa = mix(talRosa, vec3(0.64, 0.34, 0.42), smoothstep(0.56, 0.68, tone));
-    talRosa = mix(talRosa, vec3(0.86, 0.62, 0.68), smoothstep(0.84, 0.92, tone));
-    col = mix(col, talRosa, talR * (0.8 + 0.2 * vRand.x));
+    // (r3: kräftiger Verlauf + grüner Kern innen lasen sich als „Konfetti“: weicher Verlauf, Kern mit eingefärbt)
+    vec3 talRosa = mix(vec3(0.3, 0.13, 0.18), vec3(0.5, 0.24, 0.31), smoothstep(0.3, 0.5, tone));
+    talRosa = mix(talRosa, vec3(0.72, 0.45, 0.53), smoothstep(0.55, 0.75, tone));
+    talRosa = mix(talRosa, vec3(0.85, 0.64, 0.7), smoothstep(0.84, 0.95, tone));
+    col = mix(col, talRosa, talR);
   }`);
     m.uniforms.uTalRosa = U4.uTalRosa;
     m.needsUpdate = true;
@@ -346,8 +355,9 @@ export function teichPatch(pond) {
 // ---- (3) Sonnenblumenfeld: dichtes Feld kleiner Sonnenblumen in Reihen als reine Kulisse (ein InstancedMesh, ≈ 34
 // Dreiecke je Blume, mitgemalt), zwischen den großen Sonnenblumen des Spiels (Landeplätze, unverändert). Eigene
 // Zufallsfolge: die des Spiels (Bank, Tiere) bleibt unberührt. Keine Kollision (wie Gras).
+let feld = null;
 export function feldBauen(geo, rngFn, toonMat, sunDir, { R = 64, rMin = 16, frei, boden }) {
-  if (!W4.an) return null;
+  feld = null;
   const { Build, P, petalGeo } = geo;
   const b = new Build();
   b.add(P.box(0.05, 1.0, 0.05), 0x4f8f33, { p: [0, 0.5, 0] });
@@ -355,8 +365,10 @@ export function feldBauen(geo, rngFn, toonMat, sunDir, { R = 64, rMin = 16, frei
   const kopf = new THREE.CircleGeometry(0.3, 9); kopf.translate(0, 0, 0.02);
   const herz = new THREE.CircleGeometry(0.13, 7); herz.translate(0, 0, 0.045);
   const rueck = new THREE.CircleGeometry(0.22, 7); rueck.rotateY(Math.PI);
-  const neig = { p: [0, 1.02, 0.04], r: [-0.25, 0, 0] };
-  b.add(kopf, 0xffbf1c, neig); b.add(herz, 0x6a3a14, neig); b.add(rueck, 0x5a8a30, neig);
+  // (r3: Köpfe zur Sonne gedreht, von hinten „dunkle Scheiben, wie verwelkt“ → schräg zum Himmel: aus der Flugsicht von allen
+  //  Seiten gelb; Rückseite hellgrün)
+  const neig = { p: [0, 1.02, 0.04], r: [-0.95, 0, 0] };
+  b.add(kopf, 0xffbf1c, neig); b.add(herz, 0x6a3a14, neig); b.add(rueck, 0x8fbf55, neig);
   const g = b.build();
   const sy = Math.atan2(sunDir.x, sunDir.z);
   const pts = [];
@@ -382,11 +394,13 @@ export function feldBauen(geo, rngFn, toonMat, sunDir, { R = 64, rMin = 16, frei
   im.computeBoundingSphere();
   im.userData.talW4Feld = pts.length;
   im.name = 'w4feld';
+  feld = im;
   return im;
 }
 
 /** nach jedem Weltwechsel und Umschalten: alles, was an der Stimmung hängt */
 export function objekteAnwenden(K) {
+  if (feld) feld.visible = W4.an; // (3) Kulissen-Feld: zur Laufzeit schaltbar (A/B im selben Bild)
   gluehAnwenden(null);
   laterneAnwenden(K);
 }
