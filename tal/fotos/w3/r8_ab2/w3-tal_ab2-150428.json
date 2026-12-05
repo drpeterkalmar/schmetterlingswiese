@@ -1,0 +1,216 @@
+{
+ "status": "ok",
+ "id": "w3-tal_ab2-150428",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "tier_nah_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_tier_nah_an.jpg"
+  },
+  {
+   "name": "tier_nah_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_tier_nah_aus.jpg"
+  },
+  {
+   "name": "werkstatt_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_werkstatt_an.jpg"
+  },
+  {
+   "name": "werkstatt_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_werkstatt_aus.jpg"
+  },
+  {
+   "name": "teich_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_teich_an.jpg"
+  },
+  {
+   "name": "teich_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r8_ab2/w3-tal_ab2-150428_teich_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   49,
+   0
+  ],
+  [
+   6.1,
+   1,
+   46,
+   339
+  ],
+  [
+   11.7,
+   1,
+   45,
+   372
+  ],
+  [
+   17.1,
+   1,
+   41,
+   389
+  ],
+  [
+   22.9,
+   1,
+   41,
+   497
+  ],
+  [
+   28.6,
+   1,
+   41,
+   548
+  ],
+  [
+   34.2,
+   1,
+   44,
+   801
+  ],
+  [
+   39.7,
+   1,
+   44,
+   844
+  ],
+  [
+   45.0,
+   1,
+   40,
+   474
+  ],
+  [
+   50.3,
+   1,
+   39,
+   516
+  ],
+  [
+   55.6,
+   1,
+   41,
+   349
+  ],
+  [
+   61.0,
+   1,
+   39,
+   377
+  ],
+  [
+   66.4,
+   1,
+   40,
+   498
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 45.0,
+ "info": {
+  "log": [
+   {
+    "n": "tier_nah",
+    "art": "capy",
+    "tier": [
+     577,
+     -15
+    ],
+    "pos": [
+     31.98,
+     -1.41,
+     -7.38
+    ],
+    "s": 1.03
+   },
+   {
+    "n": "werkstatt",
+    "figur": [
+     255,
+     225
+    ],
+    "ziel": null,
+    "pos": [
+     5.71,
+     0.91,
+     14
+    ],
+    "k": {
+     "st": 12.5,
+     "w3": false
+    }
+   },
+   {
+    "n": "teich",
+    "figur": [
+     422,
+     233
+    ],
+    "ziel": [
+     422,
+     206
+    ],
+    "pos": [
+     14.11,
+     1.51,
+     20.42
+    ],
+    "k": {
+     "st": 15.5,
+     "w3": true
+    }
+   }
+  ],
+  "fehler": [],
+  "kern": {
+   "stunde": 15.5,
+   "welt": "teich",
+   "bereitMs": 33050,
+   "fehler": [],
+   "w3": false
+  },
+  "frames": 341,
+  "zustand": null
+ },
+ "dauer_s": 69.5,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 49,
+  "frei_mb": 1987,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.89,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 1
+}
