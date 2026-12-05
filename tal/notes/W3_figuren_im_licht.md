@@ -34,6 +34,8 @@ Rand der Figur und der Ziele (Tropfen mit Linie = dunkler Fleck).
 | 3 | 14:04 | `w3_tal_ab.json` | A/B in einer Sitzung (W3 an/aus) | abgebrochen (Speicherdruck Mac, Tal nach 44 s noch nicht bereit, eine Queue-Aufgabe lief am Mac), kein Bild |
 | 4 | 14:25 | `w3_tal_ab.json` | dto. | „belegt“ (Last 5,5 über 4 Kernen), kein Lauf |
 | 5 | 14:35 | `w3_tal_ab.json` | dto. | „belegt“ (5 andere Test-Browser am Mac), kein Lauf |
+| 6 | 14:46 | `w3_tal_ab_r6.json` (Stand 8bcbfa6) | A/B in einer Sitzung: wiese_ziel, figur_nah, abend_ziel je an/aus | **ok**, 6 Bilder, 0 Fehler, Canvas 844×390 (Auftrag dpr 1: Stufe handy mit dpr 1,5 ändert die Bildgröße nicht – (6) belegt) |
+| 7 | 14:52 | `w3_tal_guide.json` (Stand 8bcbfa6, ganze Seite) | Zielanzeige vorher/nachher | 5 von 6 Bildern, dann Abbruch (Speicherdruck) |
 
 Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur kurz
 lang vorgerendert (höchstens 3 s; 0,25 s brach `loopify` mit negativer Länge – Testbrowser, 2 Seitenfehler) – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
@@ -102,3 +104,29 @@ tierSchieb, werkD, werkH`; `tonlos` (Test).
   Richtung?“ + Note 1–10 und die drei größten Mängel.
 - **Werkstatt**: „Ist die Figur gut im Bild (Größe, Lage, nicht angeschnitten, nicht von der Karte verdeckt), sieht man
   ihre Flügel und Werkstatt-Teile gut?“ + Note 1–10 und die drei größten Mängel.
+
+## Ergebnisse je Punkt (laufend)
+
+### Lauf 6 (A/B in derselben Sitzung, Stand 8bcbfa6) – feste Fragen
+
+| Motiv | aus (= W2) | an (W3) | Wortlaut des Prüfers / Messung |
+|---|---|---|---|
+| wiese_ziel | 4/10 (r1 vorher: 4/10) | **5/10** | Schatten im Bild (A/B-Differenz: 16–19 % der Pixel unten Mitte, 340–500 × 325–390), aber am unteren Bildrand: bei 2,6 m Flughöhe liegt der Boden unter der Figur am Rand der Spielkamera; im 1,5×-Ausschnitt „klar sichtbarer, weichgezeichneter Schatten … am unteren Wegrand“, „Herz mit weichem, hellem Glow-Hof“; Gesamturteil weiter „aufgeklebt“ |
+| figur_nah | – (r1 vorher: 4/10) | **5/10** | im direkten Vergleich: „Konturen dünner und weicher … Glanzpunkt weicher … eingebundener: B (W3)“, Farben je Körperteil „in beiden Bildern gleich geblieben“; aber: „liebenswerter eher A“ (die kleinen Tiere ohne Linie „gehen fast im Hintergrund unter“), Kopf weiter „glänzendes Spitzlicht“, Schatten im Gras nicht erkennbar |
+| abend_ziel | 5/10 | 5/10 | an: „großer, grün-gelb leuchtender Lichtball (Radius ca. 20 px)“, zweites Glühwürmchen klein; Hauptkritik bei beiden: Wiese taghell trotz Abendhimmel (W4) |
+
+Folgerungen (Commit 6cb7ed1): Schatten größer (Radius 0,9 statt 0,62 m × Figurengröße) und dunkler (0,85), Glanz fast ganz
+weich (0,95), Pinsel-Tonung der Figuren (Strich-Textur des Tals über die UV der Figur, ±15 %), kleine Mitbewohner nah
+wieder mit dünner Linie (Lesbarkeit) und erst ab 20–35 m ohne Linie, dazu für Mitbewohner und Tiere Luftperspektive ab
+20 m (höchstens 55 % Dunstfarbe des Tals) – die „dunklen Punkte“ waren auch ohne Linie dunkle Tiere ohne Dunst.
+
+### Lauf 7 (Zielanzeige, ganze Seite, Stand 8bcbfa6) – Frage „Passt die Zielanzeige zum Malstil? Erkennt ein Kind sofort die Richtung?“
+
+| Motiv | heute (aus) | Tal-Stil (an) | Wortlaut |
+|---|---|---|---|
+| Stern über dem Ziel | 5/10 | 5/10 | aus: „wirkt wie ein Sticker auf dem gemalten Bild“; an: „Stil passt weitgehend … wirkt nicht wie ein harter UI-Fremdkörper“, aber „zu klein, zu blass, ohne Kontur, Dreieck kaum zu erkennen“ |
+| Randpfeil | 6/10 | 5/10 | aus: „harte, vektorartige UI-Pfeile mit dunkler Kontur … Richtung grundsätzlich klar“; an: „warme Cremefarbe und runde Formen harmonieren“, aber „blass, klein … geht fast unter“ |
+| Abend, Stern | – | 5/10 | „weiches Glühen … fügt sich in die malerische Abendstimmung gut ein“ (Stil ≈ 7), Lesbarkeit ≈ 4 |
+
+Folgerung (Commit 1b1c900): Lichtpunkt größer (60 statt 46 % des Kastens), Gold wärmer, weicher dunkler Schein kräftiger
+(Spitze und Pfeile mit doppeltem dunklem Schatten-Schein und hellem Hof). Lage und Größe setzt weiter `game.js`.
