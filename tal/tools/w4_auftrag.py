@@ -9,7 +9,7 @@ Varianten:
   teich_ab   Mission 3-1: Startblick aus (w4 aus, Start), an (w4 an, Neustart: Spiel-Teich kleiner → Start näher am See);
              Seerosen nah an/aus; Startblick Sonnenblumenfeld 2-1 an/aus
   welt_ab    <welt>: Startblick an/aus und zweites Motiv an/aus für sonne (2-1), kirsch (4-1), wiese (1-1): zusatz welt=…
-  bogen      Kontaktbogen: Startblick aller fünf Welten (w4 an) + Abend aus, dpr 1,5
+  bogen      Kontaktbogen: Startblick aller fünf Welten (w4 an) + Morgen aus, dpr 1,5
 Zusatz-Parameter (z. B. "nachtMond=1.2") werden an die Adresse gehängt.
 
 Kamera und Einfrieren wie W3 (tal/tools/w3_auftrag.py): Spiel eingefroren, darst.bereit = false, Hinweis-/Toast-Zeilen aus.
@@ -173,8 +173,9 @@ def auftrag(variante, zusatz=""):
         ]
     elif variante == "bogen":
         dpr = 1.5
-        schritte = [{"name": "wiese_start", "vor": helfer("__game.start('1-1','leicht')"), "bedingung": start_bed("1-1"), "warte_s": 20}]
-        prev = "wiese_start"
+        schritte = [{"name": "wiese_start", "vor": helfer("__game.start('1-1','leicht')"), "bedingung": start_bed("1-1"), "warte_s": 20},
+                    {"name": "wiese_start_aus", "vor": AUS.format("wiese_start")}]
+        prev = "wiese_start_aus"
         for w, lv in (("sonne", "2-1"), ("teich", "3-1"), ("kirsch", "4-1"), ("abend", "5-1")):
             schritte.append({"name": f"{w}_start", "vor": start(lv, True, prev), "bedingung": start_bed(lv), "warte_s": 12})
             prev = f"{w}_start"

@@ -52,6 +52,9 @@ Der Prüfer streut um etwa einen Punkt.
 | 3 | 16:20 | `w4_mix_r3.json` (cf35940) | Startblick an/aus: Abend, Kirsch, Sonne | ok, 6 Bilder |
 | 4 | 16:27 | `w4_r4.json` (01616bf) | Abend, Teich (Neustart ohne Neubau – ungültig), Sonne | ok, 6 Bilder |
 | 5 | 16:36 | `w4_r5.json` (f06858a) | Abend, Teich aus/an (Welt neu gebaut), Morgen an/aus | ok, 6 Bilder |
+| 6 | 16:43 | `w4_r6.json` (f71b96e) | Startblick an/aus: Abend, Kirsch, Morgen | ok, 6 Bilder |
+| 7 | 16:51 | `w4_r7.json` (5102c88) | Teich aus/an (Neubau), Sonne an/aus, Morgen an/aus | ok, 6 Bilder |
+| 8 | 16:58 | `w4_r8.json` (5e8281c) | Sonne an/aus (Köpfe), Morgen (Sonne gedreht), Kirsch, Abend | **abgebrochen_speicher** nach 1 Bild (Mac, nicht der Code) |
 
 ## (1) Glühwürmchen-Abend
 
