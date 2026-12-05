@@ -20,7 +20,7 @@ export const W4 = {
   an: Q.get('w4') !== '0',
   // (1) Nacht
   nachtMond: num('nachtMond', 0.8), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
-  nachtHimmel: num('nachtHimmel', 0.6), // Stärke des Himmelslichts (Umgebung)
+  nachtHimmel: num('nachtHimmel', 0.8), // Stärke des Himmelslichts (Umgebung)
   nachtLichtEl: num('nachtLichtEl', 34), // Höhe des Mondlichts in Grad (Licht für Wiese und Baumschatten)
   mondEl: num('mondEl', 14), // Höhe des gemalten Monds in Grad (Kamera sieht am Startplatz bis etwa 13° über den Horizont)
   mondAz: num('mondAz', 200), // Richtung des Monds in Grad, gemessen von der Richtung des Sonnenuntergangs
@@ -57,7 +57,8 @@ export const W4 = {
   // (5) Morgen (Welt wiese)
   morgen: num('morgen', 1), // 1 = Morgenstimmung an
   morgenStunde: num('morgenStunde', 18.2), // Spender-Stunde für Sonnenhöhe und Farben (≈ 29° hoch), Richtung gespiegelt
-  morgenDunst: num('morgenDunst', 2.3), // Dunst im Tal (Faktor auf den Wert der Stunde)
+  morgenDunst: num('morgenDunst', 2.3),
+  morgenHimmel: num('morgenHimmel', 1), // Morgenhimmel + Endbild (0 = Farben der Stunde) // Dunst im Tal (Faktor auf den Wert der Stunde)
   // (3) Sonnenblumenfeld
   feldAbstand: num('feldAbstand', 0.8), // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
 };
@@ -243,6 +244,15 @@ function morgenStimmung(K) {
     fogDensity: u.uFogDensity.value * W4.morgenDunst,
   });
   sky.clouds.setLight({ sunDir: d, lit: MORGEN_C.lit.setRGB(1.4, 1.22, 1.0), mid: MORGEN_C.mid.setRGB(0.7, 0.72, 0.8), shade: MORGEN_C.shade.setRGB(0.38, 0.47, 0.66), under: MORGEN_C.under.setRGB(0.3, 0.4, 0.6), haze: MORGEN_C.fog });
+  // (r6: weiter als „Mittag … kräftiges Blau des Himmels“ gelesen; lange Schatten gibt es im Tal nicht → Morgenhimmel:
+  //  Zenit blasser, Horizont pfirsichfarben, Sonnenschein golden; Endbild etwas weicher und dunstiger. Relativ zu den Farben
+  //  der Stunde, stimmung() läuft genau einmal nach jedem sky.setHour)
+  const s = sky.uniforms, k = W4.morgenHimmel;
+  s.uZenith.value.lerp(s.uHorizon.value, 0.22 * k);
+  s.uMid.value.lerp(s.uHorizon.value, 0.18 * k);
+  s.uHorizon.value.multiply(_c.setRGB(1 + 0.16 * k, 1 + 0.03 * k, 1 - 0.12 * k));
+  s.uGlow.value.multiply(_c.setRGB(1 + 0.45 * k, 1 + 0.18 * k, 1 - 0.1 * k));
+  if (K.frame) K.frame.grade = { sat: 1 - 0.08 * k, kon: 1, tint: [1 + 0.025 * k, 1, 1 - 0.04 * k], lift: [0.002 * k, 0.003 * k, 0.005 * k] };
   sky.exposure = 1;
   return d;
 }

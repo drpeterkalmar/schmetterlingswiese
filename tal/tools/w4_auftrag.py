@@ -133,6 +133,17 @@ def auftrag(variante, zusatz=""):
             {"name": "wiese_start_an", "vor": start("1-1", True, "teich_start_an"), "bedingung": start_bed("1-1"), "warte_s": 12},
             {"name": "wiese_start_aus", "vor": AUS.format("wiese_start_an")},
         ]
+    elif variante == "r7":
+        # Teich aus (W3, erster Bau) / an (Welt neu gebaut), Sonnenblumenfeld an/aus, Morgen an/aus
+        neu_bauen = "(W4h.merk('teich_start_aus'),__talKern.w4(true),W4h.weiter(),__app.world.def=null,__game.start('3-1','leicht'),1)"
+        schritte = [
+            {"name": "teich_start_aus", "vor": helfer("__talKern.w4(false),__game.start('3-1','leicht')"), "bedingung": start_bed("3-1"), "warte_s": 20},
+            {"name": "teich_start_an", "vor": neu_bauen, "bedingung": start_bed("3-1"), "warte_s": 12},
+            {"name": "sonne_start_an", "vor": start("2-1", True, "teich_start_an"), "bedingung": start_bed("2-1"), "warte_s": 12},
+            {"name": "sonne_start_aus", "vor": AUS.format("sonne_start_an")},
+            {"name": "wiese_start_an", "vor": start("1-1", True, "sonne_start_aus"), "bedingung": start_bed("1-1"), "warte_s": 12},
+            {"name": "wiese_start_aus", "vor": AUS.format("wiese_start_an")},
+        ]
     elif variante == "teich_ab":
         schritte = [
             {"name": "teich_start_aus", "vor": helfer("__talKern.w4(false);__game.start('3-1','leicht')"), "bedingung": start_bed("3-1"), "warte_s": 20},
