@@ -10,7 +10,6 @@
 //  Die Wolken-Würfelkarte wird je Weltwechsel genau EINMAL gemalt (wie bisher bei jeder neuen Stunde), nie je Bild.
 import * as THREE from 'three';
 import { ORT } from './terrain_tal.js';
-import { HERO } from '../../ref/painted-valley/src/valley/world.js';
 
 const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const num = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.get(k)) : d);
@@ -58,9 +57,11 @@ export const W4 = {
   morgen: num('morgen', 1), // 1 = Morgenstimmung an
   morgenStunde: num('morgenStunde', 18.2), // Spender-Stunde für Sonnenhöhe und Farben (≈ 29° hoch), Richtung gespiegelt
   morgenDunst: num('morgenDunst', 2.3),
-  morgenHimmel: num('morgenHimmel', 1), // Morgenhimmel + Endbild (0 = Farben der Stunde) // Dunst im Tal (Faktor auf den Wert der Stunde)
+  morgenHimmel: num('morgenHimmel', 1), // Morgenhimmel + Endbild (0 = Farben der Stunde)
+  morgenDreh: num('morgenDreh', 180), // Sonne gegenüber dem Stand der Spender-Stunde um die Senkrechte gedreht (Grad) // Dunst im Tal (Faktor auf den Wert der Stunde)
   // (3) Sonnenblumenfeld
-  feldAbstand: num('feldAbstand', 0.8), // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
+  feldAbstand: num('feldAbstand', 0.8),
+  sfBlick: num('sfBlick', 0.46), // Blickrichtung der Köpfe der Spiel-Sonnenblumen (Azimut, rad; −1 = wie W3 zur Tal-Sonne) // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
 };
 
 /** gemeinsame Uniforms (per Referenz in den gepatchten Materialien) */
@@ -231,9 +232,10 @@ export function stimmung(K, a) {
 const MORGEN_C = { sun: new THREE.Color(), sky: new THREE.Color(), fog: new THREE.Color(), fogSun: new THREE.Color(), lit: new THREE.Color(), mid: new THREE.Color(), shade: new THREE.Color(), under: new THREE.Color() };
 function morgenStimmung(K) {
   const { sky, field } = K;
-  const L = Math.hypot(HERO[0], HERO[1]) || 1, hx = HERO[0] / L, hz = HERO[1] / L;
-  const d = sky.sunDir, dot = d.x * hx + d.z * hz;
-  d.set(2 * dot * hx - d.x, d.y, 2 * dot * hz - d.z).normalize(); // gespiegelt an der Talachse
+  // (r7: an der Talachse gespiegelt kam die Sonne fast aus der Abendrichtung, wenn sie längs des Tals untergeht →
+  //  um die Senkrechte gedreht, Standard 180°: Morgen- statt Abendseite)
+  const d = sky.sunDir, dw = THREE.MathUtils.degToRad(W4.morgenDreh), cw = Math.cos(dw), sw = Math.sin(dw);
+  d.set(d.x * cw - d.z * sw, d.y, d.x * sw + d.z * cw).normalize();
   const u = field.uniforms;
   field.setLight({
     sunDir: d,
