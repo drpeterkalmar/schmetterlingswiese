@@ -34,8 +34,9 @@ export const W3 = {
   halo: num('halo', 1.6), // Lichthof der Ziele: Stärke-Faktor
   haloMin: num('haloMin', 0.07), // Mindest-Durchmesser des Lichthofs als Anteil der Bildhöhe (0,07 = 27 von 390 Zeilen)
   tierSchieb: num('tierSchieb', 0.3), // Radius, in dem Tiere das Gras teilen (je Größe; W2: 0,5 → Füße standen auf platt gedrücktem Gras)
-  werkD: num('werkD', 4.2), // Werkstatt quer: Kameraabstand je Figurengröße (Spiel: 6,0 → Figur klein, Körper 8 % der Breite)
-  werkH: num('werkH', 1.45), // Werkstatt quer: Kamerahöhe über der Figur (Spiel: 0,9 → Flügel nur von der Kante)
+  werkD: num('werkD', 3.8), // Werkstatt quer: Kameraabstand je Figurengröße (Spiel: 6,0 → Figur klein; r8 mit 4,2: 6/10 „noch zu klein“)
+  werkH: num('werkH', 1.75), // Werkstatt quer: Kamerahöhe über der Figur (Spiel: 0,9 → Flügel nur von der Kante; r8 mit 1,45: „fast frontal“)
+  tierR: num('tierR', 1.35), // Kontaktschatten der Tiere: Radius je Schattenradius des Spiels (Rand ums Tier im Gras)
 };
 
 /** gemeinsame Uniforms (per Referenz in allen gepatchten Materialien) */
@@ -244,15 +245,16 @@ export function proBild(app, focus, K) {
     if (A && A.list) for (const a of A.list) {
       if (a.onWater) continue;
       const im = A.meshes && A.meshes[a.kind];
-      const r = (im && im.userData.shadow ? im.userData.shadow : 0.55) * (a.scale || 1) * 0.95 * (1 - Math.min(0.45, (a.hop || 0) * 0.8));
+      // r8: mit 0,95 × Schattenradius lag der Schatten fast ganz unter dem Körper (Gras darunter nur 7 % dunkler) → Rand ums Tier
+      const r = (im && im.userData.shadow ? im.userData.shadow : 0.55) * (a.scale || 1) * W3.tierR * (1 - Math.min(0.45, (a.hop || 0) * 0.8));
       _kand.push({ x: a.pos.x, z: a.pos.z, r, d: (a.pos.x - cam.x) ** 2 + (a.pos.z - cam.z) ** 2 });
     }
     if (life && life.bunnies) for (const B of life.bunnies) {
       if (B.pos.x > 9000) continue;
-      _kand.push({ x: B.pos.x, z: B.pos.z, r: (life.bunShadowR || 0.45) * 0.75 * (1 - Math.min(0.45, (B.hop || 0) * 0.8)), d: (B.pos.x - cam.x) ** 2 + (B.pos.z - cam.z) ** 2 });
+      _kand.push({ x: B.pos.x, z: B.pos.z, r: (life.bunShadowR || 0.45) * 0.75 * W3.tierR * (1 - Math.min(0.45, (B.hop || 0) * 0.8)), d: (B.pos.x - cam.x) ** 2 + (B.pos.z - cam.z) ** 2 });
     }
     _kand.sort((a, b) => a.d - b.d);
-    for (const t of _kand) { if (n >= 8) break; S[n++].set(t.x + ORT.x, t.z + ORT.z, t.r, W3.schatten * 0.92); }
+    for (const t of _kand) { if (n >= 8) break; S[n++].set(t.x + ORT.x, t.z + ORT.z, t.r, Math.min(0.95, W3.schatten * 1.1)); }
   }
   for (; n < 8; n++) S[n].set(0, 0, 0, 0);
 }
