@@ -69,7 +69,8 @@ export class Renderer {
     // W5 (3): Automatik – nur im Flug, sichtbar, nach dem Bau und nicht kurz nach Weltwechsel/Größenänderung
     if (this.auto && this.auto.z.an) {
       const app = window.__app, g = app && app.game;
-      const lage = { flug: !!(g && g.state === 'play'), sichtbar: typeof document === 'undefined' || document.visibilityState !== 'hidden', laden: !K.fertig || K.vorwaermen, seitWechselMs: now - Math.max(K.wechselZeit || 0, this._resizeT || 0) };
+      const lage = { flug: !!(g && g.state === 'play') && !window.__freeze, // eingefroren (nur Werkzeuge) ist kein Flug
+      sichtbar: typeof document === 'undefined' || document.visibilityState !== 'hidden', laden: !K.fertig || K.vorwaermen, seitWechselMs: now - Math.max(K.wechselZeit || 0, this._resizeT || 0) };
       const neu = this.auto.bild(rohMs, lage, now);
       if (neu) { this.autoDeckel = neu; w5ls.set(SPEICHER.autoDpr, String(neu)); this.resize(true); }
     }

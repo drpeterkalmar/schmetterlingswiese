@@ -179,7 +179,9 @@ export async function bodenParallel(G, teile) {
 export function teileZahl() {
   if (W5.teile > 0) return W5.teile;
   const hc = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4;
-  return Math.max(1, Math.min(4, hc - 2));
+  // höchstens 2: am Mac (8 Kerne) brauchten 4 Threads für den Boden länger als W4 mit einem (Läufe 3/4/6: 9,2–11,6 s gegen
+  // 7,3 s) – zusammen mit Ebene, Horizont und Haupt-Thread (Shader, Himmel) waren das mehr Threads als schnelle Kerne
+  return Math.max(1, Math.min(2, hc - 2));
 }
 
 const frisch = {}; // neu gerechnete Teile, nach dem Fertigwerden in den Zwischenspeicher

@@ -17,7 +17,7 @@ Ohne `?welt=tal` wird kein Tal-Modul geladen (unverändert seit W2).
   Mesh aus fertigen Daten). `bake.worker.js` kann neu Bänder des Bodens (`groundRows`), Punkte des Horizonts
   (`hzPunkte`) und Bänder der Landkarte (`farRows`).
 - Schalter (nur mit `?welt=tal`): `w5=0` (alles aus = W4), `w5cache=0`, `w5teile=N` (Arbeits-Threads, Standard
-  min(4, Kerne − 2)), `w5horizont=0`, `w5sicht=0`, `w5menue=0`, `w5schatten=0` (+ Regler `w5schattenAb`, `…Wachsen`,
+  min(2, Kerne − 2); bis 46c6c82: min(4, …)), `w5horizont=0`, `w5sicht=0`, `w5menue=0`, `w5schatten=0` (+ Regler `w5schattenAb`, `…Wachsen`,
   `…RMax`, `…DMin`), `auto=0`. Zur Laufzeit: `__talKern.w5(an)` (Sichtprüfung + Schatten), `__talKern.w5sicht(an)`,
   `__talKern.w5gpu(an)` (GPU-Zeit je Bild in `__talKern.gpu.werte`), `__talKern.w5groesse()`, `__talKern.w5leeren()`.
 
@@ -34,6 +34,9 @@ Klicks in der Capture-Phase auf `ui.root`, Hinweis als eigenes Element am `body`
 | 2 | 18:19 | `w5_r2_basis.json` (dasselbe) | Wiederholung | **abgebrochen_speicher** nach 38 s, keine Werte |
 | 3 | 18:30 | `w5_r3_start1.json` (a4f9316) | erster Start W5 + Neuladen; Werte in den Schritt-Rückgaben | **abgebrochen_speicher** nach 34 s – Werte des ersten Starts kamen an (Schritt 1) |
 | 4 | 18:43 | `w5_r4_start1.json` (a4f9316) | dasselbe, Schritt 1 wartet aufs Merken | **ok**, 3 Bilder, beide Starts gemessen |
+| 5 | 18:56 | `w5_r5_sicht.json` (0602d13) | Bäume aus/an, Schatten | **abgebrochen_speicher** nach 28 s, kein Bild |
+| 6 | 19:07 | `w5_r6_schatten.json` (46c6c82) | Schatten W5/W3 im Startblick, Bäume aus/an, GPU-Zeit, Schatten tief | **ok**, 5 Bilder (Automatik senkte dabei die Pixeldichte 1,5 → 1,25 → 1,0, siehe (3)) |
+| 7 | 19:14 | `w5_r7_start0.json` (e3b6ba0, `w5=0`) | Stand W4: erster Start + Neuladen | **ok**, 3 Bilder, beide Starts gemessen |
 
 Lehre: Der Mac geht in diesen Läufen bei 37–41 % freiem Speicher auf Druckstufe 2. Messwerte deshalb in die Rückgabe
 (`vor`) jedes Schritts legen (≤ 500 Zeichen) – die Bilder und Schritt-Rückgaben bis zum Abbruch kommen zurück, `info` nicht.
@@ -68,7 +71,9 @@ Titel tat nichts, bis das Tal stand (Startsperre). Hintergrund: einfarbig hellbl
 | Stand | erster Start `bereitMs` | zweiter Start (Neuladen) `bereitMs` | Quelle |
 |---|---|---|---|
 | W4 (vorher) | 19 000–26 409 (W2/W4-Notizen; Boden-Worker 9,1 s, Himmel 6,2 s, Bau 5,7 s, Shader 4,8 s, Vorwärmen 2,3 s) | **nicht gemessen** (Läufe 1 und 2 abgebrochen) | W2-Notiz Nachtrag 13:14, W4-Notiz r10 (bereit 25,5 s) |
+| W4 (`w5=0`, Lauf 7, gleiche Probe) | **15 715** (Boden-Worker 7,3 s, Horizont auf dem Haupt-Thread im Bau 3,5 s) | **11 769** (Boden-Worker 4,4 s) = 75 % | `tal/fotos/w5/r7_start0/*.json` |
 | W5 a4f9316 (Zwischenspeicher, 4 Boden-Threads, Horizont im Thread) | 21 232 (Lauf 3) · **17 972** (Lauf 4) | **6 849** (Lauf 4) = 38 % des ersten | Schritt-Rückgaben in `tal/fotos/w5/r3_start1/*.json`, `tal/fotos/w5/r4_start1/*.json` |
+| W5 46c6c82 (Aufgaben-Schlange: 4 Threads + Haupt-Thread) | 18 545 (Lauf 6; Boden 11,6 s) | – | `tal/fotos/w5/r6_schatten/*.json` |
 
 Teilzeiten Lauf 4 (ms; erster / zweiter Start): auf den Boden warten 7 818 / 860 · Feld 1 052 / 872 · Bau 2 165 / 1 460 ·
 auf den Himmel warten 33 / 7 · Shader 2 587 / 1 054 · Vorwärmen 1 564 / 936 · Himmel gesamt 1 677 / 724.
