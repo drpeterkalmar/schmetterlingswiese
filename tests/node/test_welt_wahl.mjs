@@ -144,6 +144,13 @@ test('(2c) Kind lädt neu oder schließt während des Ladens (beliebig oft): nie
   assert.equal(startListe(ls).t.length, 1);
 });
 
+test('(2c) im Hintergrund geöffnet zählt erst, wenn die Seite sichtbar wird', () => {
+  const ls = speicher();
+  const s = seite({ ls, sichtbar: 'hidden' });
+  assert.equal(s.w.welt, 'tal'); assert.equal(ls.m.has('wiese_welt_start'), false);
+  s.zeigen(); assert.equal(startListe(ls).t.length, 1);
+});
+
 test('(2c) bereit löscht die unvollendeten Starts', () => {
   const ls = speicher();
   seite({ ls, jetzt: 1e12 });

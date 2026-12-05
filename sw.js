@@ -1,5 +1,5 @@
 // Service-Worker: offline spielbar, sauberes Cache-Busting über Inhalts-Hash (tools/update_sw.py)
-const VERSION = '5647457af9';
+const VERSION = '3453e2ddb1';
 const CACHE = 'schmetterlingswiese-' + VERSION;
 const ASSETS = [
   './',

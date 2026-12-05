@@ -176,6 +176,22 @@ Neue Werkzeuge: `tal/tools/w6_pruef.py`, `tal/tools/w6_veroeffentlichung.py`; an
   „Grafik“ klingen ähnlich; im Querformat steht „✨ Grafik“ jetzt allein in der letzten Zeile (vorher neben „Bild“), der
   klebende „Fertig ✓“-Knopf und der Bau-Hinweis überdecken beim Bildlauf kurz den unteren Rand.
 
+## Belege (5) Version und Texte
+
+- `js/main.js` `VERSION = '4.0.0'` (Testbrowser: `__game.version` 4.0.0), Fußzeile der Einstellungen „Schmetterlingswiese 4.0“
+  (stand dort seit 3.0 fest auf „3.0“). `manifest.webmanifest` trägt keine Version.
+- README: „Neu in 4.0“ oben, Technik-Abschnitt „Gemaltes Tal (v4.0, Standard)“ mit Rangfolge, Schaltern (`welt=alt`,
+  `welt=tal`, ⚙️ Welt, Bild/`q=`, Automatik/`auto=0`) und Rückfall, Entwickeln (neue Werkzeuge, `tests/testwelt.py`,
+  `update_sw.py`), Changelog-Eintrag 4.0.0 im Stil der bisherigen (ein eigenes CHANGELOG gibt es nicht), Lizenz-Abschnitt.
+- Herkunft/Lizenzen geprüft, Texte liegen im Repo: Painted Valley `tal/ref/painted-valley/LICENSE` (MIT, Copyright (c) 2026
+  Patch), `LICENCE-NOTES.md` (Code MIT, Kunst CC0 1.0), `public/LICENSES/CC0-1.0.txt`; Quelle
+  `https://git.patch.gg/blendi/painted-valley.git`, Commit `e523a37e6c86df433a960a46702b09776e73a0e2` (Release 1.1.1,
+  laut `tal/ref/HERKUNFT.md` und `TAL_BERICHT.md`); Bodenbilder ambientCG Ground048/Ground103 CC0 (laut `LICENCE-NOTES.md`);
+  Insect World `tal/src/insektenwelt/LICENSE` (MIT, nur Flug-Probe); three.js `lib/THREE_LICENSE.txt` (MIT, deckt auch
+  `tal/src/vendor/BufferGeometryUtils.js`).
+- Danksagung im Spiel: einzige Info-Stelle ist die Fußzeile der Einstellungen; dort im Tal die Zeile „🏞️ Gemaltes Tal:
+  „Painted Valley“ von Patch (Code MIT, Bilder CC0) · Bodenbilder: ambientCG (CC0)“ (Foto `r3_einst/…_einstellungen_unten.jpg`).
+
 ## (7) Veröffentlichungs-Prüfung
 
 Werkzeug `tal/tools/w6_veroeffentlichung.py origin/main HEAD` (ändert nichts; Bericht `tal/out/`, hier zusammengefasst).
