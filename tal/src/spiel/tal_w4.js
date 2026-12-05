@@ -18,26 +18,31 @@ const num = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.
 export const W4 = {
   an: Q.get('w4') !== '0',
   // (1) Nacht
-  nachtMond: num('nachtMond', 1), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
-  nachtHimmel: num('nachtHimmel', 1), // Stärke des Himmelslichts (Umgebung)
+  nachtMond: num('nachtMond', 0.5), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
+  nachtHimmel: num('nachtHimmel', 0.65), // Stärke des Himmelslichts (Umgebung)
   nachtLichtEl: num('nachtLichtEl', 34), // Höhe des Mondlichts in Grad (Licht für Wiese und Baumschatten)
-  mondEl: num('mondEl', 9), // Höhe des gemalten Monds in Grad (Kamera sieht am Startplatz bis etwa 13° über den Horizont)
+  mondEl: num('mondEl', 14), // Höhe des gemalten Monds in Grad (Kamera sieht am Startplatz bis etwa 13° über den Horizont)
   mondAz: num('mondAz', 200), // Richtung des Monds in Grad, gemessen von der Richtung des Sonnenuntergangs
-  mondR: num('mondR', 1.5), // Radius des Monds in Grad (größer als echt: am Handy sonst ein Punkt)
+  mondR: num('mondR', 1.7), // Radius des Monds in Grad (größer als echt: am Handy sonst ein Punkt)
   sterne: num('sterne', 1), // Helligkeit der Sterne
-  sternDichte: num('sternDichte', 1), // Anteil der Himmelszellen mit Stern (1 = 3 %)
+  sternDichte: num('sternDichte', 0.4), // Anteil der Himmelszellen mit Stern (1 = 3 %; r1: 1 las sich „wie Schnee“)
   glut: num('glut', 1), // Rest des Abendrots über dem Sonnenuntergang
   dunst: num('nachtDunst', 1.4), // Dichte des Dunsts (Faktor auf den Wert bei Sonnenuntergang)
-  belicht: num('nachtBelicht', 1.0), // Belichtung des Endbilds
-  saett: num('nachtSaett', 0.78), // Sättigung im Endbild
-  blau: num('nachtBlau', 1), // Stärke der kühlen Tönung im Endbild
-  heben: num('nachtHeben', 1), // Anhebung der dunkelsten Töne (Lesbarkeit von Bäumen und Schatten)
-  figur: num('nachtFigur', 0.85), // Helligkeit des Figurenlichts in der Nacht (1 = wie die alte Spielwelt)
-  glueh: num('glueh', 1.9), // Größe der Glühwürmchen (Faktor)
-  gluehHell: num('gluehHell', 1), // Helligkeit der Glühwürmchen
-  gluehZahl: num('gluehZahl', 1.4), // Anzahl der Glühwürmchen (Faktor, höchstens 700 Punkte)
-  lampe: num('lampe', 1.2), // warmes Licht der Laterne im Gras (field.setLamp)
-  lampeHof: num('lampeHof', 1.8), // Lichthof der Laterne (Faktor auf die Stärke)
+  belicht: num('nachtBelicht', 0.95), // Belichtung des Endbilds
+  saett: num('nachtSaett', 0.72), // Sättigung im Endbild
+  blau: num('nachtBlau', 1.5), // Stärke der kühlen Tönung im Endbild
+  heben: num('nachtHeben', 0.5), // Anhebung der dunkelsten Töne (Lesbarkeit von Bäumen und Schatten)
+  figur: num('nachtFigur', 0.72), // Helligkeit des Figurenlichts in der Nacht (1 = wie die alte Spielwelt)
+  glueh: num('glueh', 2.2), // Größe der Glühwürmchen (Faktor)
+  gluehHell: num('gluehHell', 1.6), // Helligkeit der Glühwürmchen
+  gluehZahl: num('gluehZahl', 3.5), // Anzahl der Glühwürmchen (Faktor, höchstens 700 Punkte; Stufe handy: 160 × 0,85)
+  gluehFeld: num('gluehFeld', 46), // Kantenlänge des Würfels um die Figur, in dem sie fliegen (Spiel: 70 m) → dichter in der Nähe
+  wolkeNacht: num('wolkeNacht', 0.75), // Deckkraft der Wolken in der Nacht (r1: dunkle Wolken mit Treppen-Rändern)
+  wolkenSchatten: num('wolkenSchatten', 0.5), // Wolkenschatten im Mondlicht (Spender 0,15): helle und dunkle Flecken auf der Wiese
+  mondX: num('mondX', -0.946), mondZ: num('mondZ', 0.324), // waagrechte Richtung des Monds im Tal (0/0 = mondAz); Standard: im Startblick von 5-1, 22° rechts der Mitte
+  zielWarm: num('zielWarm', 1), // Glühwürmchen-Ziele (Lichthof) in der Nacht warm golden statt gelbgrün (r1: „gelbgrün auf grün“)
+  lampe: num('lampe', 2.4), // warmes Licht der Laterne im Gras (field.setLamp)
+  lampeHof: num('lampeHof', 2.2), // Lichthof der Laterne (Faktor auf die Stärke)
   // (2) Seerosenteich
   teichR: num('teichR', 34), // Radius des Spiel-Teichs (W3: 40 m; Start des Spiels = Radius + 14 m vom Seemittelpunkt), 0 = wie W3
   lotusK: num('lotusK', 1.5), // Größe der Seerosenblüten (nur Darstellung)
@@ -52,6 +57,7 @@ export const U4 = {
   uTalGlut: { value: new THREE.Vector4(1, 0, 0, 0) }, // xy = waagrechte Richtung des Sonnenuntergangs (Tal x, z)
   uTalGlutFarbe: { value: new THREE.Color(0, 0, 0) },
   uTalSterne: { value: new THREE.Vector2(1, 1) }, // x Helligkeit, y Dichte
+  uTalWolke: { value: 1 }, // Deckkraft der Wolken (1 = wie W3)
   uTalGlueh: { value: 0 }, // Glühwürmchen im Tal-Stil (0 = wie W3)
   uTalGluehK: { value: 1 }, // Größe
   uTalGluehA: { value: new THREE.Color(1.0, 0.62, 0.2) },
@@ -80,9 +86,9 @@ const SKY_NEU = /* glsl */ `+ uSunColor * smoothstep(0.99988, 0.99996, sd) * 8.0
     vec4 talZr = talHash(talZc);
     if (talZr.w < 0.03 * uTalSterne.y) {
       vec3 talSc = normalize(talZc + 0.25 + 0.5 * talZr.xyz) * 110.0;
-      float talSr = mix(0.45, 1.25, talZr.x * talZr.x) * talPw;
+      float talSr = mix(0.3, 0.85, talZr.x * talZr.x * talZr.x) * talPw;
       float talS = smoothstep(talSr + talPw, max(talSr - 0.5 * talPw, 0.0), length(talSp - talSc)) * smoothstep(0.03, 0.2, d.y);
-      float talHell = mix(0.45, 2.0, talZr.y * talZr.y) * (0.85 + 0.15 * sin(uTime * (1.3 + 2.5 * talZr.z) + talZr.x * 40.0));
+      float talHell = mix(0.25, 1.7, talZr.y * talZr.y * talZr.y) * (0.85 + 0.15 * sin(uTime * (1.3 + 2.5 * talZr.z) + talZr.x * 40.0));
       col += vec3(1.0, 0.94, 0.82) * talS * talHell * uTalSterne.x * uTalNacht;
       talStern = talS;
     }
@@ -95,7 +101,7 @@ const SKY_NEU = /* glsl */ `+ uSunColor * smoothstep(0.99988, 0.99996, sd) * 8.0
     talStern = max(talStern, talScheibe);
   }`;
 const SKY_HASH = /* glsl */ `uniform vec2 uBackdropEl;
-uniform float uTalNacht; uniform vec4 uTalMond, uTalGlut; uniform vec3 uTalGlutFarbe; uniform vec2 uTalSterne;
+uniform float uTalNacht, uTalWolke; uniform vec4 uTalMond, uTalGlut; uniform vec3 uTalGlutFarbe; uniform vec2 uTalSterne;
 vec4 talHash(vec3 p) { vec4 p4 = fract(vec4(p.xyzx) * vec4(0.1031, 0.1030, 0.0973, 0.1099)); p4 += dot(p4, p4.wzxy + 33.33); return fract((p4.xxyz + p4.yzzw) * p4.zywx); }`;
 /** Patcht den Himmels-Shader (vor dem Übersetzen). Sterne und Mond: Alpha 0,45 (nicht übermalt: der Pinsel des Endbilds
  * würde einzelne helle Punkte sonst wegglätten; über 0,23: keine Tusche-Linie). */
@@ -106,7 +112,9 @@ export function himmelPatch(material) {
   s = s.replace(SKY_DEKL, SKY_HASH).replace(SKY_SONNE, SKY_NEU);
   s = s.replace(/outC = vec4\(col, (1\.0 - 0\.\d+ \* done)\);/, 'outC = vec4(col, mix($1, 0.45, step(0.2, talStern) * (1.0 - c.a) * (1.0 - done))); // TAL W4');
   material.fragmentShader = s;
-  Object.assign(material.uniforms, { uTalNacht: U4.uTalNacht, uTalMond: U4.uTalMond, uTalGlut: U4.uTalGlut, uTalGlutFarbe: U4.uTalGlutFarbe, uTalSterne: U4.uTalSterne });
+  s = s.replace('vec4 c = texture(tClouds, d);', 'vec4 c = texture(tClouds, d) * uTalWolke; // TAL W4: Nacht etwas durchsichtiger');
+  material.fragmentShader = s;
+  Object.assign(material.uniforms, { uTalWolke: U4.uTalWolke, uTalNacht: U4.uTalNacht, uTalMond: U4.uTalMond, uTalGlut: U4.uTalGlut, uTalGlutFarbe: U4.uTalGlutFarbe, uTalSterne: U4.uTalSterne });
   material.needsUpdate = true;
   return true;
 }
@@ -119,7 +127,7 @@ const NACHT_C = { sun: new THREE.Color(), sky: new THREE.Color(), bounce: new TH
 export const GRADE_AUS = { sat: 1, tint: [1, 1, 1], lift: [0, 0, 0] };
 export function stimmung(K, a) {
   const { sky, field } = K;
-  U4.uTalNacht.value = 0;
+  U4.uTalNacht.value = 0; U4.uTalWolke.value = 1;
   if (K.frame) K.frame.grade = GRADE_AUS;
   if (a !== 'nacht' || !sky || !field) return null;
   // Richtung des Sonnenuntergangs (waagrecht) aus dem Spender-Stand kurz vor Sonnenuntergang
@@ -128,7 +136,8 @@ export function stimmung(K, a) {
   rgb(U4.uTalGlutFarbe.value, 0.32, 0.12, 0.045).multiplyScalar(W4.glut);
   // gemalter Mond: gegenüber dem Abendrot (gedreht um mondAz), tief über den Bergen
   const az = THREE.MathUtils.degToRad(W4.mondAz), el = THREE.MathUtils.degToRad(W4.mondEl);
-  const mx = _g.x * Math.cos(az) - _g.y * Math.sin(az), mz = _g.x * Math.sin(az) + _g.y * Math.cos(az);
+  let mx = _g.x * Math.cos(az) - _g.y * Math.sin(az), mz = _g.x * Math.sin(az) + _g.y * Math.cos(az);
+  if (W4.mondX || W4.mondZ) { const L = Math.hypot(W4.mondX, W4.mondZ); mx = W4.mondX / L; mz = W4.mondZ / L; }
   U4.uTalMond.value.set(mx * Math.cos(el), Math.sin(el), mz * Math.cos(el), THREE.MathUtils.degToRad(W4.mondR));
   U4.uTalSterne.value.set(W4.sterne, W4.sternDichte);
   // Licht des Monds für Wiese, Bäume, Berge: aus seiner Richtung, aber höher (sonst nur Halmspitzen und lange Schatten)
@@ -143,7 +152,7 @@ export function stimmung(K, a) {
     fogColor: rgb(NACHT_C.fog, 0.05, 0.055, 0.12),
     fogSunColor: rgb(NACHT_C.fogSun, 0.1, 0.1, 0.18),
     fogDensity: 0.00017 * W4.dunst,
-    cloudShade: 0.15,
+    cloudShade: W4.wolkenSchatten,
   });
   const u = sky.uniforms;
   u.uZenith.value.setRGB(0.006, 0.011, 0.05);
@@ -152,7 +161,9 @@ export function stimmung(K, a) {
   u.uGlow.value.setRGB(0.015, 0.018, 0.035);
   u.uBankLit.value.setRGB(0.14, 0.15, 0.26);
   u.uBankShade.value.setRGB(0.05, 0.055, 0.11);
-  sky.clouds.setLight({ sunDir: sky.sunDir, lit: rgb(NACHT_C.lit, 0.2, 0.21, 0.34), mid: rgb(NACHT_C.mid, 0.09, 0.095, 0.18), shade: rgb(NACHT_C.shade, 0.04, 0.045, 0.1), under: rgb(NACHT_C.under, 0.03, 0.034, 0.08), haze: NACHT_C.fog });
+  // (r1: dunkle Wolken mit hellen Rändern zeigten die Treppen der 512er-Würfelkarte → Farben nah am Himmel, wenig Kontrast)
+  sky.clouds.setLight({ sunDir: sky.sunDir, lit: rgb(NACHT_C.lit, 0.085, 0.09, 0.17), mid: rgb(NACHT_C.mid, 0.05, 0.055, 0.12), shade: rgb(NACHT_C.shade, 0.032, 0.037, 0.085), under: rgb(NACHT_C.under, 0.026, 0.03, 0.07), haze: NACHT_C.fog });
+  U4.uTalWolke.value = W4.wolkeNacht;
   sky.exposure = W4.belicht;
   U4.uTalNacht.value = 1;
   const b = W4.blau, l = W4.heben;
@@ -209,6 +220,22 @@ function gluehAnwenden(ambient) {
   }
   const A = gluehAmbient;
   if (A && A.geo && A.__talZahl0 != null) A.geo.setDrawRange(0, Math.min(A.max || 700, Math.round(A.__talZahl0 * (an ? W4.gluehZahl : 1))));
+  if (A && A.mat && A.mat.uniforms.uBox) { if (!A.__talBox0) A.__talBox0 = A.mat.uniforms.uBox.value.clone(); const k = an ? W4.gluehFeld / A.__talBox0.x : 1; A.mat.uniforms.uBox.value.set(A.__talBox0.x * k, A.__talBox0.y, A.__talBox0.z * k); }
+}
+
+/** Lichthof der Ziele (Glühwürmchen) in der Nacht warm golden; je Bild aus world.update, billig (nur neue Pools) */
+const zielPools = new Set(), zielGesehen = new WeakSet(), _warm = new THREE.Color(1.0, 0.72, 0.3);
+export function zielFarben(app) {
+  const g = app && app.game;
+  if (g && g.tasks) for (const t of g.tasks) for (const k in t) {
+    const v = t[k];
+    if (!v || typeof v !== 'object' || !v.glow || !v.glow.material || zielGesehen.has(v)) continue;
+    zielGesehen.add(v);
+    const u = v.glow.material.uniforms;
+    if (u && u.uColor) { u.uColor.userData0 = u.uColor.value.clone(); zielPools.add(u.uColor); }
+  }
+  const warm = W4.an && W4.zielWarm > 0 && U4.uTalNacht.value > 0;
+  for (const c of zielPools) c.value.copy(c.userData0).lerp(_warm, warm ? Math.min(1, W4.zielWarm) : 0);
 }
 
 /** Laterne an der Bank (nature.js buildBench, lantern): Lichthof ohne Wirkung auf die Malmaske, stärker in der Nacht;

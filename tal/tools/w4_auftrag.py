@@ -89,6 +89,18 @@ def auftrag(variante, zusatz=""):
             {"name": "abend_ziel_an", "vor": "(W4h.merk('abend_bank_aus'),__talKern.w4(true),W4h.weiter(),1)", "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 12},
             {"name": "abend_ziel_aus", "vor": AUS.format("abend_ziel_an")},
         ]
+    elif variante == "abend_ab2":
+        # nach r1: Nacht dunkler/blauer, Sterne seltener, Wolken weicher, Glühwürmchen dichter; dazu eine hellere Variante
+        hell = "{nachtMond:0.7,nachtHimmel:0.85,heben:0.8}"
+        std = "{nachtMond:0.5,nachtHimmel:0.65,heben:0.5}"
+        schritte = [
+            {"name": "abend_start_an", "vor": helfer("__game.start('5-1','leicht')"), "bedingung": start_bed("5-1"), "warte_s": 20},
+            {"name": "abend_start_hell", "vor": f"(W4h.merk('abend_start_an'),__talKern.w4fein({hell}),1)"},
+            {"name": "abend_start_aus", "vor": f"(W4h.merk('abend_start_hell'),__talKern.w4fein({std}),__talKern.w4(false),1)"},
+            {"name": "abend_bank_an", "vor": BANK.replace("{prev}", "abend_start_aus")},
+            {"name": "abend_ziel_an", "vor": "(W4h.merk('abend_bank_an'),__talKern.w4(true),W4h.weiter(),1)", "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 12},
+            {"name": "abend_ziel_aus", "vor": AUS.format("abend_ziel_an")},
+        ]
     elif variante == "teich_ab":
         schritte = [
             {"name": "teich_start_aus", "vor": helfer("__talKern.w4(false);__game.start('3-1','leicht')"), "bedingung": start_bed("3-1"), "warte_s": 20},

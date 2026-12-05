@@ -19,7 +19,7 @@ import { Life } from '../../../js/world/life.js';
 import { height, pond } from './terrain_tal.js';
 import { K, setzeWelt, figurLicht, merkeWeltDef, talBaeume, schieber } from './tal_kern.js';
 import { W3, proBild, werkstattKamera } from './tal_w3.js';
-import { gluehPatch, laternePatch, objekteAnwenden, teichPatch, feldBauen } from './tal_w4.js';
+import { gluehPatch, laternePatch, objekteAnwenden, teichPatch, feldBauen, zielFarben } from './tal_w4.js';
 import * as GEO from '../../../js/engine/geo.js';
 import { toonMat } from '../../../js/engine/gfx.js';
 
@@ -186,7 +186,7 @@ export class World {
       else if (K.field) K.field.setPusher(1 + i, 0, 0, 0, 0);
     }
     // W3: Kontaktschatten (Figur, Tiere) im Boden des Tals; Werkstatt-Kamera im Querformat
-    if (window.__app) { proBild(window.__app, focus, K); werkstattKamera(window.__app, cam); }
+    if (window.__app) { proBild(window.__app, focus, K); werkstattKamera(window.__app, cam); zielFarben(window.__app); }
   }
 
   setQuality(q) {
