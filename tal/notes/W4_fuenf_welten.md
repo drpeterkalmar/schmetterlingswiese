@@ -230,3 +230,23 @@ Fotos: `tal/fotos/w4/r7/w4-r7-165136_wiese_start_{an,aus}.jpg` (Endstand), `tal/
 - Startzeit (W5): Die Menüwelt ist jetzt der Morgen (Spender-Stunde 18,2). Ob dadurch beim Start einmal mehr Wolken gemalt
   werden, ist nicht gemessen.
 - Teich-A/B geht nur mit Neubau der Welt (`__app.world.def = null` vor dem Start), weil Radius und Seerosen beim Bau entstehen.
+
+## Nachtrag 05.12.2026, 17:50: Kontaktbogen des Endstands (Gegenprüfung nach dem Helfer-Lauf)
+
+Der Helfer konnte den Endstand nicht mehr veröffentlichen (in `zielanzeige_tal.css` lag kurz eine fremde, noch nicht
+committete Änderung – die neue Randanzeige, siehe Nachtrag in `W3_figuren_im_licht.md`). Nachgeholt: Probe mit Stand
+b952f95 (Endstand W4 + neue Randanzeige) veröffentlicht und mit `tal/fotos/w4/auftraege/w4_bogen.json` am Mac fotografiert
+(Apple M1, Stufe handy, dpr 1,5, bereit nach 25,5 s, keine Seitenfehler, `bauZahl` 1).
+Bilder: `tal/fotos/w4/r10_endstand/w4-bogen-174822_{wiese,sonne,teich,kirsch,abend}_start.jpg` (+ `wiese_start_aus`).
+
+| Welt | Zeichenaufrufe / Dreiecke je Bild | Weltwechsel ms (Objekte/Stunde) | Bildprüfer ohne Vorgabe | Note |
+|---|---|---|---|---|
+| Morgen (wiese) | 162 / 6 648 787 | 106 / 0 | „später Vormittag bis früher Nachmittag“ – Morgen NICHT erkannt | 6,5 |
+| Sonnenblumenfeld | 180 / 7 049 741 | 133 / 24 | „Sonnenblumenfeld, Mittag“; Blumen „flach, geklont, aufgesetzt“ | 6 |
+| Seerosenteich | 208 / 7 130 359 | 123 / 37 | „Weiher mit Seerosenblättern, Rohrkolben, Entenküken“; Wasser 5–7 % des Bildes, keine Blüten | 6 |
+| Kirschblütenhain | 161 / 6 725 729 | 148 / 58 | „Frühling, Kirschblüte, fallende Blütenblätter“; Kronen „körnig“, Stilmix der Bäume | 6 |
+| Glühwürmchen-Abend | 161 / 6 774 543 | 80 / 30 | „Nacht, Vollmond, Sterne, Glühwürmchen“; Boden „nur eingeschränkt lesbar“, Vordergrund zu dunkel | 6 |
+
+Gemeinsame Kritik in allen fünf Bildern: Am Startplatz ist kein Schatten der Figur zu sehen (der Kontaktschatten aus W3
+verblasst mit der Flughöhe) – die Höhe ist schwer zu schätzen. Für W5 merken: Schatten in Starthöhe prüfen.
+Zum Durchsehen aller Welten ohne Durchspielen: `&weltfrei=0` an die Adresse (öffnet die erste Mission jeder Welt).

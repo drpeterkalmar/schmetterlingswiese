@@ -1,0 +1,262 @@
+{
+ "status": "ok",
+ "id": "w4-bogen-174822",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start.jpg"
+  },
+  {
+   "name": "wiese_start_aus",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_wiese_start_aus.jpg"
+  },
+  {
+   "name": "sonne_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_sonne_start.jpg"
+  },
+  {
+   "name": "teich_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_teich_start.jpg"
+  },
+  {
+   "name": "kirsch_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_kirsch_start.jpg"
+  },
+  {
+   "name": "abend_start",
+   "vor": 1,
+   "breite": 1266,
+   "hoehe": 585,
+   "quelle": "canvas",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w4/r10_endstand/w4-bogen-174822_abend_start.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   54,
+   0
+  ],
+  [
+   6.0,
+   1,
+   53,
+   1064
+  ],
+  [
+   11.4,
+   1,
+   50,
+   834
+  ],
+  [
+   16.8,
+   1,
+   50,
+   648
+  ],
+  [
+   22.2,
+   1,
+   50,
+   619
+  ],
+  [
+   27.5,
+   1,
+   44,
+   481
+  ],
+  [
+   32.9,
+   1,
+   46,
+   506
+  ],
+  [
+   38.3,
+   1,
+   45,
+   471
+  ],
+  [
+   43.6,
+   1,
+   45,
+   479
+  ],
+  [
+   49.0,
+   1,
+   45,
+   467
+  ],
+  [
+   54.3,
+   1,
+   45,
+   558
+  ],
+  [
+   59.7,
+   1,
+   44,
+   577
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 25.5,
+ "info": {
+  "log": [
+   [
+    "wiese_start",
+    162,
+    6648787,
+    1,
+    0,
+    [
+     394,
+     94
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "wiese_start_aus",
+    162,
+    6648787,
+    0,
+    0,
+    [
+     394,
+     94
+    ],
+    0,
+    [
+     0.93,
+     -0.32
+    ]
+   ],
+   [
+    "sonne_start",
+    180,
+    7049741,
+    1,
+    0,
+    [
+     100,
+     175
+    ],
+    0,
+    [
+     -0.44,
+     -0.89
+    ]
+   ],
+   [
+    "teich_start",
+    208,
+    7130359,
+    1,
+    0,
+    [
+     558,
+     204
+    ],
+    [
+     965,
+     182
+    ],
+    [
+     -0.76,
+     -0.63
+    ]
+   ],
+   [
+    "kirsch_start",
+    161,
+    6725729,
+    1,
+    0,
+    [
+     5779,
+     374
+    ],
+    0,
+    [
+     0.81,
+     -0.57
+    ]
+   ],
+   [
+    "abend_start",
+    161,
+    6774543,
+    1,
+    [
+     560,
+     52
+    ],
+    [
+     411,
+     148
+    ],
+    [
+     1781,
+     142
+    ],
+    [
+     -0.75,
+     0.65
+    ]
+   ]
+  ],
+  "fehler": [],
+  "kern": {
+   "bereit": 18986,
+   "bau": "w106/0 w117/0 w106/0 s133/24 t123/37 k148/58 a80/30",
+   "bauZahl": 1,
+   "fehler": []
+  },
+  "zustand": null
+ },
+ "dauer_s": 63.6,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 54,
+  "frei_mb": 2148,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.55,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
