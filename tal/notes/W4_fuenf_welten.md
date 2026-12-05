@@ -189,7 +189,17 @@ Fotos: `tal/fotos/w4/r7/w4-r7-165136_wiese_start_{an,aus}.jpg` (Endstand), `tal/
 
 - `tests/node/test_tal_welt.mjs` (40 Missionen × 3 Schwierigkeiten) mit W4-Standard (Teich r 34): „2164 Ziele, davon 189
   gewollt über Wasser; Fehler 0“, nach jedem Schritt grün. Teich r 30/28/22 gab 3/4/8 Fehler und wurde deshalb verworfen.
-TESTS_PLATZHALTER
+- `bash tests/node/run.sh` (am Ende, nice 19): **69 Tests, 69 bestanden, 0 Fehler** (`tal/out/w4_node_suite.log`).
+- Rauchtest im Testbrowser (SwiftShader, nur Ablauf; `tal/tools/spiel_rauch.py titel profil welten`, Stufe handy, halbe
+  Auflösung, Tal-Bäume aus): **7 von 7 Schritten OK**. In jeder Welt wurde Mission X-1 gestartet und über `__game.step()` bis
+  „gewonnen“ gelöst, die Ergebnis-Karte erschien („Wunderbar! 🎉 …“), danach ging es zurück zur Karte. Keine Seitenfehler
+  (`tal/out/w4_rauch2.log`, Fotos `tal/fotos/w4/rauch2/`). Hinweis: Gelöst wurde mit dem Schritt-Lösen des Rauchtests, nicht
+  mit `__game.autopilot`.
+- Weltwechsel vorher/nachher in derselben Testbrowser-Sitzung (`tal/tools/w4_weltbau.py`, je Welt Neubau mit `w4` aus, dann
+  an). Angaben in ms für Spiel-Objekte (SwiftShader, streut ±40 ms): Morgen 92 → 125, Sonne 136 → 173, Teich 122 → 82, Kirsch
+  121 → 93, Abend 187 → 43. `bauZahl` blieb immer 1, keine Kern- oder Seitenfehler (`tal/out/w4_weltbau.log`). Die Kosten der
+  Stunde samt Wolken stehen nur in den Einträgen „aus“ (25–144 ms, dort mit W4-Stimmung der Vorwelt). Beim Umschalten auf „an“
+  in derselben Welt wurde die Stunde nicht neu gestellt; diese Kosten liefert die Mac-Messung oben (21–50 ms).
 
 ## Belegt / nicht belegt
 
