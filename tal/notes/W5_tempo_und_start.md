@@ -231,7 +231,7 @@ liefern die Funktionen exakt die W3-Werte. Bilder: `tal/fotos/w5/r10_schluss/*_w
   davon 11 neu in `tests/node/test_tal_w5.mjs` (Automatik ×5, Bänder bitgleich, Aufgaben-Schlange bitgleich zum Spender-Horizont,
   Packen/Entpacken mit kaputten Einträgen, Schattenform, ferne Ebene nur im Bild).
 - Testbrowser: `w5_start.py cache` (a4f9316: bitgleich, kaputter Eintrag, alte Fassung, `w5=0` gleich, 0 Seitenfehler),
-  `w5_start.py ui` (0602d13-Stand, alle Schritte ✓), `w5_sicht.py` (Tabelle in (2)). CACHE_RAUCH
+  `w5_start.py ui` (0602d13-Stand, alle Schritte ✓), `w5_sicht.py` (Tabelle in (2)). Schluss-Code 7c62220: `w5_start.py cache` – bitgleich, kaputter Eintrag neu gerechnet, alte Fassung gelöscht, `w5=0` gleich, „Ahnung“ im ersten Start = nein, 0 Seitenfehler (Log `tal/out/w5_cache2.out`). Rauchtest `spiel_rauch.py titel profil welten werkstatt` (Log `tal/out/w5_rauch.log`, Fotos `tal/fotos/w5/rauch/`): titel FEHLER, profil OK, welt:wiese OK, welt:sonne OK, welt:teich OK, welt:kirsch OK; welt:abend gewonnen, die Ergebnis-Karte kam aber in 9 min nicht (zum Schluss dieser Etappe noch offen), Werkstatt und Seitenfehler-Zählung dadurch **nicht erreicht**. „titel FEHLER“ ist die W2-Prüfung der Startsperre (ein Tipp auf den Titel im Bau durfte nichts tun) – mit W5 (1c) ist der Titel im Bau absichtlich bedienbar; mit `w5menue=0` gilt die Sperre wie vorher.
 - Commits: a4f9316 (Teile 1–4), 0602d13 (Schlange, Schatten), 46c6c82 (ferne Ebene), e3b6ba0 (Schatten Runde 2), 4c22910
   (2 Threads, Automatik/Einfrieren), 29b44c0 (Schatten Runde 3), 7c62220 („Ahnung“) und der Schluss-Commit dieser Notiz.
 
