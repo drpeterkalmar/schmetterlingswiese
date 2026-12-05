@@ -29,7 +29,8 @@ HELFER = r"""(()=>{document.head.insertAdjacentHTML('beforeend','<style>#hint,#t
 __app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile());
 window.W3={
 vor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return [p.x,p.y,p.z,v.x,v.y,v.z].map(n=>+n.toFixed(1))},
-stopp(){__game.freeze(true);__app.darst.bereit=false;return true},
+stopp(){__game.freeze(true);__app.darst.bereit=false;const c=__app.camera;W3.cam={p:c.position.clone(),q:c.quaternion.clone(),f:c.fov};return true},
+zurueck(){const c=__app.camera,k=W3.cam;if(k){c.position.copy(k.p);c.quaternion.copy(k.q);c.fov=k.f;c.updateProjectionMatrix()}return 1},
 weiter(){__game.freeze(false);window.__w3a=null;return 1},
 proj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*innerWidth),Math.round((1-q.y)/2*innerHeight)]},
 merk(n){const p=__app.player.pos,t=__app.game.guideTarget&&__app.game.guideTarget();W3.log.push({n,figur:W3.proj(p),ziel:t?W3.proj(t):null,pos:[p.x,p.y,p.z].map(x=>+x.toFixed(2)),k:window.__talKern?{st:__talKern.stunde,w3:__talKern.w3an}:null});return 1},
@@ -73,12 +74,13 @@ def auftrag(variante, zusatz=""):
     if variante == "tal_ab":
         aus = "(__talKern.w3(false),1)"
         an = "(__talKern.w3(true),1)"
+        # Reihenfolge nach Wichtigkeit (Läufe am Mac brechen bei Speicherdruck oft nach 35–45 s ab): erst die Bilder „an“
         schritte = [
             {"name": "wiese_ziel_an", "vor": HELFER, "bedingung": ziel_bed("1-2", 16, 2.6), "warte_s": 20},
-            {"name": "wiese_ziel_aus", "vor": aus},
-            {"name": "figur_nah_aus", "vor": NAH},
-            {"name": "figur_nah_an", "vor": an},
-            {"name": "abend_ziel_an", "vor": ABEND, "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 15},
+            {"name": "figur_nah_an", "vor": NAH},
+            {"name": "figur_nah_aus", "vor": aus},
+            {"name": "wiese_ziel_aus", "vor": "(W3.zurueck(),1)"},
+            {"name": "abend_ziel_an", "vor": "(__talKern.w3(true)," + ABEND[1:], "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 15},
             {"name": "abend_ziel_aus", "vor": aus},
         ]
     if variante == "tal_ab2":
@@ -86,11 +88,11 @@ def auftrag(variante, zusatz=""):
         schritte = [
             {"name": "tier_nah_an", "vor": HELFER, "bedingung": "(" + ziel_bed("1-2", 16, 2.6) + ")&&(" + TIER + ",true)", "warte_s": 20},
             {"name": "tier_nah_aus", "vor": aus},
-            {"name": "werkstatt_aus", "vor": "(W3.weiter(),__app.toShowcase('wardrobe'),__game.show('wardrobe'),window.__t1=__app.t,1)",
+            {"name": "werkstatt_an", "vor": "(__talKern.w3(true),W3.weiter(),__app.toShowcase('wardrobe'),__game.show('wardrobe'),window.__t1=__app.t,1)",
              "bedingung": "__app.ui.current==='wardrobe'&&__app.t>__t1+1.2&&W3.stopp()", "warte_s": 8},
-            {"name": "werkstatt_an", "vor": "(__talKern.w3(true),__game.freeze(false),window.__t1=__app.t,1)",
+            {"name": "werkstatt_aus", "vor": "(__talKern.w3(false),__game.freeze(false),window.__t1=__app.t,1)",
              "bedingung": "__app.t>__t1+0.3&&W3.stopp()", "warte_s": 5},
-            {"name": "teich_an", "vor": "(W3.merk('werkstatt'),W3.weiter(),__game.start('3-1','leicht'),1)", "bedingung": ziel_bed("3-1", 14, 0.4), "warte_s": 15},
+            {"name": "teich_an", "vor": "(W3.merk('werkstatt'),__talKern.w3(true),W3.weiter(),__game.start('3-1','leicht'),1)", "bedingung": ziel_bed("3-1", 14, 0.4), "warte_s": 15},
             {"name": "teich_aus", "vor": "(W3.merk('teich'),__talKern.w3(false),1)"},
         ]
     if variante == "tal_guide":
