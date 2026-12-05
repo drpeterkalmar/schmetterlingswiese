@@ -181,3 +181,18 @@ Lauf zusätzlich `dichte=0.05&ringe=knapp&baeume=0` (sonst 2–3 s je Bild). Pro
   (Sieger-Einlage bei 2–3 s je Bild in SwiftShader, Takt höchstens 3 Schritte je Bild → 1 s Spielzeit ≈ 1 min) – derselbe
   Ablauf ohne Bäume lief in allen fünf Welten durch. Foto `tal/fotos/w2/mit_baeumen/w2_sonne_flug.jpg`, Bildprüfer: Bäume
   stehen auf dem Boden, versperren nichts, Sonnenblumen am Boden, Ziel in vernünftiger Höhe, keine groben Fehler.
+
+## Nachtrag 05.12.2026, 13:14: erste Fotos mit Grafikkarte (Mac mini, Apple M1, Stufe handy, 844×390)
+
+Auftrag `spiel` über `mac_foto.py`: Titel, dann Mission 1-1, 3-1, 5-1 gestartet, je ein Bild der ganzen Seite (mit Anzeigen).
+Bereit nach 36 s (`bereitMs` 26 409: Boden-Worker 9,1 s, Himmel 6,2 s, Bau 5,7 s, Shader 4,8 s, Vorwärmen 2,3 s), keine
+Seitenfehler, Weltwechsel 170–228 ms. Bilder: `tal/fotos/w2/mac/spiel-131309_{titel,wiese,teich,abend}.jpg`.
+
+Urteil des Bildprüfers (je ein Bild, eine Frage; streut um etwa einen Punkt):
+- Titel: sauber, Tal als Hintergrund, alle Schriftzüge im Bild.
+- Wiese 7/10: Landschaft und Himmel sehr schön. Figur ohne Schatten und flach beleuchtet („aufgeklebt“), Sammelziele im
+  Bild nicht erkennbar, Baumkrone gerastert.
+- Teich 5/10: am Startplatz ist vom See nur ein schmaler Streifen zu sehen, keine Seerosen erkennbar.
+- Abend 6/10: Himmel abendlich, der Boden aber hell wie am Nachmittag; Glühwürmchen winzig und blass.
+Das bestätigt die Reihenfolge W3 (Figur: Schatten, Licht, Kontur; Ziele sichtbar) und W4 (Welten: See und Seerosen,
+Abend dunkler, Glühwürmchen).

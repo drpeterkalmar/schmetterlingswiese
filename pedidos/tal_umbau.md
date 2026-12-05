@@ -76,3 +76,27 @@ Jede Etappe endet mit einem Commit auf `talspiel` (und Push nach `origin/talspie
 - **Schrittgrenze 250 Werkzeugaufrufe:** Notiz von Anfang an mitschreiben, nach jedem lauffähigen Schritt committen und
   pushen, ab etwa 190 Aufrufen nichts Neues beginnen, dann der Bericht.
 - **Belegt und nicht belegt trennen.** Kein „behoben“ ohne Lauf oder Foto.
+
+## Nachtrag 05.12.2026: Wo gerechnet und fotografiert wird (ersetzt die zwei Regeln „Server schonen“ und „rog“ oben)
+
+Peter am 05.12.: „Nur abkacken sollte der Server nicht dabei“ und „Lieber den Mac riskieren als den Server“. Es gibt keinen
+Zeitdruck.
+
+- **Test-Browser am Server** nur über `/home/hermes/.hermes/profiles/fable/rogwait/browser_lauf.sh <sekunden> <befehl …>`
+  (eine Sperre für den ganzen Rechner, Speicher-Käfig, niedrigste Priorität; kein zusätzliches `flock`). Rückgabe 75 =
+  nicht gestartet, später erneut; 137 = Käfig überschritten, kleiner fahren. Diese Läufe prüfen den ABLAUF (Mission
+  lösbar, keine Fehler), nicht das Aussehen.
+- **Aussehen wird mit Fotos von der Grafikkarte des Mac mini beurteilt.** Ablauf:
+  1. Stand committen und pushen, dann `/home/hermes/.hermes/profiles/fable/werkbank/probe_wiese.sh` (stellt den Zweig als
+     öffentliche Probe nach `https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/` und wartet, bis er live ist).
+  2. Auftrag als JSON schreiben (Vorlage `/home/hermes/.hermes/profiles/fable/werkbank/auftraege/spiel.json`: Adresse,
+     Bereit-Bedingung, bis zu 6 Schritte mit JavaScript davor und Bedingung, je Schritt ein Bild) und
+     `python3 /home/hermes/.hermes/profiles/fable/werkbank/mac_foto.py <auftrag.json> --aus <ordner>` aufrufen.
+  3. Das Werkzeug macht genau EINEN Lauf (höchstens 90 s am Mac) und gibt die Bildpfade aus.
+  Regeln dazu (mit Opus vereinbart, das Werkzeug erzwingt die Pausen): kein Aufruf in einer Schleife, kein automatischer
+  zweiter Versuch; zwischen zwei Läufen mindestens 5 Minuten, nach „belegt“ oder einem Abbruch mindestens 10 Minuten;
+  der Mac meldet „belegt“, wenn dort gerade gebaut oder getestet wird – dann an anderem weiterarbeiten.
+  Gemessen am 05.12.: Spiel im Tal, Stufe handy, 844×390: bereit nach 36 s, 4 Bilder in 52 s, Speicherlage des Mac blieb
+  normal.
+- **Der rog bleibt aus** (Peter ist bis 08.12. nicht zuhause). Nichts davon abhängig machen.
+- Tempo am Handy kann weder der Server noch der Mac belegen; das beurteilt Peter am Probelink.
