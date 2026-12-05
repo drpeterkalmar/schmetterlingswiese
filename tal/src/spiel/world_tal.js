@@ -18,6 +18,7 @@ import { Ambient } from '../../../js/world/particles.js';
 import { Life } from '../../../js/world/life.js';
 import { height, pond } from './terrain_tal.js';
 import { K, setzeWelt, figurLicht, merkeWeltDef, talBaeume, schieber } from './tal_kern.js';
+import { W3, proBild, werkstattKamera } from './tal_w3.js';
 
 // (Exporte von js/world/world.js, im Tal ohne Wirkung)
 export const BAUM_STAERKE = 0.32;
@@ -165,9 +166,12 @@ export class World {
     const tiere = window.__app && window.__app.game && window.__app.game.animals ? window.__app.game.animals.list : null;
     for (let i = 0; i < 5; i++) {
       const a = tiere && tiere[i];
-      if (a) schieber(1 + i, a.pos, 0.25, 0.5 * (a.scale || 1));
+      // W3: kleinerer Radius – sonst standen die Füße auf platt gedrücktem Gras (Foto r1 tier_nah: „wie Aufkleber auf dem Gras“)
+      if (a) schieber(1 + i, a.pos, 0.25, (W3.an ? W3.tierSchieb : 0.5) * (a.scale || 1));
       else if (K.field) K.field.setPusher(1 + i, 0, 0, 0, 0);
     }
+    // W3: Kontaktschatten (Figur, Tiere) im Boden des Tals; Werkstatt-Kamera im Querformat
+    if (window.__app) { proBild(window.__app, focus, K); werkstattKamera(window.__app, cam); }
   }
 
   setQuality(q) {

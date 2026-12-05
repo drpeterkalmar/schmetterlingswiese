@@ -6,7 +6,9 @@
 Varianten:
   tal      – Spiel im Tal (?welt=tal&q=handy&nosw&bild), 5 Motive: wiese_ziel, figur_nah, tier_nah, abend_ziel, werkstatt
   alt      – dasselbe ohne welt=tal (heutige Welt, Vergleich der Figuren)
-  tal_ab   – Tal, A/B in EINER Sitzung (Schalter __talKern.w3(an)): wiese_ziel an/aus, figur_nah an/aus, abend_ziel an
+  tal_ab   – Tal, A/B in EINER Sitzung (Schalter __talKern.w3(an)): wiese_ziel an/aus, figur_nah aus/an, abend_ziel an/aus
+  tal_ab2  – Tal, A/B: tier_nah an/aus, werkstatt aus/an, teich an/aus (Mission 3-1)
+  tal_guide – Tal, ganze Seite (Zielanzeige): Stern an/aus, Randpfeil aus/an (Figur 1,9 rad weggedreht), Abend-Stern an/aus
 Zusatz-Parameter (z. B. "w3=0") werden an die Adresse gehängt.
 
 Motive (alle eingefroren, Kamera über __app.camera, darst.bereit = false, damit die Darstellung die Kamera nicht
@@ -77,6 +79,30 @@ def auftrag(variante, zusatz=""):
             {"name": "abend_ziel_an", "vor": ABEND, "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 15},
             {"name": "abend_ziel_aus", "vor": aus},
         ]
+    if variante == "tal_ab2":
+        aus = "(__talKern.w3(false),1)"
+        schritte = [
+            {"name": "tier_nah_an", "vor": HELFER, "bedingung": "(" + ziel_bed("1-2", 16, 2.6) + ")&&(" + TIER + ",true)", "warte_s": 20},
+            {"name": "tier_nah_aus", "vor": aus},
+            {"name": "werkstatt_aus", "vor": "(W3.weiter(),__app.toShowcase('wardrobe'),__game.show('wardrobe'),window.__t1=__app.t,1)",
+             "bedingung": "__app.ui.current==='wardrobe'&&__app.t>__t1+1.2&&W3.stopp()", "warte_s": 8},
+            {"name": "werkstatt_an", "vor": "(__talKern.w3(true),__game.freeze(false),window.__t1=__app.t,1)",
+             "bedingung": "__app.t>__t1+0.3&&W3.stopp()", "warte_s": 5},
+            {"name": "teich_an", "vor": "(W3.merk('werkstatt'),W3.weiter(),__game.start('3-1','leicht'),1)", "bedingung": ziel_bed("3-1", 14, 0.4), "warte_s": 15},
+            {"name": "teich_aus", "vor": "(W3.merk('teich'),__talKern.w3(false),1)"},
+        ]
+    if variante == "tal_guide":
+        aus = "(__talKern.w3(false),1)"
+        an = "(__talKern.w3(true),1)"
+        dreh = "(W3.weiter(),__app.player.yaw+=1.9,window.__t1=__app.t,1)"
+        schritte = [
+            {"name": "stern_an", "vor": HELFER, "bedingung": ziel_bed("1-2", 16, 2.6), "warte_s": 20},
+            {"name": "stern_aus", "vor": aus},
+            {"name": "pfeil_aus", "vor": dreh, "bedingung": "__app.t>__t1+1.2&&W3.stopp()", "warte_s": 8},
+            {"name": "pfeil_an", "vor": an},
+            {"name": "abend_stern_an", "vor": ABEND, "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 15},
+            {"name": "abend_stern_aus", "vor": aus},
+        ]
     for s in schritte:
         for k in ("vor", "bedingung"):
             if k in s:
@@ -92,7 +118,7 @@ def auftrag(variante, zusatz=""):
         "dpr": 1,
         "handy": True,
         "qualitaet": 0.9,
-        "quelle": "canvas",
+        "quelle": "seite" if variante == "tal_guide" else "canvas",
         "schritte": schritte,
         "info": "({log:(window.W3&&W3.log)||null,fehler:(window.__errors||[]).slice(0,5).map(String),"
                 "kern:window.__talKern?{stunde:__talKern.stunde,welt:__talKern.welt,bereitMs:(__talKern.timings||{}).bereitMs,"

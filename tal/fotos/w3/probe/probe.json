@@ -1,0 +1,40 @@
+{
+ "fehler": [],
+ "an": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w3/probe/wiese_an.png",
+ "info_an": {
+  "w3": true,
+  "klassen": {
+   "-": 18,
+   "figur": 9,
+   "1.0": 109,
+   "klein": 8,
+   "ziel": 2
+  },
+  "timings": 14,
+  "figur": [
+   320,
+   180
+  ],
+  "ziel": [
+   320,
+   170
+  ],
+  "inkW": 1.2,
+  "inkK": 0.78
+ },
+ "aus": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w3/probe/wiese_aus.png",
+ "an2": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w3/probe/wiese_an2.png",
+ "schatten": {
+  "an": true
+ },
+ "werk_an": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w3/probe/werkstatt_an.png",
+ "werk_figur_an": [
+  168,
+  225
+ ],
+ "werk_aus": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w3/probe/werkstatt_aus.png",
+ "werk_figur_aus": [
+  172,
+  151
+ ]
+}

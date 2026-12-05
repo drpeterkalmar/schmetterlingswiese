@@ -2,7 +2,7 @@
 // Renderer des Spiels (main.js, game.js, fancam.js lesen: r, render, resize, post, q, tier, mode, setMode, dekoK,
 // schonen, sample, probeVor, probeNach, onTier, info; Export GRASS_MAX, QUALITY), aber gezeichnet wird das Tal von
 // Painted Valley mit der Spiel-Szene über dessen Bild-Abschluss (tal_kern.js zeichneBild).
-// Qualität: die Stufe des Tals steht beim Start fest (?q= oder localStorage tal_stufe, Standard mittel). Die
+// Qualität: die Stufe des Tals steht beim Start fest (?q= oder localStorage tal_stufe, Standard mittel; Fingerbedienung handy). Die
 // Stufen-Automatik des Spiels ruht im Tal (sample/probe sind leer); die Stufe der Einstellungen ändert nur die
 // Stückzahlen der Spiel-Objekte (Partikel, Blumen) über onTier → world.setQuality.
 import * as THREE from 'three';

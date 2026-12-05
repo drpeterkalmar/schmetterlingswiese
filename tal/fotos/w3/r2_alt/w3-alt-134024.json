@@ -1,0 +1,54 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w3-alt-134024",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [],
+ "druck_verlauf": [
+  [
+   0.5,
+   1,
+   49,
+   2
+  ],
+  [
+   5.8,
+   1,
+   44,
+   596
+  ],
+  [
+   11.1,
+   1,
+   43,
+   406
+  ],
+  [
+   16.5,
+   1,
+   39,
+   528
+  ],
+  [
+   21.8,
+   2,
+   43,
+   577
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 22.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 49,
+  "frei_mb": 1938,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.37,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
