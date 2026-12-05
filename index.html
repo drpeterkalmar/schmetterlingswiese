@@ -14,7 +14,21 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script>
+  // Zweig talspiel (W2): ?welt=tal lässt das Spiel in der Welt von Painted Valley laufen – drei Spiel-Module werden auf
+  // Tal-Varianten umgeleitet (tal/src/spiel/, dazu frame.js des Spenders auf die angepasste Kopie). Ohne Schalter dieselbe
+  // Import-Map wie bisher. Nur EINE Import-Map je Dokument (ältere Handy-Browser kennen keine zweite), vor dem ersten Modul.
+  (function () {
+    var m = { three: './lib/three.module.min.js' };
+    if (/[?&]welt=tal(&|$)/.test(location.search)) {
+      m['./js/world/terrain.js'] = './tal/src/spiel/terrain_tal.js';
+      m['./js/world/world.js'] = './tal/src/spiel/world_tal.js';
+      m['./js/engine/renderer.js'] = './tal/src/spiel/renderer_tal.js';
+      m['./tal/ref/painted-valley/src/lib/frame.js'] = './tal/src/pv/frame.js';
+    }
+    document.write('<script type="importmap">' + JSON.stringify({ imports: m }) + '<\/script>');
+  })();
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>

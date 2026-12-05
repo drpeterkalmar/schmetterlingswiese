@@ -1,0 +1,348 @@
+// Das gemalte Tal für das echte Spiel (W2, Schalter ?welt=tal). Gemeinsamer Kern von renderer_tal.js und world_tal.js:
+// baut die Welt von Painted Valley (tal/ref/painted-valley/, MIT, Copyright (c) 2026 Patch; Kunst CC0) EINMAL und
+// asynchron (Versprechen K.bereit), setzt je Spielwelt Ort und Stunde und zeichnet Tal + Spiel-Szene über den
+// Bild-Abschluss des Spenders (tal/src/pv/frame.js). Vorlage: tal/src/tal.js (Probe, von Peter am Handy abgenommen).
+//
+// Koordinaten: das Tal bleibt in seinen eigenen Koordinaten, das Spiel in seinen (Ursprung = Wiesenmitte, Boden ≈ 0).
+// Beim Zeichnen hängt die Spiel-Szene für die Dauer von frame.render am Ort O der Welt (terrain_tal.js ORT) und die
+// Kamera wird um O verschoben; danach wird die Spiel-Szene wieder abgehängt und ihre Weltmatrizen zurückgerechnet
+// (das Spiel liest matrixWorld zwischen den Bildern: Zielanzeige, Figurenhülle, Werkstatt).
+//
+// URL: ?q=hoch|mittel|niedrig|handy (sonst localStorage tal_stufe, Standard mittel), einzelne Hebel wie in tal.js
+// (samples, paint, dichte, ringe, skala, dpr, bloom, wolken, schritte, wolkenLive, berge, boden, karten, flaum, pvblumen,
+// tusche, blumenK), stunde=12.5…20.4 (alle Welten), figlicht=heute|tal, tinte=0|1, punkte=alt, bild (Zeichenpuffer halten).
+import * as THREE from 'three';
+import { bakeGround, createField, createFrame, loadGroundTextures } from '../../ref/painted-valley/src/lib/index.js';
+import { RINGS } from '../../ref/painted-valley/src/lib/blades.js';
+import { createFluff, createStones } from '../../ref/painted-valley/src/valley/dressing.js';
+import { createFarWoods } from '../../ref/painted-valley/src/valley/farwoods.js';
+import { createFloor, FLOOR, paintFloor } from '../../ref/painted-valley/src/valley/floor.js';
+import { createHorizon } from '../../ref/painted-valley/src/valley/horizon.js';
+import { createSky, createSkyParts, SUNSET } from '../../ref/painted-valley/src/valley/sky.js';
+import { createStrokes } from '../../ref/painted-valley/src/valley/strokes.js';
+import { createTrees } from '../../ref/painted-valley/src/valley/trees.js';
+import { createTarn } from '../../ref/painted-valley/src/valley/water.js';
+import { fromValley, heightAt, HERO, paint, START, TARN } from '../../ref/painted-valley/src/valley/world.js';
+import { G } from '../../../js/engine/gfx.js';
+import { setzeOrt, setzeSee, spielModus, ORT } from './terrain_tal.js';
+
+const Q = new URLSearchParams(location.search);
+
+// ---- Qualitätsstufen (wie tal/src/tal.js; blumenK = Anteil der Spiel-Blumen je Welt) ------------------------------
+export const STUFEN = {
+  hoch: { samples: 4, paint: 3, dichte: 1, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 2048, schritte: 240, wolkenLive: 1, berge: 12288, boden: 1536, karten: 1, flaum: 320, pvblumen: 1, tusche: 1, blumenK: 1 },
+  mittel: { samples: 4, paint: 2, dichte: 0.7, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 1024, schritte: 240, wolkenLive: 1, berge: 4096, boden: 1536, karten: 0.8, flaum: 200, pvblumen: 1, tusche: 1, blumenK: 1 },
+  niedrig: { samples: 0, paint: 0, dichte: 0.45, ringe: 'voll', skala: 1, dpr: 1.5, bloom: 0.1, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.6, flaum: 0, pvblumen: 1, tusche: 1, blumenK: 0.8 },
+  handy: { samples: 0, paint: 1, dichte: 0.4, ringe: 'handy', skala: 1, dpr: 1, bloom: 0, wolken: 512, schritte: 150, wolkenLive: 0, berge: 4096, boden: 1024, karten: 0.5, flaum: 0, pvblumen: 0, tusche: 1, blumenK: 0.64 },
+};
+const RINGE = {
+  voll: null,
+  handy: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 6 }, far: { tiles: 4, fade: [34, 48, 62, 80] } },
+  knapp: { near: { tiles: 4 }, mid: { tiles: 6 }, wide: { tiles: 4, fade: [13, 21.6, 26, 32] }, far: { tiles: 0 } },
+};
+function stufeWaehlen() {
+  let q = Q.get('q');
+  if (!STUFEN[q]) { try { q = localStorage.getItem('tal_stufe'); } catch (e) { q = null; } }
+  return STUFEN[q] ? q : 'mittel';
+}
+const stufe = stufeWaehlen();
+const S = { ...STUFEN[stufe] };
+for (const k of Object.keys(S)) if (Q.has(k)) S[k] = typeof S[k] === 'number' ? Number(Q.get(k)) : Q.get(k);
+
+// ---- die fünf Welten: Ort im Tal (u, v = Meter talabwärts / nach rechts, fromValley) und vorläufige Stunde ----------
+// Begründung mit Zahlen: tal/notes/W2_spiel_im_tal.md (tal/tools/orte_suchen.mjs: Höhenspanne im Umkreis 85/108 m,
+// Neigung, Abstand zu Seeufer und Häusern)
+export const WELT_ORTE = {
+  wiese: { uv: [-14, 22], stunde: 12.5 }, // Hangschulter am Startbaum des Spenders (Ort der Probe)
+  sonne: { uv: [260, -260], stunde: 13.5 }, // flachster Boden des Tals im Umkreis 85 m, links talabwärts
+  teich: { uv: [415, 38], stunde: 15.5, see: { r: 40, tiefe: 1.85 } }, // Bergsee: Seemitte = Spiel-Ursprung
+  kirsch: { uv: [240, 200], stunde: 19.0 }, // Talboden rechts, zwischen zwei Wäldchen
+  abend: { uv: [-110, 110], stunde: 20 + 20 / 60 }, // hinter der Hangschulter am großen Wäldchen (Waldrand)
+};
+
+const EXTENT = 1280;
+const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
+const TEXTUREN = new URL('../../assets/textures/', import.meta.url).href;
+const wind = { angle: Math.atan2(HERO[1], HERO[0]) + 0.9, speed: 4.5 };
+
+// ---- der Kern -------------------------------------------------------------------------------------------------
+export const K = {
+  stufe, S, renderer: null, scene: null, field: null, frame: null, sky: null, trees: null, farWoods: null,
+  bereit: null, fertig: false, vorwaermen: false, fortschritt: 0, text: 'Tal wird gemalt …', timings: {}, fehler: [],
+  welt: 'wiese', stunde: 12.5, spiel: null, beiFortschritt: null, beiFertig: [], proBild: { calls: 0, tris: 0 },
+  figlicht: Q.get('figlicht') === 'tal' ? 'tal' : 'heute',
+  alphaFigur: (Q.has('tinte') ? Q.get('tinte') !== '0' : true) ? '0.09' : '0.45',
+};
+window.__talKern = K;
+spielModus();
+
+/** Ort und Stunde der Welt setzen (vor dem Bau des Tals: analytischer Boden, danach der gebackene field.heightAt). */
+export function setzeWelt(id) {
+  const o = WELT_ORTE[id] || WELT_ORTE.wiese;
+  K.welt = WELT_ORTE[id] ? id : 'wiese';
+  const [x, z] = fromValley(o.uv[0], o.uv[1]);
+  setzeOrt(x, z, K.field ? K.field.heightAt : heightAt);
+  if (o.see) { ORT.x = TARN.at[0]; ORT.z = TARN.at[1]; ORT.y = TARN.level; setzeSee(o.see); } else setzeSee(null);
+  K.stunde = Q.has('stunde') ? Number(Q.get('stunde')) : o.stunde;
+  if (K.sky) setHour(K.stunde);
+  return ORT;
+}
+
+/** Figurenlicht: 'heute' = Farben der Spielwelt, Sonnenrichtung aus dem Tal (wie die Probe); 'tal' = aus field.uniforms. */
+export function figurLicht(w) {
+  if (!w) return;
+  G.uBend.value = 0; // das Tal ist flach gemalt (keine Kugelwelt)
+  if (K.sky) G.uSunDir.value.copy(K.sky.sunDir);
+  else { const el = w.sun.el, az = w.sun.az; G.uSunDir.value.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize(); }
+  if (K.figlicht === 'tal' && K.field) {
+    const u = K.field.uniforms;
+    G.uSunCol.value.copy(u.uSunColor.value).multiplyScalar(0.46);
+    G.uSkyAmb.value.copy(u.uSkyColor.value).multiplyScalar(0.9);
+    G.uGndAmb.value.copy(u.uBounceColor.value).multiplyScalar(2.2);
+    G.uRim.value.copy(u.uSunColor.value).multiplyScalar(0.3);
+    G.uFogCol.value.copy(u.uFogColor.value); G.uFogSun.value.copy(u.uFogSunColor.value);
+  } else {
+    G.uSunCol.value.set(w.sun.col).multiplyScalar(w.sun.k);
+    G.uSkyAmb.value.set(w.amb.sky).multiplyScalar(w.amb.k);
+    G.uGndAmb.value.set(w.amb.gnd).multiplyScalar(w.amb.k);
+    G.uRim.value.set(w.rim);
+    G.uFogCol.value.set(w.fog.col); G.uFogSun.value.set(w.fog.sun);
+  }
+  G.uFog.value.set(w.fog.near, w.fog.far, 0, w.fog.max);
+  G.uSkyHor.value.set(w.sky.horizon); G.uSkyZen.value.set(w.sky.zenith);
+  G.uLuft.value.copy(G.uSkyHor.value).lerp(G.uSkyZen.value, 0.55);
+  G.uHimmel.value = 0;
+  G.uWaterY.value = w.terrain && w.terrain.pond ? 0 : -99;
+  G.uNight.value = 0;
+}
+let weltDef = null;
+export function merkeWeltDef(w) { weltDef = w; }
+
+export function setHour(h) {
+  const { sky, trees, field } = K;
+  if (!sky) return;
+  sky.setHour(Math.min(SUNSET, Math.max(12, h)));
+  trees.cast(sky.sunDir);
+  figurLicht(weltDef);
+  void field;
+}
+
+/** Bäume des Tals im Umkreis r um den Spiel-Ursprung, in Spielkoordinaten: [{ x, z, kind, scale, crown }] */
+const KRONE = [11.5, 5.6, 4.6, 6.6]; // Kronenradius der vier nahen Baumarten (trees.js growTree crown)
+export function talBaeume(r = 130) {
+  const out = { baeume: [], buesche: [] };
+  if (!K.trees) return out;
+  const n = KRONE.length, busch0 = 7; // trees.js: 4 nahe Arten, 3 ferne (≥ 640 m), dann 2 Buscharten
+  for (const [x, z, kind, scale] of K.trees.trees) {
+    const gx = x - ORT.x, gz = z - ORT.z;
+    if (gx * gx + gz * gz > r * r) continue;
+    if (kind < n) out.baeume.push({ x: gx, z: gz, kind, scale, crown: KRONE[kind] * scale });
+    else if (kind >= busch0) out.buesche.push({ x: gx, z: gz, scale });
+  }
+  return out;
+}
+
+// ---- Alpha der Spiel-Materialien (tal.js figurAlpha): Painted Valley liest Alpha < 0,6 als „nicht übermalen“ und
+// < 0,23 als Tusche-Linie (je Teil eine Nummer); die Wiese schreibt dort ihre Leucht-Maske (meist 0). Figuren und
+// Spielobjekte → 0,09 (Tusche-Linie, scharf), Blumen der Wiese → 1 (werden mitgemalt, world_tal markiert sie).
+const ALPHA_ALT = 'gl_FragColor = vec4(c, clamp(vCol.a + uEmis, 0.0, 1.0));';
+const gesehen = new WeakSet();
+function alphaPatch(root) {
+  root.traverse((o) => {
+    const ms = o.material;
+    if (!ms) return;
+    for (const m of Array.isArray(ms) ? ms : [ms]) {
+      if (!m || gesehen.has(m)) continue;
+      gesehen.add(m);
+      if (!m.fragmentShader || !m.fragmentShader.includes(ALPHA_ALT)) continue;
+      const wert = m.userData.talAlpha ?? K.alphaFigur;
+      m.fragmentShader = m.fragmentShader.replace(ALPHA_ALT, `gl_FragColor = vec4(c, ${wert}); // TAL`);
+      m.needsUpdate = true;
+    }
+  });
+}
+
+// ---- Zeichnen: Spiel-Szene am Ort O, Kamera verschoben, Bild-Abschluss des Spenders ------------------------------
+const innen = new THREE.PerspectiveCamera(62, 1, 0.12, 40000);
+const _cam = new THREE.Vector3();
+export function zeichneBild(spielSzene, spielCam, dt) {
+  const { field, frame, sky, farWoods, scene } = K;
+  innen.position.copy(spielCam.position).add(_cam.set(ORT.x, ORT.y, ORT.z));
+  innen.quaternion.copy(spielCam.quaternion);
+  innen.fov = spielCam.fov; innen.aspect = spielCam.aspect;
+  innen.updateProjectionMatrix(); innen.updateMatrixWorld();
+  G.uCam.value.copy(innen.position);
+  field.update(dt, innen);
+  farWoods.update(dt, wind.speed);
+  frame.update(dt, innen);
+  sky.update(dt, innen);
+  frame.exposure = sky.exposure;
+  if (spielSzene) {
+    alphaPatch(spielSzene);
+    spielSzene.position.set(ORT.x, ORT.y, ORT.z);
+    scene.add(spielSzene);
+  }
+  K.proBild.calls = K.proBild.tris = 0;
+  try { frame.render(scene, innen); }
+  finally {
+    if (spielSzene) {
+      scene.remove(spielSzene);
+      spielSzene.position.set(0, 0, 0);
+      spielSzene.updateMatrixWorld(true);
+    }
+    G.uCam.value.copy(spielCam.position);
+  }
+}
+/** Gras teilt sich um die Figur und die Tiere (Spender: setPusher, 6 Plätze); p in Spielkoordinaten */
+export function schieber(i, p, y, r) {
+  if (!K.field || i > 5) return;
+  K.field.setPusher(i, p.x + ORT.x, p.y + ORT.y + y, p.z + ORT.z, r);
+}
+
+// ---- Bau ------------------------------------------------------------------------------------------------------
+function gpuDone(renderer) {
+  const gl = renderer.getContext();
+  const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return new Promise((done) => {
+    const check = () => { if (gl.clientWaitSync(sync, 0, 0) === gl.TIMEOUT_EXPIRED) return void setTimeout(check, 2); gl.deleteSync(sync); done(); };
+    check();
+  });
+}
+const offThread = (message, here) => new Promise((done) => {
+  let worker = null, settled = false;
+  const fallback = (e) => {
+    if (settled) return; settled = true; worker?.terminate();
+    K.timings.workerFehler = String(e?.message || e || 'kein Worker');
+    Promise.resolve(here()).then(done);
+  };
+  try {
+    worker = new Worker(new URL('../pv/bake.worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => { if (settled) return; settled = true; worker.terminate(); done(e.data); };
+    worker.onerror = fallback;
+    worker.postMessage(message);
+  } catch (e) { fallback(e); }
+});
+function patchShader(m, alt, neu) {
+  if (!m.fragmentShader.includes(alt)) { console.warn('TAL-Patch nicht gefunden:', alt.slice(0, 40)); return false; }
+  m.fragmentShader = m.fragmentShader.replace(alt, neu); m.needsUpdate = true; return true;
+}
+
+/** Startet den Bau des Tals (einmal, aus dem Renderer-Konstruktor). */
+export function starte(renderer) {
+  if (K.bereit) return K.bereit;
+  K.renderer = renderer;
+  // Draw-Calls und Dreiecke je Bild über alle Durchgänge des Bild-Abschlusses (wie tal.js)
+  const inf = renderer.info, upd = inf.update.bind(inf);
+  inf.update = (count, mode, instances) => { const t = inf.render.triangles; upd(count, mode, instances); K.proBild.calls++; K.proBild.tris += Math.max(0, inf.render.triangles - t); };
+  K.bereit = bau(renderer).catch((e) => { K.fehler.push(String(e && (e.stack || e.message) || e)); window.__errors && window.__errors.push('Tal: ' + String(e && e.message || e)); throw e; });
+  return K.bereit;
+}
+
+async function bau(renderer) {
+  const T0 = performance.now();
+  let lap = T0;
+  const mark = (n) => { const t = performance.now(); K.timings[n] = Math.round(t - lap); lap = t; };
+  const stage = async (text, k) => { K.text = text; K.fortschritt = k; K.beiFortschritt && K.beiFortschritt(); await new Promise((r) => setTimeout(r)); };
+  const scene = K.scene = new THREE.Scene();
+  const ringe = RINGE[S.ringe];
+  if (ringe) for (const r of RINGS) Object.assign(r, ringe[r.name] || {});
+  setzeWelt(K.welt);
+  const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
+  const floorJob = offThread({ job: 'floor', size: S.boden }, () => ({ pixels: paintFloor(S.boden) }));
+  await stage('Himmel wird gemalt …', 0.05);
+  const groundTextures = loadGroundTextures(renderer, TEXTUREN);
+  const skyParts = createSkyParts(renderer, { cloudSize: S.wolken, cloudSteps: S.schritte, liveClouds: !!S.wolkenLive, backdropWidth: S.berge });
+  const skyReady = (async () => {
+    const from = performance.now();
+    await skyParts.clouds.compile();
+    await skyParts.backdrop.compile();
+    skyParts.backdrop.paint();
+    await gpuDone(renderer);
+    skyParts.light(K.stunde);
+    await gpuDone(renderer);
+    K.timings.himmelMs = Math.round(performance.now() - from);
+  })();
+  mark('himmelBegonnen');
+  await stage('Tal wird angelegt …', 0.2);
+  const baked = await groundJob;
+  K.timings.bodenWorkerMs = Math.round(baked.ms || 0);
+  mark('bodenWarten');
+  const field = K.field = createField({ heightAt, paint, ...GROUND, size: 256, baked, textures: await groundTextures, density: S.dichte, height: 0.5, seed: 3, flowers: !!S.pvblumen });
+  scene.add(field.group);
+  const floor = await floorJob;
+  field.uniforms.tFloor.value = createFloor(renderer, S.boden, floor.pixels);
+  field.uniforms.uFloor.value.set(HERO[0], HERO[1], FLOOR.u0, FLOOR.v0);
+  field.uniforms.uFloorInv.value = 1 / FLOOR.size;
+  field.uniforms.tStrokes.value = createStrokes(renderer);
+  {
+    const RES = 512, data = new Uint8Array(RES * RES * 2), step = EXTENT / RES;
+    const byte = (slope) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + slope * 2)));
+    for (let j = 0, k = 0; j < RES; j++) {
+      const z = -EXTENT / 2 + (j + 0.5) * step;
+      for (let i = 0; i < RES; i++) {
+        const x = -EXTENT / 2 + (i + 0.5) * step;
+        data[k++] = byte((field.heightAt(x + 24, z) - field.heightAt(x - 24, z)) / 48);
+        data[k++] = byte((field.heightAt(x, z + 24) - field.heightAt(x, z - 24)) / 48);
+      }
+    }
+    const slope = new THREE.DataTexture(data, RES, RES, THREE.RGFormat, THREE.UnsignedByteType);
+    slope.minFilter = slope.magFilter = THREE.LinearFilter; slope.unpackAlignment = 1; slope.needsUpdate = true;
+    field.uniforms.tSlope.value = slope;
+    field.uniforms.uHeroEye.value.set(START[0], field.heightAt(START[0], START[1]) + 1.68, START[1]);
+  }
+  mark('boden');
+  await stage('Dorf wird gebaut …', 0.4);
+  const frame = K.frame = createFrame(renderer, field, { samples: S.samples, bloom: S.bloom });
+  frame.paint = S.paint;
+  frame.scale = S.skala;
+  frame.ink = !!S.tusche;
+  const sky = createSky(renderer, field, { parts: skyParts });
+  const trees = createTrees(field, { cards: S.karten });
+  const farWoods = K.farWoods = createFarWoods(field);
+  scene.add(sky.mesh, createHorizon(field, EXTENT / 2), trees.group, farWoods.group, createTarn(field, sky));
+  scene.add(createStones(field).group);
+  if (S.flaum > 0) scene.add(createFluff(field, S.flaum));
+  // Laufzeit-Korrektur der dunklen Punkte an Waldkanten (tal.js, TAL_BERICHT.md)
+  if (Q.get('punkte') !== 'alt') {
+    patchShader(sky.mesh.material, 'outC = vec4(col, 1.0 - 0.75 * done);', 'outC = vec4(col, 1.0 - 0.5 * done); // TAL');
+    if (S.samples === 0) {
+      for (const grp of [trees.group, farWoods.group]) grp.traverse((o) => {
+        if (o.material?.alphaToCoverage && o.material.fragmentShader?.includes('if (a < 0.04) discard;')) patchShader(o.material, 'if (a < 0.04) discard;', 'if (a < 0.5) discard; a = 1.0; // TAL: ohne MSAA');
+      });
+    }
+  }
+  mark('bau');
+  // ab hier: gebackener Boden für das Spiel (Ort neu, gleiche Welt)
+  setzeWelt(K.welt);
+  await stage('Berge werden gemalt …', 0.6);
+  await skyReady;
+  mark('himmelWarten');
+  K.sky = sky; K.trees = trees;
+  setHour(K.stunde);
+  field.setWind(wind.angle, wind.speed);
+  await stage('Farben werden gemischt …', 0.75);
+  // Vorwärmen wie im Spender (frame.compile, dann echte Bilder, jedes abgewartet), mit der Spiel-Szene am Ort
+  for (let i = 0; i < 400 && !K.spiel; i++) await new Promise((r) => setTimeout(r, 25));
+  K.vorwaermen = true;
+  for (const f of K.beiFertig) { try { f('vor'); } catch (e) { K.fehler.push('beiFertig: ' + e.message); } }
+  const sp = K.spiel;
+  const cam = sp ? sp.cam : new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1400);
+  if (sp) { alphaPatch(sp.scene); sp.scene.position.set(ORT.x, ORT.y, ORT.z); scene.add(sp.scene); }
+  innen.position.copy(cam.position).add(_cam.set(ORT.x, ORT.y, ORT.z)); innen.quaternion.copy(cam.quaternion);
+  innen.fov = cam.fov; innen.aspect = cam.aspect; innen.updateProjectionMatrix(); innen.updateMatrixWorld();
+  try { await frame.compile(scene, innen); }
+  finally { if (sp) { scene.remove(sp.scene); sp.scene.position.set(0, 0, 0); sp.scene.updateMatrixWorld(true); } }
+  mark('shader');
+  await stage('Farben werden gemischt …', 0.9);
+  for (let i = 0; i < 6; i++) { zeichneBild(sp ? sp.scene : null, cam, 1 / 30); await gpuDone(renderer); }
+  field.reset();
+  mark('vorwaermen');
+  K.timings.bereitMs = Math.round(performance.now() - T0);
+  K.timings.bereitSeitNavigation = Math.round(performance.now());
+  K.vorwaermen = false;
+  K.fertig = true; K.fortschritt = 1; K.text = 'Das Tal ist bereit';
+  for (const f of K.beiFertig) { try { f('fertig'); } catch (e) { K.fehler.push('beiFertig: ' + e.message); } }
+  K.beiFortschritt && K.beiFortschritt();
+  return K;
+}

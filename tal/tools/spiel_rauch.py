@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+# W2 Rauchtest: das echte Spiel mit ?welt=tal im Testbrowser (SwiftShader, kleines Fenster, Stufe handy).
+# Schritte einzeln aufrufbar und in einem Seitenaufbau kombinierbar (das Tal baut nur einmal):
+#   titel            Seite mit ?welt=tal laden, warten bis das Tal steht (Ladebalken), Foto, Fehler prüfen
+#   profil           Profil über den Titel anlegen (Tipp auf den Titel, Name, Anlegen) → Weltkarte
+#   welt:<id>        je Welt eine Mission (wiese über die Weltkarte, sonst __game.start) lösen: Start, HUD, Ziel,
+#                    __game.step() bis gewonnen, Ergebnis-Karte, zurück zur Weltkarte; Fotos aus dem Canvas
+#   welten           = welt:wiese welt:sonne welt:teich welt:kirsch welt:abend
+#   werkstatt        Werkstatt öffnen (Vorschau der Figur), Foto
+#   ohne             eigener Seitenaufbau OHNE Schalter: eine Mission lösen (das Spiel wie heute)
+# Aufruf (immer nur EIN Browser am Rechner):
+#   flock /home/hermes/.hermes/profiles/fable/rogwait/browser.lock nice -n 19 timeout 3000 \
+#     /home/hermes/standby/skript-venv/bin/python tal/tools/spiel_rauch.py titel profil welt:wiese
+# Umgebung: BASE (Standard http://127.0.0.1:8792/), Q (Zusatz-Schalter, Standard &q=handy&skala=0.5), LOG, W/H (Fenster)
+import base64, json, os, sys, time
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE = os.environ.get('BASE', 'http://127.0.0.1:8792/')
+QZ = os.environ.get('Q', '&q=handy&skala=0.5')
+LOG = os.environ.get('LOG', os.path.join(ROOT, 'tal/out/spiel_rauch.log'))
+FOTOS = os.environ.get('FOTOS', os.path.join(ROOT, 'tal/fotos/w2'))
+W, H = int(os.environ.get('W', 640)), int(os.environ.get('H', 300))
+ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio']
+MISSION = {'wiese': '1-1', 'sonne': '2-1', 'teich': '3-1', 'kirsch': '4-1', 'abend': '5-1'}
+ERG = {'schritte': [], 'fotos': []}
+T0 = time.time()
+
+def log(*a):
+    s = time.strftime('%H:%M:%S') + f' +{time.time() - T0:6.0f}s ' + ' '.join(str(x) for x in a)
+    with open(LOG, 'a') as f: f.write(s + '\n')
+    print(s, flush=True)
+
+class Seite:
+    def __init__(self, pw, q):
+        self.b = pw.chromium.launch(args=ARGS)
+        self.ctx = self.b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=1)
+        self.pg = self.ctx.new_page()
+        self.pg.set_default_timeout(120000)
+        self.fehler = []
+        self.pg.on('pageerror', lambda e: self.fehler.append('PAGEERROR ' + str(e)[:300]))
+        self.pg.on('console', lambda m: self.fehler.append('CONSOLE ' + m.text[:300]) if m.type == 'error' else None)
+        self.url = BASE + 'index.html' + q
+        log('lade', self.url)
+        self.pg.goto(self.url, wait_until='commit')
+    def ev(self, js):
+        return self.pg.evaluate(js)
+    def warte(self, js, sek, takt=3, was=''):
+        ende = time.time() + sek
+        while time.time() < ende:
+            try:
+                if self.ev(js): return True
+            except Exception as e:
+                log('  (Abfrage)', str(e)[:120])
+            time.sleep(takt)
+        log('  ZEITLIMIT', was or js[:80])
+        return False
+    def zustand(self):
+        return self.ev("""(() => { const g = window.__game; if (!g) return { geladen: false };
+          const s = g.state(), i = g.info(), t = i.tal || {};
+          return { screen: s.screen, mode: s.mode, game: s.game, level: s.level, tasks: s.tasks.map(x => x.cur + '/' + x.max).join(' '),
+            fps: i.fps, calls: i.calls, tris: i.tris, tal: t.fertig === undefined ? null : { fertig: t.fertig, k: +(t.fortschritt || 0).toFixed(2), text: t.text, welt: t.welt, stunde: t.stunde },
+            fehler: (window.__errors || []).length }; })()""")
+    def foto(self, name):
+        os.makedirs(FOTOS, exist_ok=True)
+        d = self.ev("document.getElementById('c').toDataURL('image/jpeg', 0.85)")
+        p = os.path.join(FOTOS, name + '.jpg')
+        with open(p, 'wb') as f: f.write(base64.b64decode(d.split(',', 1)[1]))
+        ERG['fotos'].append(p)
+        log('  Foto', p, f'{os.path.getsize(p)} B')
+        return p
+    def fehler_alle(self):
+        return self.fehler + ['WINDOW ' + str(e)[:300] for e in (self.ev('window.__errors || []') or [])]
+    def klick(self, sel):
+        return self.ev(f"(() => {{ const e = document.querySelector({json.dumps(sel)}); if (!e) return false; e.click(); return true; }})()")
+
+def schritt(name, ok, **daten):
+    ERG['schritte'].append({'schritt': name, 'ok': bool(ok), **daten})
+    log('SCHRITT', name, 'OK' if ok else 'FEHLER', json.dumps(daten, ensure_ascii=False)[:600])
+
+def titel(s):
+    t = time.time()
+    ok = s.warte('!!(window.__game && window.__app && window.__app.frames > 2)', 600, was='Spiel geladen')
+    log('  Spiel-Schleife läuft nach', round(time.time() - t), 's', s.zustand() if ok else '')
+    while time.time() - t < 1800:
+        z = s.zustand()
+        log('  Titel', json.dumps(z, ensure_ascii=False))
+        if z.get('tal') and z['tal']['fertig']: break
+        if z.get('tal') is None and z.get('geladen') is not False: break  # ohne Schalter
+        time.sleep(3)
+    tm = s.ev('window.__talKern ? window.__talKern.timings : null')
+    z = s.zustand()
+    lade = s.ev("(() => { const b = document.querySelector('.loadbar > div'), t = document.querySelector('.loadtxt'); return { balken: b && b.style.width, text: t && t.textContent, sichtbar: t ? getComputedStyle(t).opacity : null }; })()")
+    time.sleep(4)
+    p = s.foto('w2_titel')
+    f = s.fehler_alle()
+    schritt('titel', z.get('screen') == 'title' and z.get('tal', {}) and z['tal']['fertig'] and not f, sekunden=round(time.time() - t), timings=tm, zustand=z, ladebalken=lade, fehler=f[:8], foto=p)
+
+def profil(s):
+    if s.ev('!!(__app.progress.cur)'):
+        schritt('profil', True, hinweis='Profil vorhanden'); return
+    s.klick('#title'); time.sleep(2)
+    log('  nach Tipp:', s.ev('__app.ui.current'))
+    s.ev("(() => { const i = document.querySelector('input.name'); if (i) { i.value = 'Testkind'; i.dispatchEvent(new Event('input', { bubbles: true })); } })()")
+    s.klick('[data-a=create]'); time.sleep(2)
+    scr = s.ev('__app.ui.current')
+    schritt('profil', scr == 'map', screen=scr, profil=s.ev('__app.progress.cur && __app.progress.cur.name'))
+
+def welt(s, wid):
+    lv = MISSION[wid]
+    t = time.time()
+    s.ev("__game.freeze(false)")
+    if wid == 'wiese' and s.ev('__app.ui.current') == 'map':
+        s.klick(f'[data-a=level][data-v="{lv}"]'); time.sleep(2)
+        s.klick('[data-a=go]')
+        weg = 'Weltkarte'
+    else:
+        s.ev(f"__game.start('{lv}', 'leicht')")
+        weg = '__game.start'
+    s.warte("['play', 'countdown'].includes(__game.state().game)", 300, was='Mission läuft')
+    s.warte("__game.state().game === 'play'", 300, was='play')
+    z0 = s.zustand()
+    hud = s.ev("(() => ({ aufgaben: document.querySelectorAll('#tasks > *').length, playing: document.body.classList.contains('playing'), timer: (document.getElementById('timer') || {}).textContent }))()")
+    log('  Mission', lv, json.dumps(z0, ensure_ascii=False), json.dumps(hud, ensure_ascii=False))
+    time.sleep(6)
+    ort = s.ev("(() => { const t = __game.info().tal; return t ? { welt: t.welt, stunde: t.stunde, ort: t.ort } : null; })()")
+    f1 = s.foto(f'w2_{wid}_flug')
+    # erstes Ziel einsammeln, dann lösen
+    n0 = s.ev("__game.state().tasks.reduce((a, t) => a + t.cur, 0)")
+    s.ev('__game.step()'); time.sleep(3)
+    n1 = s.ev("__game.state().tasks.reduce((a, t) => a + t.cur, 0)")
+    log('  erstes Ziel: Fortschritt', n0, '→', n1)
+    for i in range(160):
+        st = s.ev('__game.state().game')
+        if st in ('won', 'failed'): break
+        s.ev('__game.step()'); time.sleep(1.5)
+        if i % 4 == 0: log('  lösen', json.dumps(s.zustand(), ensure_ascii=False))
+    gew = s.ev('__game.state().game')
+    s.warte("__app.ui.current === 'result'", 240, was='Ergebnis-Karte')
+    z1 = s.zustand()
+    time.sleep(2)
+    f2 = s.foto(f'w2_{wid}_ergebnis')
+    karte = s.ev("(() => { const r = document.querySelector('#ui .card, #ui .screen'); return r ? r.innerText.slice(0, 160) : null; })()")
+    zur = s.klick('[data-a=map]')
+    s.warte("__app.ui.current === 'map' && __app.mode === 'showcase'", 120, was='zurück zur Weltkarte')
+    z2 = s.zustand()
+    f = s.fehler_alle()
+    ok = gew == 'won' and z1.get('screen') == 'result' and z2.get('screen') == 'map' and n1 > n0 and not f
+    schritt(f'welt:{wid}', ok, mission=lv, weg=weg, sekunden=round(time.time() - t), hud=hud, erstesZiel=[n0, n1], ergebnis=gew, karte=karte,
+            zurueck=zur, zustand_flug=z0, ort=ort, fehler=f[:8], fotos=[f1, f2])
+
+def werkstatt(s):
+    s.klick('[data-a=wardrobe]') or s.ev("__app.toShowcase('wardrobe'); __game.show('wardrobe')")
+    time.sleep(8)
+    z = s.zustand()
+    p = s.foto('w2_werkstatt')
+    s.ev("__game.show('map')")
+    f = s.fehler_alle()
+    schritt('werkstatt', z.get('screen') == 'wardrobe' and not f, zustand=z, fehler=f[:8], foto=p)
+
+def ohne(pw):
+    s = Seite(pw, '?nosw')
+    try:
+        t = time.time()
+        ok = s.warte('!!(window.__game && window.__app && window.__app.frames > 2)', 600, was='Spiel geladen')
+        tal = s.ev("!!window.__talKern || !!(__game.info().tal)")
+        s.ev("__app.progress.cur || (__app.progress.create('Testkind'), __app.setLookFromProfile())")
+        s.ev("__game.start('1-1', 'leicht')")
+        s.warte("__game.state().game === 'play'", 300, was='play')
+        for i in range(120):
+            if s.ev('__game.state().game') in ('won', 'failed'): break
+            s.ev('__game.step()'); time.sleep(1.0)
+        gew = s.ev('__game.state().game')
+        s.warte("__app.ui.current === 'result'", 240, was='Ergebnis-Karte')
+        z = s.zustand()
+        f = s.fehler_alle()
+        schritt('ohne', ok and not tal and gew == 'won' and z.get('screen') == 'result' and not f, sekunden=round(time.time() - t), talGeladen=tal, ergebnis=gew, zustand=z, fehler=f[:8])
+    finally:
+        s.b.close()
+
+def main(args):
+    if 'welten' in args:
+        i = args.index('welten'); args[i:i + 1] = ['welt:' + w for w in MISSION]
+    log('=== spiel_rauch', ' '.join(args), 'Fenster', W, 'x', H, 'Q', QZ)
+    with sync_playwright() as pw:
+        talschritte = [a for a in args if a != 'ohne']
+        if talschritte:
+            s = Seite(pw, '?welt=tal&nosw&bild' + QZ)
+            try:
+                if talschritte[0] != 'titel': talschritte.insert(0, 'titel')
+                for a in talschritte:
+                    try:
+                        if a == 'titel': titel(s)
+                        elif a == 'profil': profil(s)
+                        elif a == 'werkstatt': werkstatt(s)
+                        elif a.startswith('welt:'): welt(s, a.split(':', 1)[1])
+                    except Exception as e:
+                        schritt(a, False, ausnahme=str(e)[:400])
+                info = s.ev('__game.info()')
+                ERG['info'] = info
+                log('info', json.dumps(info, ensure_ascii=False)[:1500])
+            finally:
+                s.b.close()
+        if 'ohne' in args:
+            try: ohne(pw)
+            except Exception as e: schritt('ohne', False, ausnahme=str(e)[:400])
+    with open(LOG.replace('.log', '.json'), 'w') as f: json.dump(ERG, f, ensure_ascii=False, indent=1)
+    log('=== fertig:', sum(1 for x in ERG['schritte'] if x['ok']), 'von', len(ERG['schritte']), 'Schritten OK')
+
+if __name__ == '__main__':
+    main(sys.argv[1:] or ['titel'])
