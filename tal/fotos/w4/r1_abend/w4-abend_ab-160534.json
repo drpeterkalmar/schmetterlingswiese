@@ -1,0 +1,134 @@
+{
+ "status": "ok",
+ "id": "w4-abend_ab-160534",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "abend_start_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_start_an.jpg"
+  },
+  {
+   "name": "abend_start_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_start_aus.jpg"
+  },
+  {
+   "name": "abend_bank_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_bank_an.jpg"
+  },
+  {
+   "name": "abend_bank_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_bank_aus.jpg"
+  },
+  {
+   "name": "abend_ziel_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_ziel_an.jpg"
+  },
+  {
+   "name": "abend_ziel_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w4/r1_abend/w4-abend_ab-160534_abend_ziel_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.9,
+   1,
+   52,
+   0
+  ],
+  [
+   6.2,
+   1,
+   48,
+   322
+  ],
+  [
+   12.5,
+   1,
+   46,
+   849
+  ],
+  [
+   18.8,
+   1,
+   45,
+   917
+  ],
+  [
+   24.5,
+   1,
+   40,
+   901
+  ],
+  [
+   29.7,
+   1,
+   42,
+   1044
+  ],
+  [
+   35.1,
+   1,
+   40,
+   959
+  ],
+  [
+   40.5,
+   1,
+   42,
+   979
+  ],
+  [
+   45.8,
+   1,
+   45,
+   818
+  ],
+  [
+   51.1,
+   1,
+   44,
+   784
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 34.4,
+ "info": "{\"log\": [{\"n\": \"abend_start_an\", \"pb\": {\"calls\": 153, \"tris\": 6630215}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": true, \"figur\": [422, 234], \"ziel\": [434, 147], \"bank\": [1808, 142], \"mond\": [-151657, 24517], \"blick\": [-0.75, -0.15, 0.65], \"pos\": [2.9, 4.9, -2.1]}, {\"n\": \"abend_start_aus\", \"pb\": {\"calls\": 153, \"tris\": 6630215}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": false, \"figur\": [422, 234], \"ziel\": [434, 147], \"bank\": [1808, 142], \"mond\": null, \"blick\": [-0.75, -0.15, 0.65], \"pos\": [2.9, 4.9, -2.1]}, {\"n\": \"abend_bank_an\", \"pb\": {\"calls\": 125, \"tris\": 6489281}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": true, \"figur\": [265, 81], \"ziel\": [-127, 98], \"bank\": [422, 243], \"mond\": [424, 183], \"blick\": [0.66, -0.19, 0.72], \"pos\": [34.7, 7.2, 18.9]}, {\"n\": \"abend_bank_aus\", \"pb\": {\"calls\": 125, \"tris\": 6489281}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": false, \"figur\": [265, 81], \"ziel\": [-127, 98], \"bank\": [422, 243], \"mond\": null, \"blick\": [0.66, -0.19, 0.72], \"pos\": [34.7, 7.2, 18.9]}, {\"n\": \"abend_ziel_an\", \"pb\": {\"calls\": 136, \"tris\": 6548343}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": true, \"figur\": [422, 234], \"ziel\": [438, 177], \"bank\": [740, 132], \"mond\": [8856, -1209], \"blick\": [-0.77, -0.15, 0.62], \"pos\": [-22.7, 6.5, 18.6]}, {\"n\": \"abend_ziel_aus\", \"pb\": {\"calls\": 136, \"tris\": 6548343}, \"welt\": \"abend\", \"st\": 20.333333333333332, \"w4\": false, \"figur\": [422, 234], \"ziel\": [438, 177], \"bank\": [740, 132], \"mond\": null, \"blick\": [-0.77, -0.15, 0.62], \"pos\": [-22.7, 6.5, 18.6]}], \"fehler\": [], \"kern\": {\"bereitMs\": 19032, \"timings\": {\"himmelBegonnen\": 2121, \"himmelMs\": 927, \"bodenWorkerMs\": 7912, \"bodenWarten\": 8265, \"boden\": 795, \"w3Materialien\": 15, \"w4Himmel\": true, \"bau\": 4541, \"himmelWarten\": 4, \"shader\": 1524, \"vorwaermen\": 1783, \"bereitMs\": 19032, \"bereitSeitNavigation\": 22292}, \"weltBau\": [{\"welt\": \"wiese\", \"seed\": \"menu-wiese\", \"ms\": 233, \"stundeMs\": 0, \"talFertig\": false, \"bauZahl\": 1}, {\"welt\": \"wiese\", \"seed\": \"menu-w…",
+ "dauer_s": 52.5,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 52,
+  "frei_mb": 2067,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.79,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

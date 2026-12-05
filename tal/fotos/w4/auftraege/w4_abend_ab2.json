@@ -1,0 +1,44 @@
+{
+ "id": "w4-abend_ab2",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
+ "bedingung": "window.__talKern&&__talKern.fertig===true&&window.__game&&window.__app&&__app.frames>2",
+ "warte_s": 60,
+ "abstand_ms": 1200,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 1,
+ "handy": true,
+ "qualitaet": 0.9,
+ "quelle": "canvas",
+ "schritte": [
+  {
+   "name": "abend_start_an",
+   "vor": "(()=>{document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>');\n__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile());\nwindow.W4h={log:[],\nstopp(){__game.freeze(true);__app.darst.bereit=false;const c=__app.camera;W4h.cam={p:c.position.clone(),q:c.quaternion.clone(),f:c.fov};return true},\nweiter(){__game.freeze(false);window.__ts=0;window.__w3a=null;return 1},\nproj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*innerWidth),Math.round((1-q.y)/2*innerHeight)]},\nvor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return 1},\nmerk(n){const K=__talKern,c=__app.camera,m=K.U4.uTalMond.value,v=c.position.clone();v.x+=m.x*800;v.y+=m.y*800;v.z+=m.z*800;\nconst t=__app.game.guideTarget&&__app.game.guideTarget(),b=__app.world.benchPos,dir=c.getWorldDirection(c.position.clone());\nW4h.log.push({n,pb:{...K.proBild},welt:K.welt,st:K.stunde,w4:K.w4an,figur:W4h.proj(__app.player.pos),ziel:t?W4h.proj(t):null,\nbank:b?W4h.proj(b):null,mond:K.U4.uTalNacht.value?W4h.proj(v):null,blick:[dir.x,dir.y,dir.z].map(x=>+x.toFixed(2)),pos:[c.position.x,c.position.y,c.position.z].map(x=>+x.toFixed(1))});return 1}};\n__game.start('5-1','leicht');return 1})()",
+   "bedingung": "__game.state().level==='5-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W4h.stopp()",
+   "warte_s": 20
+  },
+  {
+   "name": "abend_start_hell",
+   "vor": "(W4h.merk('abend_start_an'),__talKern.w4fein({nachtMond:0.7,nachtHimmel:0.85,heben:0.8}),1)"
+  },
+  {
+   "name": "abend_start_aus",
+   "vor": "(W4h.merk('abend_start_hell'),__talKern.w4fein({nachtMond:0.5,nachtHimmel:0.65,heben:0.5}),__talKern.w4(false),1)"
+  },
+  {
+   "name": "abend_bank_an",
+   "vor": "(()=>{W4h.merk('abend_start_aus');__talKern.w4(true);const b=__app.world.benchPos;if(!b)return 'keine Bank';const c=__app.camera;\nconst L=Math.hypot(b.x,b.z)||1,dx=-b.x/L,dz=-b.z/L;c.position.set(b.x+dx*7-dz*2,b.y+2.4,b.z+dz*7+dx*2);c.lookAt(b.x,b.y+1.0,b.z);c.fov=55;c.updateProjectionMatrix();return 1})()"
+  },
+  {
+   "name": "abend_ziel_an",
+   "vor": "(W4h.merk('abend_bank_an'),__talKern.w4(true),W4h.weiter(),1)",
+   "bedingung": "__game.state().level==='5-1'&&__game.state().game==='play'&&(window.__w3a||(window.__w3a=W4h.vor(13,0.3)))&&__app.t>__t0+0.5&&W4h.stopp()",
+   "warte_s": 12
+  },
+  {
+   "name": "abend_ziel_aus",
+   "vor": "(W4h.merk('abend_ziel_an'),__talKern.w4(false),1)"
+  }
+ ],
+ "info": "(window.W4h&&W4h.merk('abend_ziel_aus'),{log:(window.W4h&&W4h.log)||null,fehler:(window.__errors||[]).slice(0,5).map(String),kern:window.__talKern?{bereitMs:(__talKern.timings||{}).bereitMs,timings:__talKern.timings,weltBau:__talKern.weltBau,bauZahl:__talKern.bauZahl,fehler:(__talKern.fehler||[]).slice(0,3),w4:__talKern.w4an}:null,frames:__app.frames,zustand:__game.state().screen})"
+}
