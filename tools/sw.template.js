@@ -16,13 +16,18 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.indexOf('/tal/') >= 0) return;   // v3.3 „Flug durchs Tal“: eigene Seite mit eigenen Dateien, nie aus dem Spiel-Cache
+  // 4.0.0: Das Spiel läuft im gemalten Tal; seine Dateien unter tal/ stehen in ASSETS und kommen aus dem Cache. Die
+  // Nur-Fliegen-Seite tal/index.html (v3.3) bleibt eine eigene Seite: Navigationen unter /tal/ gehen ins Netz und
+  // bekommen nie die gecachte Spielseite; ihre eigenen Dateien (nicht in ASSETS) kommen aus dem Netz und werden nicht in
+  // den Versions-Cache gelegt (sonst bliebe nach einem Neubau dort die alte Fassung liegen).
+  const tal = url.pathname.indexOf('/tal/') >= 0;
   if (req.mode === 'navigate') {
+    if (tal) return;
     e.respondWith(caches.match('index.html', { cacheName: CACHE }).then((r) => r || fetch(req)));
     return;
   }
   e.respondWith(caches.match(req, { cacheName: CACHE, ignoreSearch: true }).then((r) => r || fetch(req).then((res) => {
-    if (res.ok) { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); }
+    if (res.ok && !tal) { const cp = res.clone(); caches.open(CACHE).then((c) => c.put(req, cp)); }
     return res;
   })));
 });

@@ -26,6 +26,14 @@ const TASKTXT = {
   race: (c) => `🏁 Gewinne das Wettfliegen gegen ${rivalOf(c.rival).full}`,
 };
 
+// 4.0.0: Das Spiel startet im gemalten Tal (Welt-Wahl in index.html, window.__welt). Nur in der alten Wiese zeigt der Titel
+// einen Knopf zurück ins Tal (nach einem Rückfall als neuer Versuch); kann das Gerät das Tal nicht, fehlt er.
+function talKnopf() {
+  const w = typeof window !== 'undefined' ? window.__welt : null;
+  if (!w || w.welt !== 'alt' || !w.kannTal) return '';
+  return `<div class="talgo" data-a="tal">${w.nachRueckfall ? '🏞️ Gemaltes Tal nochmal versuchen' : '🏞️ Zurück ins gemalte Tal'}</div>`;
+}
+
 export class UI {
   constructor(app) {
     this.app = app;
@@ -57,7 +65,7 @@ export class UI {
     const app = this.app, P = app.progress;
     if (a !== 'noop') this.tap();
     switch (a) {
-      case 'tal': location.href = 'tal/index.html'; break;   // v3.3: eigene Seite (Probe), siehe tal/ und TAL_BERICHT.md
+      case 'tal': if (window.__welt) window.__welt.waehle('tal'); break;   // 4.0.0: aus der alten Wiese zurück ins Tal (index.html)
       case 'start': if (P.profiles.length === 0) this.show('newprofile'); else if (P.profiles.length === 1 && P.cur) this.show('map'); else this.show('profiles'); break;
       case 'profiles': this.show('profiles'); break;
       case 'pick': P.select(v); app.setLookFromProfile(); app.menuWorld(P.cur.lastWorld || 'wiese'); this.show('map'); break;
@@ -166,7 +174,7 @@ export class UI {
       <div class="logo"><div class="bfly"><i class="sp s1">✨</i>🦋<i class="sp s2">✨</i></div><div class="t1">Schmetterlings&shy;wiese</div><div class="t2">Fliegen · Sammeln · Tierbabys besuchen</div>
         <div class="neu">${DEKO ? 'Neu: Blumenwiese &amp; Lichtzauber!' : 'Neu: 8 Missionen pro Welt!'}</div></div>
       <div class="bottom"><div class="tapgo">👆 Tippe, um loszufliegen!</div>
-      <div class="talgo" data-a="tal">🏞️ Neu: Flug durchs gemalte Tal</div>
+      ${talKnopf()}
       <div class="loadbar" style="${k >= 1 ? 'opacity:0' : ''}"><div style="width:${Math.round(k * 100)}%"></div></div>
       <div class="loadtxt" style="${k >= 1 ? 'opacity:0' : ''}">🎵 Klänge werden gezaubert … ${Math.round(k * 100)} %</div></div>
     </div>`;
@@ -430,7 +438,7 @@ export class UI {
       </div><div class="small">Jetzt: ${r.q.name} · ${this.app.fps} fps</div>
       <button class="btn alt small" data-a="help">❓ So wird gespielt</button>
       <div class="row cta"><button class="btn" data-a="setback">Fertig ✓</button></div>
-      <div class="small">Schmetterlingswiese 3.0 · Build ${BUILD} · offline spielbar</div></div></div>`;
+      <div class="small">Schmetterlingswiese 4.0 · Build ${BUILD} · offline spielbar</div></div></div>`;
   }
   s_help() {
     return `<div class="screen dim"><div class="card"><h2>❓ So wird gespielt</h2>

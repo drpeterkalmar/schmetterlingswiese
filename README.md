@@ -8,6 +8,10 @@ Einhorn-Falter, Flugkatze, Regenbogen-Schweif, Pups-Wölkchen, Pizza-Hut …).
 **▶️ Spielen:** https://drpeterkalmar.github.io/schmetterlingswiese/
 (am Handy „Zum Startbildschirm hinzufügen“ – läuft dann als App im Vollbild, auch offline)
 
+**Neu in 4.0:** Das ganze Spiel läuft im **gemalten Tal** aus „Painted Valley“ – fünf Orte und Tageszeiten in einem Tal
+statt fünf getrennter Wiesen. Missionen, Figuren, Werkstatt, Steuerung, Ton und Spielstände bleiben. Die alte Wiese ist
+weiter da: ⚙️ Einstellungen → 🌍 Welt → 🌼 Alte Wiese (oder `?welt=alt` in der Adresse).
+
 ## Spielidee
 
 - **5 Welten × 8 Missionen (v2.7, vorher 3)** – Frühlingswiese (Morgen), Sonnenblumenfeld (Mittag), Seerosenteich
@@ -89,7 +93,8 @@ Einhorn-Falter, Flugkatze, Regenbogen-Schweif, Pups-Wölkchen, Pizza-Hut …).
 ## Technik
 
 - Statisch, **kein Build nötig**: ES-Module + [three.js](https://threejs.org) r186 lokal in `lib/` (v2.9, gleiche Version wie Stuntbahn)
-- **100 % prozedural:** Modelle, Texturen, Musik und Klänge entstehen im Code – keine fremden Assets
+- **100 % prozedural:** Modelle, Texturen, Musik und Klänge entstehen im Code – keine fremden Assets (seit 4.0 lädt das
+  gemalte Tal zusätzlich vier Bodenbilder von ambientCG, CC0)
   (v2.4 geprüft: kein CC0-Tierpaket passt im Stil zu ≥ 3 der 4 Tierbabys, siehe `V24_BERICHT.md`)
 - Eigene Toon-Shader mit Rim-Light, Weltkrümmung, Wind-Gras (instanziert, folgt dem Spieler),
   Himmel mit Tageszeit, weiches Bloom + Tiefenunschärfe + Farbkorrektur als Post-Processing
@@ -109,6 +114,20 @@ Einhorn-Falter, Flugkatze, Regenbogen-Schweif, Pups-Wölkchen, Pizza-Hut …).
   Bloom nur noch auf Leuchtendem (Sonne, Glühwürmchen, Funken), fester Simulationstakt 60 Hz mit Interpolation (gleicher Flug
   auf 60/90/120-Hz-Schirmen). Jede Neuerung hat einen URL-Regler zum Vergleich: `?skala=0`, `?ringe=0`, `?cull=0`,
   `?himmel=0`, `?kontakt=0`, `?bloommaske=0`, `?takt=0`, `?startprobe=0`
+- **Gemaltes Tal (v4.0, Standard):** Welt und Zeichner aus Painted Valley (`tal/ref/painted-valley/` unverändert,
+  Anpassungen in `tal/src/pv/`); drei Spiel-Module werden per Import-Map auf Tal-Varianten umgeleitet (`tal/src/spiel/`),
+  ein kleines Skript im Kopf von `index.html` wählt die Welt, bevor ein Modul lädt. Rangfolge: Adresse vor Rückfall-Merker
+  vor gemerkter Wahl vor Standard Tal.
+  **Schalter:** `?welt=alt` = alte Wiese (das Spiel bis 3.3.0; alle Regler dieser Liste gelten dort) · `?welt=tal` = Tal
+  erzwingen · ⚙️ → 🌍 Welt (gemerkt, `localStorage wiese_welt`) · **Bild:** ⚙️ → 🖼️ Bild „Schön & flüssig“ (Stufe `handy`,
+  Standard bei Fingerbedienung) / „Voll“ (`mittel`), in der Adresse `?q=handy|mittel|niedrig|hoch` und einzelne Hebel
+  (`dpr=`, `samples=`, `paint=` …) · **Automatik:** senkt auf schwachen Geräten im Flug die Pixeldichte 1,5 → 1,25 → 1,0 und
+  merkt sich das je Gerät (`?auto=0` = aus).
+  **Rückfall ohne Zutun:** Ohne WebGL2 mit Half-Float-Zielen startet sofort die alte Wiese (dann ohne Tal-Knopf). Scheitert
+  der Bau des Tals (Ausnahme, Shader-Fehler, verlorener WebGL-Kontext, 4 min ohne Fortschritt) oder bricht der Start
+  zweimal binnen 15 min ab (Absturz, z. B. Speichermangel), startet die alte Wiese – gemerkt je Build-Kennung, höchstens ein
+  automatisches Neuladen; eine neue Build-Kennung versucht das Tal wieder, der Titel-Knopf „Gemaltes Tal nochmal versuchen“
+  sofort. Einzelheiten und Merker: Notiz `W6_umstieg.md` im Arbeitszweig `talspiel` (Arbeitsnotizen liegen nicht auf `main`)
 - **Look v3.2** (`LOOK_BERICHT.md`): Luftperspektive, Cumulus-Himmel, Film-Grading, Wake-Spur nach dem Vorbild
   crimson-loong; `?look=alt` = Aussehen bis 3.1, `?expo=1.2` Belichtung vor der ACES-Kurve
 
@@ -128,7 +147,14 @@ python3 tests/v27_par.py             # par neuer Missionen aus den Flugzeiten
 python3 tests/deko_shots.py <label> [query] [port]   # Deko-Rundgang hoch + quer (v2.8)
 python3 tests/deko_perf.py <label> [query] [port]    # Bildzeiten mit CPU-Drosselung 4× (v2.8)
 python3 tools/load_size.py           # Ladegröße (gzip) aller Spieldateien
+python3 tal/tools/spiel_rauch.py titel profil welten werkstatt ohne   # Rauchtest im Tal ohne Schalter + alte Wiese (welt=alt)
+python3 tal/tools/w6_pruef.py rueckfall frisch umstieg layout         # Rückfälle, offline, Umstieg von 3.3.0, Startbild
 ```
+
+Die Browser-Tests unter `tests/` prüfen die alte Wiese: `tests/testwelt.py` hängt jeder Spiel-Adresse ohne Welt-Schalter
+`welt=alt` an (`TESTWELT=tal` = Adressen unverändert). `tools/update_sw.py` nimmt seit 4.0 auch alle Dateien des Tals in
+die Vorab-Liste des Service-Workers (Import-Graph ab `js/main.js` mit den Tal-Umleitungen) und schreibt die Build-Kennung
+zusätzlich in `index.html` (`<meta name="wiese-build">`, für die Rückfall-Merker).
 
 **Flugschule-Regler (v3.1, alle Werte in `js/game/flugschule.js`, Gruppe `FLUG`):** `?schwung=0` (Tempo fest wie v3.0) ·
 `?kurve=0` (Kurve wie v3.0) · `?flatter=0` · `?ringschub=0` (Zahl = Zuschlag, Standard 0.2) · `?kette=0` (Zahl = Ringe je Kette,
@@ -149,6 +175,16 @@ Bericht: `V30_BERICHT.md`. Tests: `tests/node/test_kunstflug.mjs` (Bahn), `tests
 
 ## Changelog
 
+- **4.0.0 (05.12.2026) – Das gemalte Tal wird die Wiese:** Das ganze Spiel – Titel, Profile, Weltkarte, alle 5 Welten mit
+  je 8 Missionen, Werkstatt, Album, Ton, Kunststücke, Tiere – läuft jetzt in der Welt von „Painted Valley“: gemalter Boden,
+  Himmel, Gras, Bäume, Dorf, Berge und Bergsee, die fünf Welten als fünf Orte und Tageszeiten in einem Tal (Morgen, Mittag
+  im Sonnenblumenfeld, Nachmittag am Bergsee mit Seerosen, Abend im Kirschhain, Glühwürmchen-Nacht). Figuren mit Schatten
+  und Licht aus dem Tal, Zielanzeige im weichen Malstil. Am Handy startet die flüssige Bildstufe (⚙️ → 🖼️ Bild), schwache
+  Geräte senken die Auflösung selbst; der zweite Start ist dank Zwischenspeicher etwa doppelt so schnell. Die alte Wiese
+  bleibt (⚙️ → 🌍 Welt, `?welt=alt`); Geräte ohne passendes WebGL2 oder mit gescheitertem/abgestürztem Tal starten von selbst
+  die alte Wiese. Offline wie bisher (der Service-Worker hält jetzt auch die Dateien des Tals). Der Titel-Knopf zur
+  Flug-Probe entfällt, `tal/index.html` bleibt als eigene Seite. Etappen, Messwerte und Fotos stehen in den
+  Notizen W2 bis W6 im Arbeitszweig `talspiel`
 - **3.3.0 (03.12.2026) – Flug durchs gemalte Tal (Probe):** Neuer Knopf am Startbild. Er öffnet `tal/`: Die Spielfigur
   fliegt mit der gewohnten Steuerung durch die Welt von „Painted Valley“ (gemalte Wiese, Dorf, Berge, Wolken), dazu Bärenbaby,
   Capybara und fünf Insekten aus „Insect World“. Nur fliegen – Missionen, Werkstatt und Ton gibt es dort noch nicht. Oben
@@ -171,9 +207,12 @@ Bericht: `V30_BERICHT.md`. Tests: `tests/node/test_kunstflug.mjs` (Bahn), `tests
 
 MIT – siehe [LICENSE](LICENSE). three.js: MIT (`lib/THREE_LICENSE.txt`).
 
-Herkunft „Flug durchs Tal“ (`tal/`): Welt und Zeichner stammen aus [Painted Valley](https://patch.gg/blendi/painted-valley)
-von Patch (Code MIT, Kunst CC0 1.0; unverändert unter `tal/ref/painted-valley/` mit `LICENSE` und `LICENCE-NOTES.md`,
-angepasste Kopien unter `tal/src/pv/`). Die Insekten stammen aus [Insect World](https://github.com/xr843/insect-world)
+Herkunft des gemalten Tals (seit 4.0 die Welt des Spiels, in 3.3 die Flug-Probe `tal/`): Welt und Zeichner stammen aus
+[Painted Valley](https://patch.gg/blendi/painted-valley) von Patch (Quelltext `https://git.patch.gg/blendi/painted-valley.git`,
+Commit `e523a37`, Release 1.1.1; Code MIT, Kunst CC0 1.0; unverändert unter `tal/ref/painted-valley/` mit `LICENSE`,
+`LICENCE-NOTES.md` und `public/LICENSES/CC0-1.0.txt`, angepasste Kopien unter `tal/src/pv/`, das Spiel im Tal unter
+`tal/src/spiel/`). Die Bodenbilder Ground048 und Ground103 (`tal/assets/textures/`) sind von [ambientCG](https://ambientcg.com)
+(CC0 1.0). Die Insekten der Flug-Probe `tal/index.html` stammen aus [Insect World](https://github.com/xr843/insect-world)
 von xr843 (MIT, `tal/src/insektenwelt/LICENSE`), nach reinem three.js übertragen. Einzelheiten: `tal/ref/HERKUNFT.md`.
 
 Herkunft v3.2-Look: Shader-Bausteine angepasst übernommen aus [crimson-loong](https://github.com/ChetasLua/crimson-loong)

@@ -1,6 +1,7 @@
 # Gemeinsame Test-Helfer (Playwright, Pixel-7-Emulation, WebGL auf der M1-GPU)
 import time, json, os, sys
 from playwright.sync_api import sync_playwright
+import testwelt  # 4.0.0: Spiel-Adressen ohne welt-Schalter bekommen welt=alt (die Tests prüfen die alte Wiese)
 
 BASE = os.environ.get('BASE', 'http://localhost:8471/')
 PIXEL7 = dict(viewport={"width": 412, "height": 915}, device_scale_factor=2.625, is_mobile=True, has_touch=True,
