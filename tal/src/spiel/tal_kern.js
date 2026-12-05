@@ -103,7 +103,7 @@ export const K = {
 };
 window.__talKern = K;
 // W3: Schalter zur Laufzeit (A/B-Fotos in derselben Sitzung); ?w3=0 = Stand W2
-// W3 (5) Zielanzeige im Stil des Tals: Klasse welt-tal am <html> und eigene Stildatei (nur mit ?welt=tal geladen, weil nur
+// W3 (5) Zielanzeige im Stil des Tals: Klasse welt-tal am <html> und eigene Stildatei (nur im Tal geladen, weil nur
 // dieses Modul sie einhängt; ohne Klasse gilt keine Regel daraus)
 function zielanzeigeTal() {
   if (typeof document === 'undefined' || !document.documentElement) return;

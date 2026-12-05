@@ -127,7 +127,7 @@ weiter da: ⚙️ Einstellungen → 🌍 Welt → 🌼 Alte Wiese (oder `?welt=a
   der Bau des Tals (Ausnahme, Shader-Fehler, verlorener WebGL-Kontext, 4 min ohne Fortschritt) oder bricht der Start
   zweimal binnen 15 min ab (Absturz, z. B. Speichermangel), startet die alte Wiese – gemerkt je Build-Kennung, höchstens ein
   automatisches Neuladen; eine neue Build-Kennung versucht das Tal wieder, der Titel-Knopf „Gemaltes Tal nochmal versuchen“
-  sofort. Einzelheiten und Merker: `tal/notes/W6_umstieg.md`
+  sofort. Einzelheiten und Merker: Notiz `W6_umstieg.md` im Arbeitszweig `talspiel` (Arbeitsnotizen liegen nicht auf `main`)
 - **Look v3.2** (`LOOK_BERICHT.md`): Luftperspektive, Cumulus-Himmel, Film-Grading, Wake-Spur nach dem Vorbild
   crimson-loong; `?look=alt` = Aussehen bis 3.1, `?expo=1.2` Belichtung vor der ACES-Kurve
 
@@ -183,8 +183,8 @@ Bericht: `V30_BERICHT.md`. Tests: `tests/node/test_kunstflug.mjs` (Bahn), `tests
   Geräte senken die Auflösung selbst; der zweite Start ist dank Zwischenspeicher etwa doppelt so schnell. Die alte Wiese
   bleibt (⚙️ → 🌍 Welt, `?welt=alt`); Geräte ohne passendes WebGL2 oder mit gescheitertem/abgestürztem Tal starten von selbst
   die alte Wiese. Offline wie bisher (der Service-Worker hält jetzt auch die Dateien des Tals). Der Titel-Knopf zur
-  Flug-Probe entfällt, `tal/index.html` bleibt als eigene Seite. Etappen, Messwerte und Fotos: `tal/notes/W2_spiel_im_tal.md`
-  bis `tal/notes/W6_umstieg.md`, Auftrag `pedidos/tal_umbau.md`
+  Flug-Probe entfällt, `tal/index.html` bleibt als eigene Seite. Etappen, Messwerte und Fotos stehen in den
+  Notizen W2 bis W6 im Arbeitszweig `talspiel`
 - **3.3.0 (03.12.2026) – Flug durchs gemalte Tal (Probe):** Neuer Knopf am Startbild. Er öffnet `tal/`: Die Spielfigur
   fliegt mit der gewohnten Steuerung durch die Welt von „Painted Valley“ (gemalte Wiese, Dorf, Berge, Wolken), dazu Bärenbaby,
   Capybara und fünf Insekten aus „Insect World“. Nur fliegen – Missionen, Werkstatt und Ton gibt es dort noch nicht. Oben
