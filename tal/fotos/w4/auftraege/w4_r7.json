@@ -1,0 +1,48 @@
+{
+ "id": "w4-r7",
+ "url": "https://drpeterkalmar.github.io/spiele-probe/wiese-talspiel/?welt=tal&q=handy&nosw&bild&tonlos",
+ "bedingung": "window.__talKern&&__talKern.fertig===true&&window.__game&&window.__app&&__app.frames>2",
+ "warte_s": 60,
+ "abstand_ms": 1200,
+ "breite": 844,
+ "hoehe": 390,
+ "dpr": 1,
+ "handy": true,
+ "qualitaet": 0.9,
+ "quelle": "canvas",
+ "schritte": [
+  {
+   "name": "teich_start_aus",
+   "vor": "(()=>{document.head.insertAdjacentHTML('beforeend','<style>#hint,#toast,.mtoast{display:none!important}</style>');\n__app.progress.cur||(__app.progress.create('Testkind'),__app.setLookFromProfile());\nwindow.W4h={log:[],\nstopp(){__game.freeze(true);__app.darst.bereit=false;const c=__app.camera;W4h.cam={p:c.position.clone(),q:c.quaternion.clone(),f:c.fov};return true},\nweiter(){__game.freeze(false);window.__ts=0;window.__w3a=null;return 1},\nproj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*innerWidth),Math.round((1-q.y)/2*innerHeight)]},\nvor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return 1},\nmerk(n){const K=__talKern,c=__app.camera,m=K.U4.uTalMond.value,v=c.position.clone();v.x+=m.x*800;v.y+=m.y*800;v.z+=m.z*800;\nconst t=__app.game.guideTarget&&__app.game.guideTarget(),b=__app.world.benchPos,dir=c.getWorldDirection(c.position.clone());\nW4h.log.push([n,K.proBild.calls,K.proBild.tris,K.w4an?1:0,K.U4.uTalNacht.value?W4h.proj(v):0,t?W4h.proj(t):0,b?W4h.proj(b):0,[dir.x,dir.z].map(x=>+x.toFixed(2))]);return 1}};\n__talKern.w4(false),__game.start('3-1','leicht');return 1})()",
+   "bedingung": "__game.state().level==='3-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W4h.stopp()",
+   "warte_s": 20
+  },
+  {
+   "name": "teich_start_an",
+   "vor": "(W4h.merk('teich_start_aus'),__talKern.w4(true),W4h.weiter(),__app.world.def=null,__game.start('3-1','leicht'),1)",
+   "bedingung": "__game.state().level==='3-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W4h.stopp()",
+   "warte_s": 12
+  },
+  {
+   "name": "sonne_start_an",
+   "vor": "(W4h.merk('teich_start_an'),__talKern.w4(true),W4h.weiter(),__game.start('2-1','leicht'),1)",
+   "bedingung": "__game.state().level==='2-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W4h.stopp()",
+   "warte_s": 12
+  },
+  {
+   "name": "sonne_start_aus",
+   "vor": "(W4h.merk('sonne_start_an'),__talKern.w4(false),1)"
+  },
+  {
+   "name": "wiese_start_an",
+   "vor": "(W4h.merk('sonne_start_aus'),__talKern.w4(true),W4h.weiter(),__game.start('1-1','leicht'),1)",
+   "bedingung": "__game.state().level==='1-1'&&__game.state().game==='play'&&(window.__ts=window.__ts||__app.t)&&__app.t>window.__ts+1.5&&W4h.stopp()",
+   "warte_s": 12
+  },
+  {
+   "name": "wiese_start_aus",
+   "vor": "(W4h.merk('wiese_start_an'),__talKern.w4(false),1)"
+  }
+ ],
+ "info": "(window.W4h&&W4h.merk('wiese_start_aus'),{log:(window.W4h&&W4h.log)||null,fehler:(window.__errors||[]).slice(0,5).map(String),kern:window.__talKern?{bereit:(__talKern.timings||{}).bereitMs,bau:__talKern.weltBau.map(w=>w.welt[0]+w.ms+'/'+w.stundeMs).join(' '),bauZahl:__talKern.bauZahl,fehler:(__talKern.fehler||[]).slice(0,2).map(x=>String(x).slice(0,160))}:null,zustand:__game.state().screen})"
+}
