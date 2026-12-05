@@ -143,3 +143,11 @@ Lehren aus den Fotoläufen in W3 (12 Läufe: 7 mit Bildern, 3 Abbrüche wegen Sp
   4. Umschalter „Bild“ im Spiel mit eigenem Speicher-Schlüssel, 5. Schatten der Figur in üblicher Flughöhe.
 - **Pushen:** Vor jedem `git push` ein `git pull --rebase origin talspiel`. Fable schiebt kleine Korrekturen an
   `tal/src/spiel/zielanzeige_tal.css` und an den Notizen dazwischen; diese Datei gehört nicht den Helfern.
+
+## Nachtrag 4 vom 05.12.2026 (21 Uhr): Verlauf bereinigt, Regel für Repo-Texte
+
+- Der Verlauf des Zweigs `talspiel` wurde ab dem Commit „W2: erste Fotos mit Grafikkarte …“ neu geschrieben (eine private
+  Angabe aus diesem Auftragstext entfernt). **Commit-Kennungen in den Notizen W3–W5 aus der Zeit davor stimmen deshalb
+  nicht mehr**; maßgeblich sind die Commit-Titel.
+- Dieses Repo ist öffentlich. In Auftrags- und Notiztexten steht nichts über Peters Aufenthalt, Abwesenheit, Familie,
+  Termine oder Geräte außerhalb des Spiels – solche Angaben gehören nur ins Gedächtnis der Agenten.
