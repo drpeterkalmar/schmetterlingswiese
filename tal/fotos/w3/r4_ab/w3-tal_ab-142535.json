@@ -1,0 +1,19 @@
+{
+ "speicher": {
+  "druckstufe": 1,
+  "frei_prozent": 54,
+  "frei_mb": 2234,
+  "ok": true
+ },
+ "last": {
+  "last_1min": 5.48,
+  "kerne": 4,
+  "ok": false
+ },
+ "queue_auftraege": 1,
+ "test_browser": 0,
+ "schwere_kinder": [],
+ "status": "belegt",
+ "grund": "Last 5.48 über 4 Kernen",
+ "id": "w3-tal_ab-142535"
+}

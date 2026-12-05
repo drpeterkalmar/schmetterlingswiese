@@ -8,6 +8,7 @@ Varianten:
   alt      – dasselbe ohne welt=tal (heutige Welt, Vergleich der Figuren)
   tal_ab   – Tal, A/B in EINER Sitzung (Schalter __talKern.w3(an)): wiese_ziel an/aus, figur_nah aus/an, abend_ziel an/aus
   tal_ab2  – Tal, A/B: tier_nah an/aus, werkstatt aus/an, teich an/aus (Mission 3-1)
+  tal_ab3  – wie tal_ab, statt Abend Tiefflug 1 m (Schatten an der Figur) an/aus
   tal_guide – Tal, ganze Seite (Zielanzeige): Stern an/aus, Randpfeil aus/an (Figur 1,9 rad weggedreht), Abend-Stern an/aus
 Zusatz-Parameter (z. B. "w3=0") werden an die Adresse gehängt.
 
@@ -82,6 +83,13 @@ def auftrag(variante, zusatz=""):
             {"name": "wiese_ziel_aus", "vor": "(W3.zurueck(),1)"},
             {"name": "abend_ziel_an", "vor": "(__talKern.w3(true)," + ABEND[1:], "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 15},
             {"name": "abend_ziel_aus", "vor": aus},
+        ]
+    if variante == "tal_ab3":
+        # wie tal_ab (r6), statt Abend ein Tiefflug (1 m über dem Boden am Tier): zeigt den Kontaktschatten an der Figur
+        schritte = auftrag("tal_ab")["schritte"][:4] + [
+            {"name": "tief_an", "vor": "(__talKern.w3(true),W3.weiter(),1)",
+             "bedingung": "(window.__w3a||(window.__w3a=W3.vor(9,1.0)))&&__app.t>__t0+0.5&&W3.stopp()", "warte_s": 10},
+            {"name": "tief_aus", "vor": "(__talKern.w3(false),1)"},
         ]
     if variante == "tal_ab2":
         aus = "(__talKern.w3(false),1)"

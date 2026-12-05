@@ -1,0 +1,164 @@
+{
+ "status": "ok",
+ "id": "w3-tal_ab-144622",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "wiese_ziel_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_wiese_ziel_an.jpg"
+  },
+  {
+   "name": "figur_nah_an",
+   "vor": [
+    872,
+    271
+   ],
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_figur_nah_an.jpg"
+  },
+  {
+   "name": "figur_nah_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_figur_nah_aus.jpg"
+  },
+  {
+   "name": "wiese_ziel_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_wiese_ziel_aus.jpg"
+  },
+  {
+   "name": "abend_ziel_an",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_abend_ziel_an.jpg"
+  },
+  {
+   "name": "abend_ziel_aus",
+   "vor": 1,
+   "breite": 844,
+   "hoehe": 390,
+   "quelle": "canvas",
+   "datei": "tal/fotos/w3/r6_ab/w3-tal_ab-144622_abend_ziel_aus.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   48,
+   2
+  ],
+  [
+   6.0,
+   1,
+   49,
+   346
+  ],
+  [
+   11.8,
+   1,
+   47,
+   744
+  ],
+  [
+   17.2,
+   1,
+   43,
+   786
+  ],
+  [
+   22.7,
+   1,
+   43,
+   776
+  ],
+  [
+   28.2,
+   1,
+   42,
+   834
+  ],
+  [
+   33.5,
+   1,
+   39,
+   777
+  ],
+  [
+   38.9,
+   1,
+   40,
+   746
+  ],
+  [
+   44.2,
+   1,
+   39,
+   648
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 29.7,
+ "info": {
+  "log": [
+   {
+    "n": "wiese_ziel",
+    "figur": [
+     422,
+     234
+    ],
+    "ziel": [
+     422,
+     223
+    ],
+    "pos": [
+     21.56,
+     1.19,
+     -2.55
+    ],
+    "k": {
+     "st": 12.5,
+     "w3": true
+    }
+   }
+  ],
+  "fehler": [],
+  "kern": {
+   "stunde": 20.333333333333332,
+   "welt": "abend",
+   "bereitMs": 18133,
+   "fehler": [],
+   "w3": false
+  },
+  "frames": 250,
+  "zustand": null
+ },
+ "dauer_s": 46.8,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 48,
+  "frei_mb": 1918,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 3.25,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 1
+}

@@ -22,12 +22,14 @@ const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** Stärken (URL-Regler zum Abstimmen, Standard = abgestimmter Stand) */
 export const W3 = {
   an: Q.get('w3') !== '0',
-  schatten: num('schatten', 0.78), // Dunkelheit des Kontaktschattens am Boden (Anteil der Sonne, der fehlt)
-  schattenR: num('schattenR', 0.62), // Radius am Boden je Figurengröße (m)
+  schatten: num('schatten', 0.85), // Dunkelheit des Kontaktschattens am Boden (Anteil der Sonne, der fehlt)
+  schattenR: num('schattenR', 0.9), // Radius am Boden je Figurengröße (m); r6: 0,62 las sich „schmaler als die Flügel“
   tuscheB: num('tuscheB', 1.2), // Breite der Tusche-Linie in Bildpunkten (Original am Handy 2,8)
   tuscheK: num('tuscheK', 0.78), // Deckkraft der Tusche-Linie (Original 0,92)
   licht: num('flicht', 0.3), // Licht-Zuschlag auf Flächen zur Sonne
-  glanz: num('glanz', 0.75), // 0 = harter Glanz wie bisher, 1 = ganz weich
+  glanz: num('glanz', 0.95), // 0 = harter Glanz wie bisher, 1 = ganz weich (r6 mit 0,75: Kopf noch „glänzendes Spitzlicht“)
+  strich: num('strich', 0.3), // Pinsel-Tonung der Figuren (Strich-Textur des Tals über die UV der Figur), 0 = aus
+  dunst: num('dunst', 0.55), // Luftperspektive für Tiere und Mitbewohner ab 20 m (höchstens dieser Anteil Dunstfarbe)
   saum: num('saum', 0.35), // kühler Himmelssaum oben an der Figur
   halo: num('halo', 1.6), // Lichthof der Ziele: Stärke-Faktor
   haloMin: num('haloMin', 0.07), // Mindest-Durchmesser des Lichthofs als Anteil der Bildhöhe (0,07 = 27 von 390 Zeilen)
@@ -41,6 +43,8 @@ export const U = {
   uTalSchatten: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) },
   uTalSchattenR: { value: new THREE.Vector3(1, 0, 1) },
   uTalFig: { value: new THREE.Vector4(0, 0, 0, 0) }, // x Licht-Zuschlag, y Glanz weich, z Himmelssaum, w Klassen an (0/1)
+  uTalFig2: { value: new THREE.Vector4(0, 0, 0, 0) }, // x Pinsel-Tonung, y Dunst ab 20 m
+  tTalStrich: { value: null }, // Strich-Textur des Tals (field.uniforms.tStrokes, Rot: Ton, 0,5 = neutral)
   uTalHalo: { value: new THREE.Vector4(0, 1, 0, 0) }, // x Mindest-Durchmesser (Anteil der Bildhöhe, 0 = aus), y Stärke, z Form (0 = Spiel, 1 = Tal)
 };
 
@@ -149,9 +153,15 @@ export function toonErsatz(m, wertW2) {
   const k = m.userData.talKlasse;
   if (k !== 'figur' && k !== 'ziel' && k !== 'klein') return null;
   if (!m.fragmentShader.includes(TOON_MAIN)) return null;
-  m.fragmentShader = m.fragmentShader.replace(TOON_MAIN, 'uniform vec4 uTalFig;\n' + TOON_MAIN);
-  m.uniforms.uTalFig = U.uTalFig;
-  if (k === 'klein') return `gl_FragColor = vec4(c, mix(${wertW2}, 0.45, uTalFig.w)); // TAL W3: ohne Tusche-Linie`;
+  m.fragmentShader = m.fragmentShader.replace(TOON_MAIN, 'uniform vec4 uTalFig, uTalFig2; uniform sampler2D tTalStrich;\n' + TOON_MAIN);
+  m.uniforms.uTalFig = U.uTalFig; m.uniforms.uTalFig2 = U.uTalFig2; m.uniforms.tTalStrich = U.tTalStrich;
+  const DUNST = `float talD = distance(vWP, uCam), talK = smoothstep(20.0, 35.0, talD) * uTalFig.w;
+  c = mix(c, uFogCol, smoothstep(20.0, 110.0, talD) * uTalFig2.y);`;
+  // r6: ganz ohne Linie gingen die nahen Mitbewohner „fast im Hintergrund unter“ und blieben als dunkle Tiere doch Punkte:
+  // nah dünne Linie, ab 20–35 m keine Linie und Luftperspektive wie die Landschaft
+  if (k === 'klein') return `// TAL W3: kleine Mitbewohner
+  ${DUNST}
+  gl_FragColor = vec4(c, mix(${wertW2}, 0.45, talK));`;
   if (k === 'ziel') return `// TAL W3: Ziel – heller Kern, ohne Tusche-Linie (Alpha 0,45: nicht übermalt, keine Linie)
   c = mix(c, alb * 1.3 + uSunCol * 0.08, 0.5 * uTalFig.w);
   gl_FragColor = vec4(c, mix(${wertW2}, 0.45, uTalFig.w));`;
@@ -172,7 +182,11 @@ export function toonErsatz(m, wertW2) {
     // kühler Himmelssaum oben (hebt Kopf und Flügelkanten vom Gras ab)
     float talF = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.5);
     c += uSkyAmb * (talF * smoothstep(-0.1, 0.7, N.y) * uTalFig.z * (1.0 - talU));
+    // Pinsel-Tonung: Strich-Textur des Tals über die UV der Figur (haftet an der Figur, ±Ton wie die gemalte Wiese)
+    float talP = texture2D(tTalStrich, vUv * 2.3).r - 0.5;
+    c *= 1.0 + talP * uTalFig2.x * (1.0 - talU);
   }
+  ${DUNST}
   gl_FragColor = vec4(c, ${wertW2});`;
 }
 
@@ -223,7 +237,7 @@ export function proBild(app, focus, K) {
     const gr = (pl && pl.critter && pl.critter.size) || 1;
     const hh = Math.max(0, focus.y - boden(focus.x, focus.z));
     const off = Math.min(1.6, Math.min(hh, 4) * cot * 0.2);
-    S[n++].set(focus.x + ORT.x + ax * off, focus.z + ORT.z + az * off, W3.schattenR * gr * Math.min(2, 1 + 0.05 * hh), W3.schatten * klemme(1 - hh / 18, 0.2, 1));
+    S[n++].set(focus.x + ORT.x + ax * off, focus.z + ORT.z + az * off, W3.schattenR * gr * Math.min(1.8, 1 + 0.04 * hh), W3.schatten * klemme(1 - hh / 22, 0.25, 1));
     // Tiere (auch Häschen der Mitbewohner): die 7 nächsten zur Kamera
     _kand.length = 0;
     const cam = app.camera ? app.camera.position : focus;
@@ -247,6 +261,7 @@ export function proBild(app, focus, K) {
 export function anwenden(K) {
   U.uTalFig.value.set(W3.an ? W3.licht : 0, W3.an ? W3.glanz : 0, W3.an ? W3.saum : 0, W3.an ? 1 : 0);
   U.uTalHalo.value.set(W3.an ? W3.haloMin : 0, W3.an ? W3.halo : 1, W3.an ? 1 : 0, 0);
+  U.uTalFig2.value.set(W3.an ? W3.strich : 0, W3.an ? W3.dunst : 0, 0, 0);
   if (K.frame) { K.frame.inkW = W3.an ? W3.tuscheB : 0; K.frame.inkK = W3.an ? W3.tuscheK : 0.92; }
   for (const m of glows) glowMischung(m);
 }
