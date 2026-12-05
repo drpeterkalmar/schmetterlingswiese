@@ -14,20 +14,91 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<meta name="wiese-build" content="b4f576eb0a">
 <script>
-  // Zweig talspiel (W2): ?welt=tal lässt das Spiel in der Welt von Painted Valley laufen – drei Spiel-Module werden auf
-  // Tal-Varianten umgeleitet (tal/src/spiel/, dazu frame.js des Spenders auf die angepasste Kopie). Ohne Schalter dieselbe
-  // Import-Map wie bisher. Nur EINE Import-Map je Dokument (ältere Handy-Browser kennen keine zweite), vor dem ersten Modul.
+  // 4.0.0: Welt-Wahl vor der EINEN Import-Map des Dokuments (ältere Handy-Browser kennen keine zweite). Tal = drei
+  // Spiel-Module auf Tal-Varianten umgeleitet (tal/src/spiel/, dazu frame.js des Spenders auf die Kopie in tal/src/pv/);
+  // alte Wiese = Import-Map wie bis 3.3.0. Rangfolge: Adresse ?welt=alt|tal > Rückfall-Merker dieser Build-Kennung
+  // (localStorage wiese_welt_rueck) > gemerkte Wahl (wiese_welt) > Standard Tal. Ohne WebGL2 mit Half-Float-Zielen (braucht
+  // der Bild-Abschluss des Tals) startet die alte Wiese. Absturz-Schutz und Merker: tal/notes/W6_umstieg.md.
+  // Die Build-Kennung im <meta> davor schreibt tools/update_sw.py. Node-Test: tests/node/test_welt_wahl.mjs führt genau
+  // den Text zwischen WELTWAHL-ANFANG und WELTWAHL-ENDE aus.
+  // WELTWAHL-ANFANG
   (function () {
-    var m = { three: './lib/three.module.min.js' };
-    if (/[?&]welt=tal(&|$)/.test(location.search)) {
-      m['./js/world/terrain.js'] = './tal/src/spiel/terrain_tal.js';
-      m['./js/world/world.js'] = './tal/src/spiel/world_tal.js';
-      m['./js/engine/renderer.js'] = './tal/src/spiel/renderer_tal.js';
-      m['./tal/ref/painted-valley/src/lib/frame.js'] = './tal/src/pv/frame.js';
+    var TAL = { './js/world/terrain.js': './tal/src/spiel/terrain_tal.js', './js/world/world.js': './tal/src/spiel/world_tal.js',
+      './js/engine/renderer.js': './tal/src/spiel/renderer_tal.js', './tal/ref/painted-valley/src/lib/frame.js': './tal/src/pv/frame.js' };
+    var FENSTER = 15 * 60000, SCHWELLE = 2; // zwei unvollendete Tal-Starts (sichtbar abgebrochen) binnen 15 min = Absturz
+    var mb = document.querySelector('meta[name="wiese-build"]'), B = (mb && mb.getAttribute('content')) || '-';
+    var P = new URLSearchParams(location.search), F = P.get('talfehler'); // talfehler=… nur für Tests
+    function lies(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+    function setze(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); return lies(k) == v; } catch (e) { return false; } }
+    function json(k) { try { return JSON.parse(lies(k)); } catch (e) { return null; } }
+    function kann() {
+      if (F === 'webgl') return false;
+      try {
+        var gl = document.createElement('canvas').getContext('webgl2'), ok, lc;
+        if (!gl) return false;
+        ok = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+        lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext();
+        return ok;
+      } catch (e) { return false; }
     }
+    function starts() { var s = json('wiese_welt_start'); return s && s.b === B && Array.isArray(s.t) ? s.t : []; }
+    var adr = P.get('welt'), rueck = json('wiese_welt_rueck'), wahl = lies('wiese_welt'), welt = 'tal', grund = 'standard';
+    if (adr === 'alt' || adr === 'tal') { welt = adr; grund = 'adresse'; }
+    else if (rueck && rueck.b === B) { welt = 'alt'; grund = 'rueckfall:' + rueck.g; }
+    else if (wahl === 'alt' || wahl === 'tal') { welt = wahl; grund = 'wahl'; }
+    var kannTal = kann(), jetzt = Date.now(), meins = 0, vorher = 0, t0 = starts(), i;
+    if (welt === 'tal' && !kannTal) { welt = 'alt'; grund = 'geraet'; }
+    function merke(an) { // eigener Start zählt als unvollendet (an) oder nicht (Seite verborgen oder verlassen)
+      var t = starts(), n = Date.now(), r = [];
+      for (var j = 0; j < t.length; j++) if (n - t[j] < FENSTER && t[j] !== meins) r.push(t[j]);
+      if (an) r.push(meins);
+      setze('wiese_welt_start', r.length ? JSON.stringify({ b: B, t: r }) : null);
+    }
+    if (welt === 'tal' && grund !== 'adresse') {
+      for (i = 0; i < t0.length; i++) if (jetzt - t0[i] >= 0 && jetzt - t0[i] < FENSTER) vorher++;
+      if (vorher >= SCHWELLE) {
+        welt = 'alt'; grund = 'rueckfall:absturz';
+        setze('wiese_welt_rueck', JSON.stringify({ b: B, g: 'absturz', t: jetzt }));
+        setze('wiese_welt_start', null);
+      } else {
+        meins = jetzt; merke(true);
+        window.addEventListener('pagehide', function () { if (meins) merke(false); });
+        document.addEventListener('visibilitychange', function () { if (meins) merke(document.visibilityState !== 'hidden'); });
+      }
+    }
+    function ziel(weg, dazu) { // Adresse ohne die Parameter in weg, plus dazu; der Rest bleibt wörtlich (auch „nosw“ ohne =)
+      var t = location.search.replace(/^\?/, '').split('&'), r = [], n;
+      for (var j = 0; j < t.length; j++) if (t[j] && weg.indexOf(t[j].split('=')[0]) < 0) r.push(t[j]);
+      for (n in dazu) r.push(n + '=' + dazu[n]);
+      return location.pathname + (r.length ? '?' + r.join('&') : '') + location.hash;
+    }
+    var W = window.__welt = { welt: welt, grund: grund, build: B, kannTal: kannTal, test: F, rueck: null,
+      nachRueckfall: grund.indexOf('rueckfall') === 0 || !!P.get('rueck'),
+      bereit: function () { // Tal steht: Absturz-Merker weg, Rückfall-Merker älterer Build-Kennungen weg
+        if (meins) { meins = 0; setze('wiese_welt_start', null); }
+        if (rueck && rueck.b !== B) setze('wiese_welt_rueck', null);
+      },
+      rueckfall: function (g) { // Tal gescheitert: für diese Build-Kennung merken und EINMAL in die alte Wiese neu laden
+        if (welt !== 'tal' || W.rueck) return false;
+        W.rueck = g; meins = 0;
+        setze('wiese_welt_start', null);
+        setze('wiese_welt_rueck', JSON.stringify({ b: B, g: g, t: Date.now() }));
+        location.replace(ziel(['welt', 'rueck'], { welt: 'alt', rueck: g })); // auch ohne Speicher keine Schleife
+        return true;
+      },
+      waehle: function (w) { // Einstellungen und Titel-Knopf: Wahl merken, neu laden; 'tal' ist auch der neue Versuch
+        var d = {};
+        if (w === 'tal') { setze('wiese_welt_rueck', null); setze('wiese_welt_start', null); }
+        if (!setze('wiese_welt', w)) d.welt = w;
+        location.replace(ziel(['welt', 'rueck'], d));
+      } };
+    var m = { three: './lib/three.module.min.js' }, k;
+    if (welt === 'tal') for (k in TAL) m[k] = TAL[k];
     document.write('<script type="importmap">' + JSON.stringify({ imports: m }) + '<\/script>');
   })();
+  // WELTWAHL-ENDE
 </script>
 </head>
 <body>
@@ -53,6 +124,11 @@
   window.__errors = [];
   addEventListener('error', function (e) { __errors.push(String(e.message || e)); });
   addEventListener('unhandledrejection', function (e) { __errors.push('Promise: ' + String(e.reason && e.reason.message || e.reason)); });
+  // 4.0.0: scheitert im Tal schon das Laden (Modul fehlt, Ausnahme vor dem Start des Spiels), einmal in die alte Wiese
+  addEventListener('error', function (e) {
+    var t = e.target;
+    if (!window.__app && window.__welt && (e instanceof ErrorEvent || (t && t.tagName === 'SCRIPT'))) __welt.rueckfall('laden');
+  }, true);
 </script>
 <script type="module" src="js/main.js"></script>
 </body>

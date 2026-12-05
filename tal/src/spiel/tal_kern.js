@@ -30,6 +30,7 @@ import { W4, U4, art as w4Art, stimmung, himmelPatch, baumPatch, figurNacht, blu
 import { W5, stufeW5, talDaten, horizontPunkte, farMapZeilen, neuerFortschritt, baumSichtEinrichten, baumSicht, baumStat, horizontSichtEinrichten, horizontStat, gpuUhr, cacheGroesse, cacheLeeren } from './tal_w5.js';
 import { createHorizonAus } from '../pv/horizon_w5.js';
 import { bakeRowsAb } from '../pv/bake.worker.js';
+import { w6Anschluss, w6Pruefpunkt } from './tal_w6.js'; // W6 (4.0.0): Sicherheitsnetz, Welt-Wahl in den Einstellungen
 
 const Q = new URLSearchParams(location.search);
 
@@ -338,6 +339,7 @@ export function starte(renderer) {
   const inf = renderer.info, upd = inf.update.bind(inf);
   inf.update = (count, mode, instances) => { const t = inf.render.triangles; upd(count, mode, instances); K.proBild.calls++; K.proBild.tris += Math.max(0, inf.render.triangles - t); };
   K.bereit = bau(renderer).catch((e) => { K.fehler.push(String(e && (e.stack || e.message) || e)); window.__errors && window.__errors.push('Tal: ' + String(e && e.message || e)); throw e; });
+  w6Anschluss(K, renderer); // W6: scheitert der Bau, einmal in die alte Wiese (window.__welt.rueckfall); bei „bereit“ Absturz-Merker weg
   return K.bereit;
 }
 
@@ -380,6 +382,7 @@ async function bau(renderer) {
   })();
   mark('himmelBegonnen');
   await stage('Tal wird angelegt …', 0.2, 'boden');
+  await w6Pruefpunkt('boden'); // W6: Test-Hebel ?talfehler=bau|haengt (sonst ohne Wirkung)
   const baked = await groundJob;
   K.timings.bodenWorkerMs = Math.round(baked.ms || 0);
   mark('bodenWarten');
