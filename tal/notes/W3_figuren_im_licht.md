@@ -220,7 +220,7 @@ Keine (`git diff f983f78..HEAD -- js/ index.html css/ sw.js tools/ README.md CHA
 - `tonlos` – nur für Fotoläufe: Klänge höchstens 3 s vorgerendert (spart Speicher am Mac; 0,25 s brach `loopify`).
 
 ## Tests
-- `bash tests/node/run.sh`: grün (Rückgabe 0, 19 s; Zahlen siehe Bericht).
+- `bash tests/node/run.sh`: grün – 69 Tests, 69 bestanden, 0 fehlgeschlagen (19 s).
 - Rauchtest SwiftShader (`browser_lauf.sh`, `Q=…&tonlos`): `w3_rauch2.log` titel OK, welt:wiese OK (1-1 gewonnen, Ergebnis-Karte),
   werkstatt FEHLER (ohne Profil: `ui.js s_wardrobe` liest `.look` von null – Testreihenfolge, `profil` fehlte);
   `w3_rauch3.log` titel OK, profil OK, werkstatt OK (3/3).
