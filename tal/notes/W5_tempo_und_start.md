@@ -4,7 +4,14 @@ Zweig `talspiel`, Auftrag `pedidos/tal_umbau.md` (Etappe W5, Nachtrag 3: Reihenf
 Umschalter → Schatten). Schalter wie W2–W4: `index.html?welt=tal`. Neu: `?w5=0` = Stand W4 (alle W5-Änderungen aus).
 Ohne `?welt=tal` wird kein Tal-Modul geladen (unverändert seit W2).
 
-**Stand:** in Arbeit (diese Notiz wird nach jedem Schritt ergänzt).
+**Stand:** fertig bis auf die offenen Punkte unten (letzter Code-Stand siehe Abschnitt „Tests und Stände“).
+
+**Kurz:** (1) zweiter Start am Mac 8,1 s statt 19,8 s beim ersten (41 %; W4: 15,7 s / 11,8 s), Zwischenspeicher 8,4 MB;
+der ERSTE Start ist in W5 nicht schneller geworden (Mac 18,0–20,0 s gegen W4 15,7 s, je ein Lauf). (2) Startblick Wiese
+6,66 → 3,26 Mio. Dreiecke (49 %), GPU-Zeit 16,95 → 13,93 ms je Bild, 0 Pixel Unterschied. (3) Automatik mit Node-Test.
+Teich 57,8 %, Kirsch 68,5 % – Richtwert „Hälfte“ dort nicht erreicht.
+(4) Umschalter „Bild“ im Testbrowser durchgespielt. (5) Schatten in Flughöhe: Bildprüfer 1/10 → 7/10, tiefer Flug
+unverändert (0 Pixel).
 
 ## Bauform
 
@@ -37,6 +44,11 @@ Klicks in der Capture-Phase auf `ui.root`, Hinweis als eigenes Element am `body`
 | 5 | 18:56 | `w5_r5_sicht.json` (0602d13) | Bäume aus/an, Schatten | **abgebrochen_speicher** nach 28 s, kein Bild |
 | 6 | 19:07 | `w5_r6_schatten.json` (46c6c82) | Schatten W5/W3 im Startblick, Bäume aus/an, GPU-Zeit, Schatten tief | **ok**, 5 Bilder (Automatik senkte dabei die Pixeldichte 1,5 → 1,25 → 1,0, siehe (3)) |
 | 7 | 19:14 | `w5_r7_start0.json` (e3b6ba0, `w5=0`) | Stand W4: erster Start + Neuladen | **ok**, 3 Bilder, beide Starts gemessen |
+| 8 | 19:20 | `w5_r8_schatten2.json` (e3b6ba0, `w5teile=2`) | Schatten Runde 2 | **ok, aber wertlos**: `vor` des ersten Schritts hatte 2 041 Zeichen – `gpu_foto.py` verwirft über 2 000 still (`js_text`); seitdem prüft `w5_auftrag.py` die Längen |
+| 9 | 19:27 | `w5_r9_schatten3.json` (4c22910) | Schatten Runde 2, erster Start mit 2 Threads | **ok**, 4 Bilder |
+| 10 | 19:34 | `w5_r10_schluss.json` (29b44c0) | erster + zweiter Start auf dem Schluss-Code, Schatten Runde 3 | **ok**, 5 Bilder |
+
+Verbraucht: **10 von 10** Läufen (4 davon abgebrochen_speicher, einer durch meinen Auftragsfehler wertlos).
 
 Lehre: Der Mac geht in diesen Läufen bei 37–41 % freiem Speicher auf Druckstufe 2. Messwerte deshalb in die Rückgabe
 (`vor`) jedes Schritts legen (≤ 500 Zeichen) – die Bilder und Schritt-Rückgaben bis zum Abbruch kommen zurück, `info` nicht.
@@ -74,6 +86,8 @@ Titel tat nichts, bis das Tal stand (Startsperre). Hintergrund: einfarbig hellbl
 | W4 (`w5=0`, Lauf 7, gleiche Probe) | **15 715** (Boden-Worker 7,3 s, Horizont auf dem Haupt-Thread im Bau 3,5 s) | **11 769** (Boden-Worker 4,4 s) = 75 % | `tal/fotos/w5/r7_start0/*.json` |
 | W5 a4f9316 (Zwischenspeicher, 4 Boden-Threads, Horizont im Thread) | 21 232 (Lauf 3) · **17 972** (Lauf 4) | **6 849** (Lauf 4) = 38 % des ersten | Schritt-Rückgaben in `tal/fotos/w5/r3_start1/*.json`, `tal/fotos/w5/r4_start1/*.json` |
 | W5 46c6c82 (Aufgaben-Schlange: 4 Threads + Haupt-Thread) | 18 545 (Lauf 6; Boden 11,6 s) | – | `tal/fotos/w5/r6_schatten/*.json` |
+| W5 4c22910 (Schlange, 2 Threads) | 19 961 (Lauf 9; Boden 10,9 s) | – | `tal/fotos/w5/r9_schatten3/*.json` |
+| **W5 29b44c0 (Schluss-Code ohne „Ahnung“)** | **19 769** (Lauf 10) | **8 082** (Lauf 10) = **41 %** des ersten | `tal/fotos/w5/r10_schluss/*.json` |
 
 Teilzeiten Lauf 4 (ms; erster / zweiter Start): auf den Boden warten 7 818 / 860 · Feld 1 052 / 872 · Bau 2 165 / 1 460 ·
 auf den Himmel warten 33 / 7 · Shader 2 587 / 1 054 · Vorwärmen 1 564 / 936 · Himmel gesamt 1 677 / 724.
@@ -82,3 +96,150 @@ Horizont 4 225 ms (gleichzeitig; der Horizont lag damit auf dem kritischen Weg, 
 Erster Start: die 4 Boden-Threads brauchten je 6,9 s für ein Viertel (zusammen 9,2 s) – genauso lang wie früher EIN Thread
 für alles (9,1 s). Arbeits-Threads laufen am Mac also gedrosselt (vermutlich Effizienzkerne); Ebene 7,6 s, Horizont 12,3 s.
 Der Mac meldet `EXT_disjoint_timer_query_webgl2` (GPU-Zeit je Bild messbar) und 8 Kerne.
+
+Teilzeiten Lauf 10 (ms; erster / zweiter Start): vorab (Fassung + IndexedDB) 1 933 / 952 · auf den Boden warten 9 271 / 602 ·
+Feld 1 154 / 861 · Bau 2 635 / 1 878 · Shader 1 410 / 1 138 · Vorwärmen 1 478 / 1 408. Zweiter Start: alle drei Teile Treffer,
+nacheinander entpackt (Boden fertig nach 1 835, Ebene 2 570, Horizont 4 184 ms). Erster Start: Boden 10,9 s, Ebene 5,5 s,
+Horizont 14,4 s in der Schlange (2 Threads + Haupt-Thread, 39 Stücke in Threads, 11 im Haupt-Thread mit zusammen 4,0 s).
+
+**Was geändert wurde (und warum)**
+- (a) Zwischenspeicher (IndexedDB `wiese_tal`, Speicher `daten`): Boden (Höhen + Wuchs-Karte), Ebene (Bodenbild) und ferne Ebene
+  (Punkte + Landkarte; Normalen rechnet three beim Laden neu) – die drei teuersten Rechnungen, immer gleich. Gepackt mit
+  gzip (CompressionStream) nach Bytes sortiert, Prüfsumme je Feld; Schlüssel = Teil + Fassung (SHA-256 über die 5 Quell-
+  dateien der Rechnung + three-Version + Format) + Größe. Veraltete Einträge löscht das nächste Merken; ein kaputter Eintrag
+  (Prüfsumme/Entpacken scheitert) wird neu gerechnet, der Fehler steht nur in `timings.w5.fehler`. Gemerkt wird 2 s nach
+  „bereit“ in einer Leerlauf-Pause (und vor dem Neuladen durch den Umschalter).
+  **Größe (Stufe handy): 8,39 MB gepackt** (22,49 MB roh: Höhen 3,79, Wuchs-Karte 1,97, Ebene 0,71, Horizont 1,49 + 0,43 MB;
+  Node-Messung mit denselben Funktionen, `cache/scratch/w5_groesse.mjs`). Obergrenze 32 MB gepackt, und gemerkt wird nur bei
+  ≥ 64 MB freiem Speicher laut `navigator.storage.estimate()` – der Eintrag soll am vollen Handy nicht der Grund sein, dass
+  der Browser anderes verdrängt. Nicht gespeichert: Himmel/Wolken (in Stufe handy 0,6–1,4 s, abhängig von Stunde und Stufe)
+  und die Shader (der Browser hat dafür eigene Zwischenspeicher).
+- (b) Erster Start: Boden in Bändern auf Arbeits-Threads, Horizont im Thread statt im Bau auf dem Haupt-Thread, eine
+  Aufgaben-Schlange (Ebene, Horizont-Punkte, 32 Boden-Bänder, 16 Landkarten-Bänder) für bis zu 2 Threads plus den
+  Haupt-Thread in Stücken von ≈ 8 ms; Wolken der Menüwelt nur einmal malen (vorher zweimal); seit 7c62220 wartet der erste
+  Start nicht mehr auf Fassung/IndexedDB, wenn `localStorage wiese_tal_cache` sagt, dass nichts gemerkt ist.
+  **Ergebnis am Mac: kein Gewinn.** Mehrere Threads rechneten dort nicht schneller als W4 mit einem (4 Threads: 6,9 s für
+  ein Viertel; W4: 7,3 s für alles) – vermutlich laufen Arbeits-Threads im Foto-Browser auf Effizienzkernen bzw. teilen sich
+  Kerne mit Himmel und Shadern. Der erste Start lag in W5 bei 18,0 / 18,5 / 20,0 / 19,8 s (Läufe 4/6/9/10) gegen 15,7 s für
+  W4 (Lauf 7) – je ein Lauf, Streuung am Mac unbekannt (W4 früher 19–26 s). Die „Ahnung“ (−1,9 s vorab) ist am Mac
+  **nicht gemessen** (keine Läufe mehr).
+- (c) Bedienbar im Bau: Titel, Profil, Weltkarte, Einstellungen; ein Missionsstart vor „bereit“ wartet mit Hinweis und
+  startet dann von selbst. Ehrlicher Fortschritt: Abschnitte mit erwarteter Dauer (gemessen beim letzten Start dieses
+  Geräts, `localStorage wiese_tal_zeiten`; sonst Mac-Werte), der Balken läuft gleichmäßig mit der Zeit und springt nie
+  zurück; erst Klänge, dann das Tal (vorher begann „Tal“ bei 50 %).
+  Testbrowser (`tal/tools/w5_start.py ui`, Log `tal/out/w5_start.log`): Titel, Weltkarte, Warten, Start, Eintrag „Bild“,
+  Wechsel „Voll“, zurück, Weltkarte danach – alle ✓, 0 Seitenfehler. Foto im Bau: `tal/fotos/w5/r10_schluss/*_zweit_bau.jpg`.
+
+**Belegt:** zweiter Start ≤ Hälfte des ersten (Lauf 10: 8 082 / 19 769 ms; Lauf 4: 6 849 / 17 972 ms); Daten aus dem
+Zwischenspeicher bitgleich (Testbrowser: SHA-256 je Textur gleich, kaputter Eintrag → neu gerechnet, alte Fassung gelöscht,
+`w5=0` liefert dieselben Daten; Node: Bänder, Horizont, Packen/Entpacken bitgleich). **Nicht belegt / nicht erreicht:**
+schnellerer erster Start (am Mac langsamer gemessen), Wirkung der „Ahnung“ am Mac, Zeiten am Handy.
+
+## (2) Dreiecke je Bild
+
+**Vorher:** Stufe handy 6,6–7,1 Mio. Dreiecke je Bild, davon ≈ 5,15 Mio. von 1 063 Bäumen und Büschen in 27 InstancedMesh
+ohne Sichtprüfung und 0,35 Mio. von der fernen Ebene (ein Mesh, Hülle um das ganze Tal).
+
+**Geändert:** (a) Bäume: je InstancedMesh die Instanzen je Bild gegen den Sichtkegel prüfen (Kugel um jeden Baum aus seiner
+Größe, großzügig), sichtbare nach vorn sortieren und `count` setzen – die Daten der Missionen (`trees.userData`) bleiben
+unberührt, nur die Instanz-Reihenfolge im Puffer ändert sich (Zeichnen); die Bäume kommen nur im Hauptpass vor (keine
+Schatten- oder Spiegelpässe im Spender). (b) Ferne Ebene: Dreiecke beim Bau nach Winkel in 48 Abschnitte sortiert, je
+Abschnitt eine sichere Hülle aus 10 Punkten; je Bild nur der zusammenhängende Winkelbereich mit sichtbaren Abschnitten
+(`drawRange`, über 0° ein zweites Mesh mit denselben Puffern). Undurchsichtig, Tiefentest – die Reihenfolge ändert das Bild
+nicht. Ferne Bäume mit weniger Laubkarten: **nicht gemacht** (Ziel ohne sie erreicht; Risiko sichtbarer Änderung).
+
+**Nachher – Mac (Lauf 6, Wiese, Startblick eingefroren, gleiche Pixeldichte 1,25):** 162 Aufrufe / **6 659 671 → 3 256 579
+Dreiecke (48,9 %)**, Bäume 3 189 → 1 231 gezeichnet, **GPU-Zeit je Bild (Median von 24, EXT_disjoint_timer_query_webgl2)
+16,95 → 13,93 ms**. Bildpaar `tal/fotos/w5/r6_schatten/*_w5_start.jpg` (an) / `*_sicht_aus_w5.jpg` (aus): **0 von 513 785
+Bildpunkten geändert**. Lauf 9/10 (Pixeldichte 1,5, an): 3 256 959 / 3 245 967 Dreiecke, GPU 14,9 / 15,2 ms.
+
+**Nachher – Testbrowser je Welt** (`tal/tools/w5_sicht.py`, Log `tal/out/w5_sicht3.log`; Startblick eingefroren, aus/an im
+selben Bild, dazu volle Drehung der Kamera in 8 Schritten; Pixeldifferenz je Blick, Kontrolle = zweimal „aus“):
+
+| Welt | Startblick aus → an | Anteil | Drehung aus [min, max] | Drehung an [min, max] | Pixel geändert |
+|---|---|---|---|---|---|
+| Wiese | 6 607 803 → 3 208 043 | 48,6 % | [6 533 813, 6 953 921] | [2 117 429, 4 425 553] | 0 (alle Blicke) |
+| Abend | 6 652 883 → 1 727 355 | 26,0 % | [6 526 949, 6 952 039] | [1 727 355, 4 702 677] | 0 (alle Blicke) |
+| Teich | 7 140 087 → 4 128 983 | **57,8 %** | [6 435 139, 7 140 087] | [1 614 655, 4 871 003] | 0 (alle Blicke) |
+| Kirsch | 6 768 613 → 4 634 417 | **68,5 %** | [6 563 205, 7 061 841] | [1 833 401, 4 634 417] | 0 (alle Blicke) |
+| Sonne | nicht gemessen (Testlauf nach 55 min am Zeitlimit beendet) | – | – | – | – |
+
+Node-Test (`tests/node/test_tal_w5.mjs`): ferne Ebene – dieselben Dreiecke, jedes Dreieck mit einer Ecke im Sichtkegel
+wird gezeichnet (32 Blicke, 3,2 Mio. geprüfte Dreiecke), im Mittel 65 % nicht gezeichnet.
+
+**Belegt:** kein Pixel Unterschied und kein Aufpoppen beim Umsehen (0 Pixel in jedem Blick aller vier Welten); Hälfte im
+Startblick nur in Wiese (48,6–48,9 %) und Abend (26 %). **Richtwert nicht erreicht** in Teich (57,8 %) und Kirsch (68,5 %):
+dort schaut der Startblick über viele Bäume (1 427 bzw. 2 064 von 3 189 Instanzen im Bild). **Nicht belegt:** Wirkung am Handy (GPU-Zeit nur am Mac M1). Beim Umsehen
+steigt die Last im ungünstigsten Blick bis 4,4–4,7 Mio. (Blick über das Tal) – dort hilft nur weniger Laub (W6).
+
+## (3) Automatik der Pixeldichte
+
+`tal/src/spiel/tal_w5_auto.js` (reine Logik), angeschlossen in `renderer_tal.js`. Stufen 1,5 → 1,25 → 1,0; gemessen wird
+nur im Flug (Spielzustand `play`, nicht eingefroren), Tab sichtbar, nicht in Ladephasen/Vorwärmen, nicht in den ersten
+3 s nach einem Welt- oder Größenwechsel, Einzelbilder ≥ 1 s zählen nicht. Fenster 5 s, Grenze im Mittel < 24 Bilder/s;
+nach einer Senkung 2 s Ruhe und neues Fenster. Nie wieder hoch in der Sitzung; der tiefste Wert wird je Gerät gemerkt
+(`localStorage wiese_tal_auto_dpr`) und gilt beim nächsten Start als Deckel. Eine eigene Wahl im Umschalter löscht ihn.
+Aus: `auto=0`. Protokoll: `__talKern.auto` (an, dpr, gemerkt, log mit Zeit, fps, alt → neu) und in `__app.info().tal.auto`.
+Node-Test (`tests/node/test_tal_w5.mjs`, 5 Fälle): schwaches Gerät (20 Bilder/s → nach ≈ 5 s auf 1,25, nach ≈ 7 s mehr auf
+1,0, nie tiefer), Ladephase und Weltwechsel (nichts), Tab im Hintergrund (nichts), Grenzfall genau 24 Bilder/s (bleibt),
+gutes Gerät mit einzelnen Rucklern (bleibt).
+Beobachtung am Mac (Lauf 6): Im Foto-Browser senkte die Automatik 1,5 → 1,25 → 1,0, während das Spiel für die Fotos
+eingefroren war (Bildschirmfotos, GPU-Uhr). Seit 4c22910 zählen eingefrorene Bilder nicht als Flug; Fotoläufe laufen mit
+`auto=0`. **Belegt:** Logik (Node-Test). **Nicht belegt:** Verhalten an einem echten schwachen Handy.
+
+## (4) Umschalter „Bild“
+
+In den Einstellungen (nur mit `?welt=tal`, denn ohne Schalter wird kein Tal-Modul geladen) ein Eintrag im Stil der
+vorhandenen: „🖼️ Bild: 🦋 Schön & flüssig / ✨ Voll“. Eigener Schlüssel `wiese_tal_bild` (die Flug-Probe unter `tal/`
+behält `tal_stufe`). Vorrang: Adresse (`q=`) vor gemerkter Wahl vor Standard (Fingerbedienung → handy, sonst mittel);
+`__talKern.stufeWoher` sagt, woher die Stufe kam. Ein Wechsel merkt neu Gerechnetes, lädt die Seite neu und kehrt zum selben
+Bildschirm zurück (`sessionStorage wiese_tal_zurueck`); eine Stufe aus der Adresse wird dabei in der Adresse ersetzt.
+Testbrowser (`w5_start.py ui`): Eintrag sichtbar, „Voll“ → Neuladen → Einstellungen wieder offen, Stufe mittel;
+„Schön & flüssig“ → handy, zurück zur Weltkarte; 0 Seitenfehler. **Belegt:** Ablauf im Testbrowser. **Nicht belegt:** am Handy.
+
+## (5) Schatten der Figur
+
+**Vorher (W3):** Radius 1,0 m, Dunkelheit verblasst mit der Höhe (×(1 − h/22)), bis 1,6 m Versatz von der Sonne weg.
+Am Missionsstart fliegt die Figur 2,8–3,8 m hoch, die Kamera 6 m dahinter und 1,2 m darüber (Neigung −8,7°): der Punkt
+unter der Figur liegt am **unteren Bildrand** – das war der Hauptgrund für „kein Schatten“, nicht das Verblassen.
+
+**Geändert (`tal_w5.js` schattenForm/schattenVersatz/schattenVorne, Anschluss `tal_w3.js`):** bis 1,5 m Flughöhe genau W3.
+Darüber wächst der Radius stärker (+0,4 m je m, höchstens 3,6 × Grundradius), die Dunkelheit fällt nicht unter 0,45 des
+Grundwerts, der Versatz von der Sonne weg schwindet bis 3,5 m, und der Schatten rückt in Blickrichtung der Kamera vor
+(1,3 × (h − 1,5) m, höchstens 3,5 m) – wie bei Sonne im Rücken; auf dem Bildschirm liegt er dann unter der Figur, sein
+Abstand zur Figur zeigt die Höhe. Regler: `w5schattenAb`, `w5schattenWachsen`, `w5schattenRMax`, `w5schattenDMin`,
+`w5schattenVersatz`, `w5schattenVorne`, `w5schattenVorneMax`; aus: `w5schatten=0`; zur Laufzeit `__talKern.w5schatten(an)`.
+
+**A/B am Mac** (gleiches eingefrorenes Bild, nur der Schatten umgeschaltet; feste Frage an den Bildprüfer: „Ist unter oder
+bei der Figur ein Schatten am Boden zu sehen, an dem man ihre Flughöhe abschätzen kann? … Note 1–10 für den Schatten als
+Höhenhinweis und 1–10 fürs Gesamtbild“):
+
+| Runde | Lauf | Höhe | Radius W3 → W5 | Pixel geändert (Anteil, max) | Bildprüfer Schatten W3 → W5 | Gesamtbild |
+|---|---|---|---|---|---|---|
+| 1 (größer) | 6 | 3,79 m | 1,04 → 1,65 m | 2,47 %, 45 | 1 → 3 | – |
+| 2 (+ ohne Versatz) | 9 | 3,79 m | 1,04 → 1,86 m | 2,10 %, 52 | 1 → 2 | 7 / 7 |
+| **3 (+ vorgerückt)** | **10** | **3,82 m** | **1,04 → 1,87 m** | **4,19 %, 71** (nur unteres Bildviertel) | **→ 7** („deutlich, senkrecht unter der Figur, weiche Ränder; Kern etwas zu dunkel“) | **7** |
+
+Tiefer Flug (1,34 m, Läufe 6 und 9; Testbrowser Wiese 1,36 m): W5 und W3 **0 Pixel Unterschied**; Node-Test: bis 1,5 m
+liefern die Funktionen exakt die W3-Werte. Bilder: `tal/fotos/w5/r10_schluss/*_w5_start.jpg` / `*_schatten_w3_start.jpg`,
+`tal/fotos/w5/r9_schatten3/*_tief.jpg`. **Belegt:** sichtbar in Flughöhe (Bildprüfer 7/10), tiefer Flug unverändert.
+**Offen:** Bildprüfer findet den Kern etwas zu dunkel (Dunkelheit = W3-Wert 0,6 in 3,8 m) – nicht mehr geprüft.
+
+## Tests und Stände
+
+- Node: `bash tests/node/run.sh` auf 7c62220 – **80 Tests, 80 bestanden, 0 fehlgeschlagen** (17 s; Log `tal/out/w5_node.log`),
+  davon 11 neu in `tests/node/test_tal_w5.mjs` (Automatik ×5, Bänder bitgleich, Aufgaben-Schlange bitgleich zum Spender-Horizont,
+  Packen/Entpacken mit kaputten Einträgen, Schattenform, ferne Ebene nur im Bild).
+- Testbrowser: `w5_start.py cache` (a4f9316: bitgleich, kaputter Eintrag, alte Fassung, `w5=0` gleich, 0 Seitenfehler),
+  `w5_start.py ui` (0602d13-Stand, alle Schritte ✓), `w5_sicht.py` (Tabelle in (2)). CACHE_RAUCH
+- Commits: a4f9316 (Teile 1–4), 0602d13 (Schlange, Schatten), 46c6c82 (ferne Ebene), e3b6ba0 (Schatten Runde 2), 4c22910
+  (2 Threads, Automatik/Einfrieren), 29b44c0 (Schatten Runde 3), 7c62220 („Ahnung“) und der Schluss-Commit dieser Notiz.
+
+## Offen für W6
+
+- Erster Start am Mac/Handy: Threads bringen dort nichts; nächster Hebel wäre, den Boden in kleinerer Auflösung zu rechnen
+  (nur wenn das Bild gleich bleibt) oder ihn mit dem Spiel auszuliefern (Datei 8,4 MB gepackt, vom Service-Worker gehalten).
+- Wirkung der „Ahnung“ (7c62220) am Mac messen; Streuung des ersten Starts am Mac (mehrere Läufe) bestimmen.
+- Ferne Bäume mit weniger Laubkarten für den ungünstigsten Blick (4,4–4,7 Mio. Dreiecke beim Blick über das Tal).
+- Schattenkern in Flughöhe etwas heller (Bildprüfer), mit A/B-Foto.
+- Automatik am echten schwachen Handy beobachten (`__app.info().tal.auto`).
