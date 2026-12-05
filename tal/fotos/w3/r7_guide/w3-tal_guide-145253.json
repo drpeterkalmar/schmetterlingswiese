@@ -1,0 +1,129 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w3-tal_guide-145253",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "stern_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r7_guide/w3-tal_guide-145253_stern_an.jpg"
+  },
+  {
+   "name": "stern_aus",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r7_guide/w3-tal_guide-145253_stern_aus.jpg"
+  },
+  {
+   "name": "pfeil_aus",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r7_guide/w3-tal_guide-145253_pfeil_aus.jpg"
+  },
+  {
+   "name": "pfeil_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r7_guide/w3-tal_guide-145253_pfeil_an.jpg"
+  },
+  {
+   "name": "abend_stern_an",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "tal/fotos/w3/r7_guide/w3-tal_guide-145253_abend_stern_an.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   50,
+   0
+  ],
+  [
+   6.0,
+   1,
+   47,
+   408
+  ],
+  [
+   11.5,
+   1,
+   47,
+   343
+  ],
+  [
+   17.0,
+   1,
+   43,
+   450
+  ],
+  [
+   22.5,
+   1,
+   43,
+   583
+  ],
+  [
+   27.8,
+   1,
+   44,
+   443
+  ],
+  [
+   33.3,
+   1,
+   41,
+   442
+  ],
+  [
+   38.9,
+   1,
+   39,
+   435
+  ],
+  [
+   44.3,
+   1,
+   40,
+   377
+  ],
+  [
+   49.8,
+   1,
+   40,
+   372
+  ],
+  [
+   55.2,
+   1,
+   43,
+   388
+  ],
+  [
+   60.7,
+   2,
+   32,
+   286
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 37.0,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 61.1,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 50,
+  "frei_mb": 2013,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 3.41,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 1
+}
