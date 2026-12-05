@@ -46,23 +46,24 @@ html.welt-tal #guide .ge .gc { animation: gTalNudge 2.2s ease-in-out infinite; -
 html.welt-tal #guide .ge .gc::before {
   inset: 0 -18px; border-radius: 0; transform: scaleX(var(--gd)) rotate(var(--gt));
   background:
-    radial-gradient(circle 3.9px at 27% 50%, rgba(255, 244, 214, .85) 0, rgba(255, 226, 156, .72) 55%, rgba(255, 226, 156, 0) 100%),
-    radial-gradient(circle 2.8px at 18% 50%, rgba(255, 244, 214, .65) 0, rgba(255, 226, 156, .5) 55%, rgba(255, 226, 156, 0) 100%);
-  filter: drop-shadow(0 0 1.5px rgba(92, 52, 12, .6));
+    radial-gradient(circle 4.2px at 26% 50%, rgba(255, 246, 218, .9) 0, rgba(255, 227, 156, .78) 55%, rgba(255, 227, 156, 0) 100%),
+    radial-gradient(circle 3px at 17% 50%, rgba(255, 246, 218, .7) 0, rgba(255, 227, 156, .55) 55%, rgba(255, 227, 156, 0) 100%);
+  filter: drop-shadow(0 0 1.5px rgba(92, 52, 12, .68));
 }
 /* Tropfen: heller Kern, warmes Gold zum Rand, weicher dunkler Schein statt Kontur (wie der Lichtpunkt .gm .gb::after);
    ein Quadrat mit einer spitzen Ecke, um 45° gedreht und in Zeigerichtung gestreckt (Spitze deutlich, Körper schlank).
    05.12.2026 abends, Peter am Handy zum Freigabe-Kandidaten 4.0.0: „Vielleicht die seitlichen Wegweiserpfeile etwas
-   kleiner und weniger grell“. Deshalb: Tropfen 26 → 21 px (am Bildschirm rund 20×15 statt 25×18 px), Kern cremefarben
-   statt fast weiß, heller Lichthof halb so weit und halb so kräftig (16 px/.55 → 9 px/.28), Schweif kleiner und blasser.
-   Der weiche dunkle Schein bleibt fast gleich – er hält den Tropfen auf hellem Gras lesbar. Der Lichtpunkt über dem Ziel
-   (.gm, „Rest perfekt“) ist unverändert. */
+   kleiner und weniger grell“. Deshalb ein maßvoller Schritt: Tropfen 26 → 22 px (am Bildschirm rund 21×15 statt
+   25×18 px, Fläche −28 %), Kern eine Spur wärmer statt fast weiß, heller Lichthof kürzer und schwächer (16 px + 7 px
+   bei .55 → 10 px + 4 px bei .36), Schweif etwas kleiner. Der weiche dunkle Schein bleibt fast gleich – er hält den
+   Tropfen auf hellem Gras lesbar (der Bildprüfer hält ihn dort eher für zu unauffällig; Peters Urteil am Handy zählt).
+   Der Lichtpunkt über dem Ziel (.gm, „Rest perfekt“) ist unverändert. */
 html.welt-tal #guide .ge .gc::after {
-  content: ''; position: absolute; left: calc(50% - 10.5px); top: calc(50% - 10.5px); width: 21px; height: 21px;
+  content: ''; position: absolute; left: calc(50% - 11px); top: calc(50% - 11px); width: 22px; height: 22px;
   border-radius: 50% 50% 4% 50%; transform: scaleX(var(--gd)) rotate(var(--gt)) scale(1.28, .92) rotate(-45deg);
-  background: radial-gradient(circle at 42% 42%, #fff6dc 0, #ffe9b4 32%, #f8cc74 66%, #e29a42 100%);
-  box-shadow: 0 0 0 1px rgba(255, 244, 214, .5), 0 0 5px 2px rgba(92, 52, 12, .5), 0 0 9px 3px rgba(255, 226, 150, .28);
-  opacity: .9;
+  background: radial-gradient(circle at 42% 42%, #fffaea 0, #ffedbd 31%, #fad078 65%, #e69c42 100%);
+  box-shadow: 0 0 0 1px rgba(255, 246, 220, .6), 0 0 5px 2.5px rgba(92, 52, 12, .55), 0 0 10px 4px rgba(255, 226, 150, .36);
+  opacity: .94;
 }
 /* Ziel höher/tiefer an der Randanzeige: kleines Abzeichen, näher am Tropfen (30 px waren größer als der Tropfen) … */
 html.welt-tal #guide .ge .bdg { width: 18px; height: 18px; margin-left: -9px; font-size: 10px; line-height: 14px; }

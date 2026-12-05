@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "id": "w6-rand-232733",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "stern",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_stern.jpg"
+  },
+  {
+   "name": "rand_rechts",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_rand_rechts.jpg"
+  },
+  {
+   "name": "rand_links",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_rand_links.jpg"
+  },
+  {
+   "name": "rand_tiefer",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_rand_tiefer.jpg"
+  },
+  {
+   "name": "abend_stern",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_abend_stern.jpg"
+  },
+  {
+   "name": "abend_rand",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r6_rand/w6-rand-232733_abend_rand.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   54,
+   0
+  ],
+  [
+   6.0,
+   1,
+   51,
+   711
+  ],
+  [
+   11.4,
+   1,
+   47,
+   875
+  ],
+  [
+   16.9,
+   1,
+   45,
+   866
+  ],
+  [
+   22.3,
+   1,
+   41,
+   839
+  ],
+  [
+   27.7,
+   1,
+   41,
+   964
+  ],
+  [
+   33.0,
+   1,
+   42,
+   920
+  ],
+  [
+   38.4,
+   1,
+   42,
+   760
+  ],
+  [
+   43.7,
+   1,
+   42,
+   834
+  ],
+  [
+   49.1,
+   1,
+   43,
+   837
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 23.8,
+ "info": {
+  "fehler": [],
+  "guide": {
+   "mode": "edge",
+   "side": 1,
+   "badge": ""
+  },
+  "css": [
+   "style.css",
+   "zielanzeige_tal.css"
+  ],
+  "kern": {
+   "stunde": 20.333333333333332,
+   "welt": "abend",
+   "fehler": []
+  },
+  "dpr": 1.5,
+  "stufe": "handy",
+  "S_dpr": 1.5
+ },
+ "dauer_s": 53.9,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 54,
+  "frei_mb": 2155,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.85,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}
