@@ -31,3 +31,50 @@ Rand der Figur und der Ziele (Tropfen mit Linie = dunkler Fleck).
 |---|---|---|---|---|
 | 1 | 13:29 | `w3_tal_vorher.json` | Ausgangsnote im Tal | abgebrochen (Speicherdruck Mac) nach 3 von 5 Bildern: wiese_ziel, figur_nah, tier_nah |
 | 2 | 13:40 | `w3_alt.json` | Vergleich heutige Welt | abgebrochen (Speicherdruck Mac) nach 22 s, kein Bild |
+| 3 | 14:04 | `w3_tal_ab.json` | A/B in einer Sitzung (W3 an/aus) | abgebrochen (Speicherdruck Mac, Tal nach 44 s noch nicht bereit, eine Queue-Aufgabe lief am Mac), kein Bild |
+
+Gegenmittel nach drei Abbrüchen: Test-Hebel `?tonlos` (nur mit `?welt=tal`, `tal_kern.js`): die Klänge werden nur 0,25 s
+lang vorgerendert – ein frischer Browser ohne IndexedDB-Cache rendert sonst alle Klänge und die Musik neu, neben dem Bau
+des Tals; das Bild bleibt gleich. Aufträge kürzer (höchstens 6 Bilder, A/B in derselben Sitzung statt zweier Läufe).
+
+## Was W3 ändert (alles nur mit `?welt=tal`; `?w3=0` = Stand W2)
+
+Neues Modul `tal/src/spiel/tal_w3.js` (Schalter, Stärken als URL-Regler, Patches), Anschluss in `tal_kern.js`
+(`alphaPatch`, `figurLicht`, Bau) und `world_tal.js` (`update`), Endbild `tal/src/pv/frame.js` (Breite/Deckkraft der
+Tusche-Linie), Stildatei `tal/src/spiel/zielanzeige_tal.css`. **Eingriffe unter `js/`: keine.**
+
+1. **Kontaktschatten im gemalten Boden** (Figur + bis zu 7 Tiere/Häschen, die nächsten zur Kamera): die
+   Bodenschattierung des Spenders (`cloudAt` in `painted-valley/src/lib/glsl.js`, dort schon für den Wanderer:
+   `walkerShade`) bekommt per Laufzeit-Patch `talSchatten(xz)`: bis zu 8 weiche Ellipsen (Ort, Radius, Dunkelheit),
+   längs von der Sonne weg gestreckt (wie `schatten.js kontaktParameter`). Gras, Boden, Blumen und Wasser des Tals werden
+   dort dunkler (weniger Sonne, also das kühle Himmelslicht des Malers), der Pinsel malt den Schatten mit – keine
+   Tusche-Linie, kein Fleck auf den Halmen (Falle 1: kein transparenter Schatten im Malkanal). Figur: Radius
+   0,62 m × Figurengröße, mit der Flughöhe bis 2× größer, Dunkelheit 0,78 am Boden bis 0,2 × (ab 18 m), leicht von der
+   Sonne weg versetzt (höchstens 1,6 m); Höhe über dem Boden aus `terrain_tal.height` (folgt dem Gelände), über dem
+   Teich über dem Wasserspiegel. Bäume des Tals nicht gepatcht (ihre Kronen lesen `cloudAt` 30 m zur Sonne versetzt).
+   Die eigenen Schattenflächen des Spiels (Figur, Tiere, Häschen) lagen unter den 0,5 m hohen Halmen (unsichtbar) und
+   sind mit W3 aus. Kosten: eine Schleife über 8 Uniforms in `cloudAt` (Halme: je Ecke im Vertex-Shader, Boden: je Pixel).
+2. **Figurenlicht aus der Sonne des Tals** (`figurLichtW3`): Farbe von Sonne, Himmel, Boden-Abglanz und Randlicht aus
+   `field.uniforms` zur Stunde, Helligkeit (Leuchtdichte) wie in der Spielwelt (`worlds.js` sun/amb/rim) – die Figuren
+   bleiben so hell wie heute, nehmen aber die Farbe des Tals an (Abend warm). Im Toon-Shader (nur Klasse „figur“:
+   Spielfigur, Tiere, Häschen) Licht-Zuschlag auf die Flächen zur Sonne (helle Stoffe weniger), weicherer Glanz statt
+   harter weißer Punkte, kühler Himmelssaum oben. Tusche-Linie 1,2 Bildpunkte statt 2,8 je Seite, Deckkraft 0,78 statt 0,92.
+3. **Ziele** (Klasse „ziel“ = Aufgaben-Objekte mit Leuchten, erkannt an `game.tasks[*].<pool>.glow`): Alpha 0,45
+   (nicht übermalt, keine Tusche-Linie) statt 0,09, hellerer Kern; Lichthof (`glowMat` der Aufgabe) Stärke ×1,6, Form
+   weicher mit etwas dunklerer Mitte, Mindestgröße 7 % der Bildhöhe (ferne Ziele bleiben als Lichtpunkt sichtbar),
+   Malmaske unverändert (Alpha-Mischung 0/1 statt addiert – in W2 sprang die Maske über einem Ziel über die Grenzen
+   0,23/0,6: Tusche-Linie, verschmiertes Ziel).
+4. **Kleine Mitbewohner** (`life.js`: Schmetterlinge, Bienen, Käfer, Vögel) Alpha 0,45: keine Tusche-Linie mehr.
+5. **Tiere**: teilen das Gras nur noch im Radius 0,3 × Größe statt 0,5 (Füße stehen im Gras), Kontaktschatten wie 1.
+6. **Werkstatt im Querformat**: Kamera 4,2 statt 6,0 × Figurengröße entfernt, 1,45 statt 0,9 m über der Figur, Platz links
+   der Karte wie im Spiel (nachgeführt in `world.update`, das nach `showcaseUpdate` läuft).
+7. **Zielanzeige** (Peter 05.12.: Pfeile und Richtungsstern passen nicht zum cosy Ambiente): Klasse `welt-tal` am
+   `<html>` + `zielanzeige_tal.css` (beides aus `tal_kern.js`, also nur mit `?welt=tal`): Stern-Polygon und Glanz
+   ausgeblendet, statt dessen ein warm leuchtender Lichtpunkt (heller Kern, Gold zum Rand, weicher dunkler Schein statt
+   6-px-Kontur) mit runder cremegoldener Spitze aufs Ziel; Randpfeile rund, cremegold, weicher Schein; ▲/▼ cremeweiß;
+   Bewegung langsamer (2,6 s statt 1,2 s, 4 statt 7 px). Markup und Logik unverändert.
+8. **Bildstufe am Handy** (Peter 05.12.): `STUFEN.handy.dpr` 1 → 1,5; ohne `?q=` und ohne gespeicherte Wahl auf Geräten
+   mit Fingerbedienung (`matchMedia('(pointer: coarse)')`) Stufe handy, sonst mittel.
+
+URL-Regler zum Abstimmen (nur Tal): `schatten, schattenR, tuscheB, tuscheK, flicht, glanz, saum, halo, haloMin,
+tierSchieb, werkD, werkH`; `tonlos` (Test).
