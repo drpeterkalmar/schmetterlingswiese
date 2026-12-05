@@ -31,35 +31,45 @@ html.welt-tal #guide .gm polygon.tip {
   filter: drop-shadow(0 0 2px rgba(92, 52, 12, .85)) drop-shadow(0 0 5px rgba(92, 52, 12, .4));
 }
 
-/* ---- Randanzeige (Ziel außerhalb des Bildes): derselbe Lichtpunkt wie über dem Ziel, als kleiner Tropfen, dessen
+/* ---- Randanzeige (Ziel außerhalb des Bildes): derselbe Lichtpunkt wie über dem Ziel, als kleiner Lichttropfen, dessen
    Spitze nach außen zeigt, mit zwei verblassenden Lichtpünktchen als Schweif dahinter ----
    05.12.2026, Peter am Handy zu den runden goldenen Doppelwinkeln aus W3: „Die seitlichen zielpfeile sind nicht cosy
    genug und riesig am handy“, „Rest perfekt“ (= der Lichtpunkt über dem Ziel passt). Deshalb kein Pfeil mehr, sondern
-   die Form, die er schon mag; auf dem Bildschirm rund 21 px statt 48×60 px samt Schein (Querformat, game.js skaliert
-   das Feld mit 0,75). Lage, Umschalten und Skalierung bleiben in game.js; das Winkel-SVG bleibt im Markup, wird hier
-   nur ausgeblendet. Gespiegelt wird über --gd (style.css: 1 rechts, −1 links). */
+   die Form, die er schon mag. Auf dem Bildschirm im Querformat rund 25×18 px Tropfen (mit Schweif 44 px lang) statt
+   48×60 px Doppelwinkel samt Schein (game.js skaliert das Feld mit 0,75). Lage, Umschalten und Skalierung bleiben in
+   game.js; das Winkel-SVG bleibt im Markup und wird hier nur ausgeblendet. Gespiegelt wird über --gd (style.css:
+   1 rechts, −1 links); --gt neigt Tropfen und Schweif, wenn das Ziel höher oder tiefer liegt. */
 html.welt-tal #guide .ge svg { display: none; }
-html.welt-tal #guide .ge .gc { animation: gTalNudge 2.2s ease-in-out infinite; }
-/* Schweif: zwei kleine, blasser werdende Pünktchen auf der Innenseite (zeigt die Richtung ohne Pfeilform) */
+html.welt-tal #guide .ge .gc { animation: gTalNudge 2.2s ease-in-out infinite; --gt: 0deg; }
+/* Schweif: zwei kleine, blasser werdende Pünktchen auf der Innenseite (zeigt die Richtung ohne Pfeilform).
+   Das Feld ist nach beiden Seiten 18 px breiter als .gc, damit Spiegeln und Neigen um die Feldmitte gehen. */
 html.welt-tal #guide .ge .gc::before {
-  inset: 0; border-radius: 0; transform: scaleX(var(--gd));
+  inset: 0 -18px; border-radius: 0; transform: scaleX(var(--gd)) rotate(var(--gt));
   background:
-    radial-gradient(circle at 17% 50%, rgba(255, 244, 205, .5) 0, rgba(255, 232, 170, .28) 2.2px, rgba(255, 232, 170, 0) 4.5px),
-    radial-gradient(circle at 3% 50%, rgba(255, 244, 205, .3) 0, rgba(255, 232, 170, .16) 1.6px, rgba(255, 232, 170, 0) 3.4px);
-  filter: drop-shadow(0 0 2px rgba(92, 52, 12, .5));
+    radial-gradient(circle 4.8px at 25% 50%, rgba(255, 248, 222, .97) 0, rgba(255, 228, 156, .9) 55%, rgba(255, 228, 156, 0) 100%),
+    radial-gradient(circle 3.4px at 15% 50%, rgba(255, 248, 222, .8) 0, rgba(255, 228, 156, .65) 55%, rgba(255, 228, 156, 0) 100%);
+  filter: drop-shadow(0 0 1.5px rgba(92, 52, 12, .75));
 }
-/* Tropfen: heller Kern, warmes Gold zum Rand, weicher dunkler Schein statt Kontur (wie der Lichtpunkt .gm .gb::after) */
+/* Tropfen: heller Kern, warmes Gold zum Rand, weicher dunkler Schein statt Kontur (wie der Lichtpunkt .gm .gb::after);
+   ein Quadrat mit einer spitzen Ecke, um 45° gedreht und in Zeigerichtung gestreckt (Spitze deutlich, Körper schlank) */
 html.welt-tal #guide .ge .gc::after {
-  content: ''; position: absolute; left: calc(50% - 14px); top: calc(50% - 14px); width: 28px; height: 28px;
-  border-radius: 50% 50% 12% 50%; transform: scaleX(var(--gd)) rotate(-45deg);
-  background: radial-gradient(circle at 44% 44%, #fffef6 0, #fff3c8 30%, #ffd77e 64%, #eea444 100%);
-  box-shadow: 0 0 0 1.5px rgba(255, 248, 225, .75), 0 0 4px 2px rgba(92, 52, 12, .55), 0 0 13px 6px rgba(255, 226, 150, .5);
+  content: ''; position: absolute; left: calc(50% - 13px); top: calc(50% - 13px); width: 26px; height: 26px;
+  border-radius: 50% 50% 4% 50%; transform: scaleX(var(--gd)) rotate(var(--gt)) scale(1.28, .92) rotate(-45deg);
+  background: radial-gradient(circle at 42% 42%, #fffef6 0, #fff3c8 30%, #ffd77e 64%, #eea444 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 248, 225, .75), 0 0 4px 2px rgba(92, 52, 12, .55), 0 0 12px 5px rgba(255, 226, 150, .5);
   opacity: .97;
 }
-/* ▲/▼ an der Randanzeige: kleiner und näher am Tropfen (30 px waren größer als der Tropfen selbst) */
-html.welt-tal #guide .ge .bdg { width: 20px; height: 20px; margin-left: -10px; font-size: 11px; line-height: 16px; }
-html.welt-tal #guide .ge .bdg.up { top: -2px; }
-html.welt-tal #guide .ge .bdg.dn { top: 62px; }
+/* Ziel höher/tiefer an der Randanzeige: kleines Abzeichen, näher am Tropfen (30 px waren größer als der Tropfen) … */
+html.welt-tal #guide .ge .bdg { width: 18px; height: 18px; margin-left: -9px; font-size: 10px; line-height: 14px; }
+html.welt-tal #guide .ge .bdg.up { top: 2px; }
+html.welt-tal #guide .ge .bdg.dn { top: 60px; }
+/* … und wo der Browser :has() kann (Chrome/Android ab 105, Safari ab 15.4), zeigt stattdessen der Tropfen selbst schräg
+   nach oben bzw. unten und das Abzeichen entfällt (eine Form weniger am Bildrand). */
+@supports selector(:has(*)) {
+  html.welt-tal #guide .ge:has(.bdg.up) .gc { --gt: -32deg; }
+  html.welt-tal #guide .ge:has(.bdg.dn) .gc { --gt: 32deg; }
+  html.welt-tal #guide .ge .bdg.up, html.welt-tal #guide .ge .bdg.dn { display: none; }
+}
 
 /* ---- ▲/▼-Abzeichen: cremeweiß, warmbraun statt dunkelbraun, weicher Schein ---- */
 html.welt-tal #guide .bdg {
