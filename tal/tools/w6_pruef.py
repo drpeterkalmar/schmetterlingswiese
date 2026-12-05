@@ -4,7 +4,8 @@
 # Wurzel zur Laufzeit zwischen dem Stand von main (3.3.0) und dem Arbeitsbaum wechseln kann.
 # Schritte (einzeln aufrufbar):
 #   rueckfall   (2a) talfehler=webgl · (2b) talfehler=bau samt Knopf „nochmal versuchen“ · shader · haengt · Modul fehlt
-#               · (2c) zweimal abgestürzt (CDP Page.crash) → alte Wiese; dreimal Neuladen im Bau → kein Rückfall · (2d)
+#               · (2c) dreimal Neuladen im Bau → kein Rückfall · (2d)
+#   absturz     (2c) zweimal abgestürzt (chrome://crash beendet den Renderer) → dritter Start alte Wiese
 #   frisch      (3a) frische Installation, Tal bis „bereit“, zweiter Aufruf OFFLINE bis „bereit“ · (3d) ?welt=alt offline
 #               · (3c) Nur-Fliegen-Seite tal/index.html unter dem neuen Service-Worker
 #   umstieg     (3b) Stand von main (ALT, Standard ../w6-main33) mit Service-Worker und Profil + geschaffter Mission, dann
@@ -153,7 +154,7 @@ def rueckfall(b):
     s.pg.goto(BASE + 'index.html?nosw&' + QZ, wait_until='commit')
     s.warte('!!window.__welt', 60)
     z3 = s.ev(ZUSTAND)
-    schritt('2d Merker anderer Build-Kennung → Tal wird versucht', z3['welt'] == 'tal' and z3['grund'] == 'standard', zustand=z3)
+    schritt('2d Merker anderer Build-Kennung → Tal wird versucht', z3['welt'] == 'tal' and z3['grund'] in ('standard', 'wahl'), zustand=z3)  # nach dem Knopf ist die Wahl „tal“ gemerkt
     s.zu()
     # (2b) Shader-Fehler, hängender Bau, fehlendes Modul
     for name, url, route in [('shader', 'talfehler=shader', None), ('haengt', 'talfehler=haengt', None), ('laden', '', '**/tal_w4.js')]:
@@ -175,27 +176,37 @@ def rueckfall(b):
     z = s.ev(ZUSTAND)
     schritt('2c dreimal Neuladen im Bau → kein Rückfall', z['welt'] == 'tal' and z['grund'] == 'standard' and len(json.loads(z['ls']['start'] or '{"t":[]}')['t']) == 1, zustand=z)
     s.zu()
-    # (2c) zweimal abgestürzt (Renderer-Prozess beendet, wie Speichermangel) → dritter Start alte Wiese
+
+def absturz(b):
+    # (2c) zweimal abgestürzt → dritter Start alte Wiese. Absturz = Renderer-Prozess der Seite hart beenden (SIGKILL, wie der
+    # Speicher-Wächter des Handys): keine pagehide-/visibilitychange-Ereignisse. PID aus CDP SystemInfo (neue Renderer).
+    # (chrome://crash brach im Testbrowser nur die Navigation ab, CDP Page.crash kehrte nicht zurück.)
+    import signal
     s = Seite(b)
+    bc = b.new_browser_cdp_session()
+    renderer = lambda: {p['id'] for p in bc.send('SystemInfo.getProcessInfo')['processInfo'] if p.get('type') == 'renderer'}
+    abgestuerzt = []
     for i in range(2):
+        vorher = renderer()
         pg = s.ctx.new_page()
+        pg.on('crash', lambda p, i=i: abgestuerzt.append(i + 1))
         pg.goto(BASE + 'index.html?nosw&' + QZ, wait_until='commit')
         t = time.time()
         while time.time() - t < 120 and not pg.evaluate('!!(window.__welt && window.__app)'): time.sleep(2)
         time.sleep(3)
         st = pg.evaluate("localStorage.getItem('wiese_welt_start')")
-        cdp = s.ctx.new_cdp_session(pg)
-        try: cdp.send('Page.crash')
-        except Exception as e:
-            log('  Page.crash:', str(e)[:80], '→ chrome://crash')
-            try: pg.goto('chrome://crash', timeout=5000)
-            except Exception as e2: log('  chrome://crash:', str(e2)[:80])
-        log('  Absturz', i + 1, 'Merker vorher', st)
-        time.sleep(2)
+        neu = sorted(renderer() - vorher)
+        for pid in neu:
+            try: os.kill(pid, signal.SIGKILL)
+            except Exception as e: log('  kill', pid, str(e)[:60])
+        t = time.time()
+        while time.time() - t < 20 and (i + 1) not in abgestuerzt: s.pg.wait_for_timeout(500)
+        log('  Absturz', i + 1, 'Renderer', neu, 'Merker vorher', st, 'crash-Ereignis', (i + 1) in abgestuerzt)
     s.pg.goto(BASE + 'index.html?nosw&' + QZ, wait_until='commit')
     ok = s.warte(SPIEL, 300, was='dritter Start')
     z = s.ev(ZUSTAND)
-    schritt('2c zweimal abgestürzt → alte Wiese', ok and z['welt'] == 'alt' and z['grund'] == 'rueckfall:absturz' and 'nochmal' in (z['knopf'] or '') and len(s.navs) == 1, zustand=z)
+    schritt('2c zweimal abgestürzt → alte Wiese', ok and abgestuerzt == [1, 2] and z['welt'] == 'alt' and z['grund'] == 'rueckfall:absturz' and 'nochmal' in (z['knopf'] or '') and len(s.navs) == 1,
+            abgestuerzt=abgestuerzt, zustand=z)
     s.zu()
 
 # ---- (3a/c/d) frische Installation, offline --------------------------------------------------------------------------
@@ -333,13 +344,13 @@ def layout(b):
             s.zu()
 
 def main(args):
-    log('=== w6_pruef', ' '.join(args), 'Port', PORT, 'ALT', ALT)
+    log('=== w6_pruef', ' '.join(args), 'Port', PORT, 'ALT', os.path.relpath(ALT, ROOT))
     srv = server_an()
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=ARGS)
         try:
             for a in args:
-                try: {'rueckfall': rueckfall, 'frisch': frisch, 'umstieg': umstieg, 'layout': layout}[a](b)
+                try: {'rueckfall': rueckfall, 'absturz': absturz, 'frisch': frisch, 'umstieg': umstieg, 'layout': layout}[a](b)
                 except Exception as e: schritt(a, False, ausnahme=str(e)[:500])
         finally:
             b.close()

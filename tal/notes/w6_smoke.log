@@ -1,0 +1,7 @@
+browser_lauf: 3611 MB frei, Käfig 1800 MB
+WARNUNG WebGL läuft nicht auf der GPU: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+ac before tap none
+ac after tap running screen newprofile
+{"mode":"game","screen":null,"game":"play","level":"1-1","diff":"leicht","time":0.3,"combo":0,"maxCombo":0,"stars":0,"tasks":[{"type":"collect","cur":0,"max":8,"done":false}],"player":{"x":-6.106459046291208,"y":2.993442528065412,"z":0.6913834964477237,"landed":false,"stunt":null,"yaw":1.9052956762173274}}
+{"mode":"game","screen":null,"game":"won","level":"1-1","diff":"leicht","time":1.2166666666666672,"combo":8,"maxCombo":8,"stars":2,"tasks":[{"type":"collect","cur":8,"max":8,"done":true}],"player":{"x":8.493794339783589,"y":4.937944318517249,"z":59.25090941766035,"landed":false,"stunt":"show","yaw":1.9052956762173274}}
+errors []

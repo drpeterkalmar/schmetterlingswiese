@@ -1,0 +1,87 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w6einst-215323",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "einstellungen",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r3_einst/w6einst-215323_einstellungen.jpg"
+  },
+  {
+   "name": "einstellungen_unten",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r3_einst/w6einst-215323_einstellungen_unten.jpg"
+  },
+  {
+   "name": "titel_alt",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r3_einst/w6einst-215323_titel_alt.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.7,
+   1,
+   47,
+   2
+  ],
+  [
+   6.0,
+   1,
+   46,
+   538
+  ],
+  [
+   11.4,
+   1,
+   43,
+   571
+  ],
+  [
+   16.8,
+   1,
+   42,
+   490
+  ],
+  [
+   22.2,
+   1,
+   43,
+   681
+  ],
+  [
+   27.6,
+   1,
+   40,
+   554
+  ],
+  [
+   33.0,
+   2,
+   42,
+   606
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 9.6,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 33.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 47,
+  "frei_mb": 1852,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.9,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

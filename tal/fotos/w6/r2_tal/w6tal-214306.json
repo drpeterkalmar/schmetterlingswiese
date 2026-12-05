@@ -1,0 +1,81 @@
+{
+ "status": "abgebrochen_speicher",
+ "id": "w6tal-214306",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "titel_tal",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r2_tal/w6tal-214306_titel_tal.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.8,
+   1,
+   52,
+   0
+  ],
+  [
+   6.2,
+   1,
+   49,
+   724
+  ],
+  [
+   11.6,
+   1,
+   48,
+   606
+  ],
+  [
+   17.0,
+   1,
+   43,
+   491
+  ],
+  [
+   22.7,
+   1,
+   45,
+   604
+  ],
+  [
+   28.2,
+   1,
+   44,
+   616
+  ],
+  [
+   33.7,
+   1,
+   38,
+   459
+  ],
+  [
+   39.1,
+   2,
+   37,
+   385
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 31.4,
+ "druckstufe_im_lauf": 2,
+ "grund": "Speicher-Druckstufe im Lauf nicht mehr normal, sofort abgebrochen",
+ "dauer_s": 39.4,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 52,
+  "frei_mb": 2088,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 1.55,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

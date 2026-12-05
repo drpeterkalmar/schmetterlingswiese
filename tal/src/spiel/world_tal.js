@@ -65,12 +65,15 @@ function ladeHaken(app) {
   if (!app || !app.ui || app.ui.__talHaken) return;
   const ui = app.ui, orig = ui.loadProgress.bind(ui);
   ui.__talHaken = true;
-  let ton = ui.loadK || 0;
+  let ton = ui.loadK || 0, gezeigt = 0;
   const zeige = () => {
     const tal = K.fertig ? 1 : K.fortschritt;
     let k = ton >= 1 && tal >= 1 ? 1 : Math.min(0.99, (Math.min(ton, 1) + tal) / 2);
     // W5 (1c): ehrlich – erst die Klänge, dann das Tal mit seinem eigenen Fortschritt (vorher begann „Tal“ bei 50 %)
     if (W5.menue && k < 1) k = Math.min(0.99, ton < 1 ? ton : tal);
+    // W6: der Balken springt nie zurück (beim Wechsel Klänge → Tal fiel er im Rauchtest von 71 auf 68 %)
+    if (k < 1) k = Math.max(k, gezeigt);
+    gezeigt = k;
     orig(k);
     if (k < 1 && ui.current === 'title' && ui.root) {
       const t = ui.root.querySelector('.loadtxt');
