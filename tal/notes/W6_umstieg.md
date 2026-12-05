@@ -121,7 +121,122 @@ und `w6_pruef_lauf2.log`, Werkzeug `tal/tools/w6_pruef.py rueckfall absturz`):
 | 3a zweiter Aufruf OFFLINE | Netz im Testbrowser aus (`context.set_offline`), Neuladen: **bereit nach 54 s, 83 Abrufe, 0 fehlgeschlagen, alle vom Service-Worker**, 0 Fehler |
 | 3d `?welt=alt` offline | alte Wiese läuft, 0 fehlgeschlagene Abrufe, Titel-Knopf „🏞️ Zurück ins gemalte Tal“, 0 Fehler |
 | 3c Nur-Fliegen-Seite | `tal/index.html` unter dem neuen Service-Worker: Titel „Schmetterlingswiese – Flug durchs Tal“, kein `__game`, Dokument **nicht** vom Service-Worker (aus dem Netz) |
+| 3b Umstieg von 3.3.0 | siehe unten |
+
+**3b Umstieg von 3.3.0** (derselbe Ursprung `127.0.0.1:8793`, erst `git archive origin/main` = 3.3.0, dann der Arbeitsbaum;
+Server-Antworten mit `Cache-Control: max-age=600` wie GitHub Pages; Abrufe je Dokument über CDP-`loaderId`, Fassung jeder
+Antwort über ihre SHA-256 gegen beide Vorab-Listen):
+1. 3.3.0 geladen, alter Service-Worker steuert, Profil „Testkind“ angelegt, Mission 1-1 gewonnen (`worldCount('wiese') = 1`).
+2. Server liefert den neuen Stand. **Neuladen 1** (von Hand): der alte Service-Worker liefert die alte `index.html` aus
+   seinem Cache → Dokument „alt“ mit **42 Modulen „beide“ (in beiden Fassungen gleich) + 3 „alt“, 0 „neu“**. Daneben holt
+   der Browser `sw.js` (neu), der neue Service-Worker legt seine 92 Einträge mit `cache: 'reload'` an, übernimmt
+   (`skipWaiting`, `clients.claim`).
+3. **Neuladen 2** (automatisch, `controllerchange` in `main.js` von 3.3.0, Titel-Bildschirm): neue `index.html` aus dem neuen
+   Cache → Dokument „neu“ mit **34 „beide“ + 44 „neu“, 0 „alt“**; Welt-Wahl `tal`/`standard`, Version 4.0.0, Tal bereit, kein
+   Titel-Knopf. Zwei weitere Abrufe ohne Dokument (Arbeits-Threads des Tals, Inhalt nicht abrufbar) ohne Fehler.
+4. Spielstand danach unverändert: Profil „Testkind“, Wiese 1 Mission geschafft. 0 Seitenfehler, keine gemischten Fassungen.
+   Ergebnis: nach **zwei** Neuladen läuft 4.0.0 im Tal (Log `tal/notes/w6_pruef_lauf2.log`).
 
 Unter `tal/`: neu `tal/src/spiel/tal_w6.js` (Wächter, Einstellungen), `tal_kern.js` drei Zeilen (Import, Anschluss nach
 `starte`, Prüfpunkt im Bau). Am Aussehen des Tals nichts geändert (`zielanzeige_tal.css`, Schattenwerte unberührt).
 Neue Werkzeuge: `tal/tools/w6_pruef.py`, `tal/tools/w6_veroeffentlichung.py`; angepasst `tal/tools/spiel_rauch.py`.
+
+## Belege (4) Bedienung
+
+- Im Tal kein Titel-Knopf mehr (`ui.js talKnopf()` gibt dort nichts zurück); die Flug-Probe `tal/index.html` bleibt über
+  ihre Adresse erreichbar. In der alten Wiese oben rechts „🏞️ Zurück ins gemalte Tal“, nach einem Rückfall (2b/2c)
+  „🏞️ Gemaltes Tal nochmal versuchen“ (= neuer Versuch, löscht die Merker), bei Fall 2a kein Knopf (Testbrowser: 2a ohne
+  Knopf, 2b/2c mit „nochmal versuchen“, 3d mit „Zurück“).
+- Einstellungen im Tal: „🌍 Welt: 🏞️ Gemaltes Tal / 🌼 Alte Wiese“ neben „🖼️ Bild“ (Stil der vorhandenen Einträge,
+  Auswahl `sel`), Tipp merkt die Wahl und lädt neu (vorher wird neu Gerechnetes wie beim Umschalter „Bild“ gemerkt);
+  Fußzeile „Schmetterlingswiese 4.0 · Build … · offline spielbar“ und darunter die Herkunft (Painted Valley, ambientCG).
+- **Startbild, Rechtecke aller Teile** (`w6_pruef.py layout`, Testbrowser, Werte [links, oben, rechts, unten]):
+
+| Format | Welt | Ergebnis |
+|---|---|---|
+| 740×360 | Tal | alles im Bild (unterstes: Ladetext bis 349), kein Knopf, keine Überlappung |
+| 740×360 | alt | Knopf [480, 10, 728, 44] im Bild, berührt nichts (Titel ab 65, 🦋 endet bei x 423) |
+| 915×412 | Tal | alles im Bild (Ladetext bis 400), keine Überlappung |
+| 915×412 | alt | Knopf [655, 10, 903, 44] im Bild, berührt nichts (Titel ab 75) |
+| 390×800 | Tal | alles im Bild, keine Überlappung |
+| 390×800 | alt | Knopf [67, 670, 323, 706] zwischen „Tippe, um loszufliegen“ (bis 657) und Ladebalken (ab 724) |
+
+  Kein Bildlauf (`scrollHeight = clientHeight`). Das Werkzeug meldete im ersten Lauf „Überlappungen“, die keine sind
+  (die Hülle `.logo` umfasst Titel und 🦋; seither ausgenommen) und 1–4 px zwischen dem hüpfenden 🦋 bzw. dem wackelnden
+  „Neu:“-Schild und der Nachbarzeile – CSS-Animationen seit 2.x, je nach Moment der Messung, nicht vom Knopf.
+- **Fotos mit Grafikkarte** (Mac mini M1, 844×390, Pixeldichte 2, Probe ohne Welt-Schalter; `tal/fotos/w6/`):
+  `r2_tal/…_titel_tal.jpg` (Tal bereit nach 31 s, gemalte Landschaft, kein Tal-Knopf, kein Ladebalken mehr),
+  `r3_einst/…_einstellungen.jpg` und `…_einstellungen_unten.jpg` (Einstellungen im Bau; Herkunftszeile), `r3_einst/…_titel_alt.jpg`
+  (alte Wiese mit „🏞️ Zurück ins gemalte Tal“ oben rechts, Bildprüfer: nichts abgeschnitten, keine Überlappung),
+  `r4_welt/…_einstellungen_welt.jpg` (🌍 Welt mit „Gemaltes Tal“ gewählt neben 🖼️ Bild „Schön & flüssig“, vollständig
+  lesbar), `r4_welt/…_titel_rueckfall.jpg` (nach `talfehler=bau`: alte Wiese mit „🏞️ Gemaltes Tal nochmal versuchen“).
+  Mac-Läufe: **4 von 5** (r1 und r2 und r3 mit `abgebrochen_speicher` nach 29–39 s – Speicherdruck am Mac, nicht der Code;
+  r2 lieferte das Titelbild, r3 drei Bilder; r4 ok).
+- Anmerkungen des Bildprüfers, nicht geändert (W5-Wortlaut bzw. altes Layout): „Voll“ ist für Kinder unklar, „Bild“ und
+  „Grafik“ klingen ähnlich; im Querformat steht „✨ Grafik“ jetzt allein in der letzten Zeile (vorher neben „Bild“), der
+  klebende „Fertig ✓“-Knopf und der Bau-Hinweis überdecken beim Bildlauf kurz den unteren Rand.
+
+## LIVE-GANG-LISTE (für den, der nach main übernimmt)
+
+Voraussetzung: Peter hat den Probelink am Handy gesehen. Eigener Klon von `drpeterkalmar/schmetterlingswiese`, sauber.
+
+```bash
+# 0. Stand holen
+git fetch origin && git status --porcelain            # leer
+git checkout talspiel && git pull --ff-only origin talspiel
+
+# 1. sw.js erzeugen und prüfen
+python3 tools/update_sw.py                            # „sw.js Version <K> 91 Dateien, davon 40 unter tal/“
+git diff --exit-code -- sw.js js/build.js index.html  # keine Änderung erwartet (sonst committen, pushen, Schritt 1 neu)
+cat js/build.js; grep -o 'wiese-build" content="[0-9a-f]*' index.html   # dieselbe Kennung <K>
+python3 tools/load_size.py                            # 92 Einträge, ≈ 3 962 KB roh / 2 539 KB gzip
+bash tests/node/run.sh                                # 94 von 94
+python3 -c "import re,os; f=re.findall(r\"^  '([^']+)'\",open('sw.js').read(),re.M); print(len(f),'Einträge, fehlen:',[x for x in f if x!='./' and not os.path.isfile(x)])"
+grep -c '{{' index.html; test -f .nojekyll || echo "kein .nojekyll (siehe Notiz W6, Abschnitt 7)"
+
+# 2. Tag für den alten Stand (Rückweg)
+git tag -a v3.3.0 origin/main -m "3.3.0 vor dem Umstieg ins gemalte Tal" && git push origin v3.3.0
+
+# 3. Übernahme ohne Force-Push: talspiel ist Nachfahre von origin/main (main seit 3.3.0 unverändert) → Vorspulen
+git merge-base --is-ancestor origin/main talspiel && git push origin talspiel:main
+#    Falls main sich bewegt hat: git checkout -B uebernahme talspiel && git merge origin/main,
+#    Schritt 1 wiederholen, dann git push origin uebernahme:main (nie --force)
+```
+
+**Danach live prüfen** (Pages braucht 1–3 min):
+
+```bash
+gh run list --repo drpeterkalmar/schmetterlingswiese --limit 3   # letzter „pages build and deployment“ = success
+curl -s "https://drpeterkalmar.github.io/schmetterlingswiese/js/build.js?t=$(date +%s)"                 # = js/build.js lokal
+curl -s "https://drpeterkalmar.github.io/schmetterlingswiese/index.html?t=$(date +%s)" | grep -o 'wiese-build" content="[0-9a-f]*'
+python3 ~/.hermes/profiles/fable/skills/creative/3d-webgame-vision-loop/scripts/live_pruefsummen.py . https://drpeterkalmar.github.io/schmetterlingswiese/
+#   Exit 0 = alle Dateien der Vorab-Liste live gleich (fehlt eine, scheitert die Installation des Service-Workers)
+# zwei Rauchtest-Schritte gegen die Live-Adresse (Testbrowser nur über den Käfig):
+BASE=https://drpeterkalmar.github.io/schmetterlingswiese/ ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 1800 \
+  ~/standby/skript-venv/bin/python tal/tools/spiel_rauch.py titel profil     # Tal ohne Schalter: Welt-Wahl tal/standard, Menü im Bau, bereit
+BASE=https://drpeterkalmar.github.io/schmetterlingswiese/ ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 900 \
+  ~/standby/skript-venv/bin/python tal/tools/spiel_rauch.py ohne             # alte Wiese mit welt=alt: Mission bis Ergebnis-Karte
+# Service-Worker live (Startseite laden, bis er steuert, dann Zustand): scripts/live_sw_probe.py <start-url> <ziel-url> \
+#   "JSON.stringify({w: window.__welt && __welt.welt, b: window.__welt && __welt.build, f: window.__talKern && __talKern.fertig})"
+```
+
+Am Handy (Peter): Seite neu öffnen; installierte App lädt nach dem Wechsel des Service-Workers einmal von selbst neu (nur im
+Menü, nie in einer Mission). Spielstände bleiben (gleiche Schlüssel). Erwartung: Titel im Tal, ⚙️ zeigt 🌍 Welt und 🖼️ Bild.
+
+**Rückweg auf 3.3.0** (erst zurücknehmen, dann Ursache suchen; ohne Force-Push, Arbeitsordner unberührt):
+
+```bash
+git fetch origin
+NEU=$(git commit-tree "v3.3.0^{tree}" -p origin/main -m "Zurück auf 3.3.0 (Umstieg ins gemalte Tal zurückgenommen)")
+git diff --quiet v3.3.0 $NEU && git push origin $NEU:main
+curl -s "https://drpeterkalmar.github.io/schmetterlingswiese/js/build.js?t=$(date +%s)"   # export const BUILD = '0190fcec33';
+git worktree add --detach ../rueck-330 v3.3.0 && python3 ~/.hermes/profiles/fable/skills/creative/3d-webgame-vision-loop/scripts/live_pruefsummen.py ../rueck-330 https://drpeterkalmar.github.io/schmetterlingswiese/ ; git worktree remove ../rueck-330
+```
+
+Was dann auf den Geräten passiert: `sw.js` von 3.3.0 unterscheidet sich → er installiert sich, löscht beim Aktivieren den
+Cache von 4.0.0, die Seite lädt im Menü einmal neu → 3.3.0. Spielstände bleiben. Übrig bleiben ungenutzt die Schlüssel
+`wiese_welt*`, `wiese_tal_*` und die IndexedDB `schmetterlingswiese_tal` (≈ 8–9 MB, Zwischenspeicher des Tals). Eine
+4.0.0-Seite, die gerade das Tal baut, während 3.3.0 übernimmt, findet unter `tal/src/spiel/` nichts mehr (der Service-Worker
+von 3.3.0 lässt `/tal/` ins Netz) → Rückfall `laden`/`bau` → einmal neu laden → 3.3.0. Für einen späteren zweiten Versuch:
+`talspiel` ist dann Vorfahre von `main` (Merge wäre leer) → Dateistand von talspiel wieder als neuen Commit auf main setzen
+(`git commit-tree "talspiel^{tree}" -p origin/main …`). README/Auftrag im Arbeitszweig danach berichtigen.

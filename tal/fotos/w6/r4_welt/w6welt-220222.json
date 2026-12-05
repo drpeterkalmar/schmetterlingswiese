@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "id": "w6welt-220222",
+ "auftrag_von": "https://drpeterkalmar.github.io/spiele-probe/foto/auftrag.json",
+ "bilder": [
+  {
+   "name": "einstellungen_welt",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r4_welt/w6welt-220222_einstellungen_welt.jpg"
+  },
+  {
+   "name": "titel_rueckfall",
+   "vor": 1,
+   "quelle": "seite",
+   "datei": "/home/hermes/dev/schmetterlingswiese-tal/tal/fotos/w6/r4_welt/w6welt-220222_titel_rueckfall.jpg"
+  }
+ ],
+ "druck_verlauf": [
+  [
+   0.6,
+   1,
+   48,
+   0
+  ],
+  [
+   5.8,
+   1,
+   46,
+   966
+  ],
+  [
+   11.2,
+   1,
+   45,
+   775
+  ],
+  [
+   16.5,
+   1,
+   43,
+   807
+  ],
+  [
+   21.9,
+   1,
+   41,
+   556
+  ]
+ ],
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "bereit": true,
+ "bereit_nach_s": 9.9,
+ "dauer_s": 24.7,
+ "speicher_vorher": {
+  "druckstufe": 1,
+  "frei_prozent": 48,
+  "frei_mb": 2108,
+  "ok": true
+ },
+ "last_vorher": {
+  "last_1min": 2.54,
+  "kerne": 4,
+  "ok": true
+ },
+ "queue_auftraege": 0
+}

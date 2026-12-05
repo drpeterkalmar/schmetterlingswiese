@@ -4,7 +4,7 @@
 # Aufruf (Hintergrund): bash tal/tools/w6_kette.sh [schritte…]   Standard: pruef smoke rauch
 cd "$(dirname "$0")/../.." || exit 1
 B=~/.hermes/profiles/fable/rogwait/browser_lauf.sh
-PY=/home/hermes/standby/skript-venv/bin/python
+PY=~/standby/skript-venv/bin/python
 mkdir -p tal/out
 timeout 10000 nice -n 19 python3 tal/tools/serve_tal.py 8792 & SRV=$!
 lauf() { # name sekunden befehl…
@@ -21,6 +21,8 @@ for s in ${@:-pruef smoke rauch}; do
     pruef) lauf pruef2 3600 "$PY" tal/tools/w6_pruef.py absturz frisch umstieg ;;
     smoke) BASE=http://127.0.0.1:8792/ lauf smoke 1200 "$PY" tests/smoke.py ;;
     rauch) LOG=tal/out/w6_rauch.log FOTOS=tal/fotos/w6/rauch lauf rauch 6600 "$PY" tal/tools/spiel_rauch.py titel profil welten werkstatt ohne ;;
+    absturz) LOG=tal/out/w6_pruef_absturz.log lauf absturz 900 "$PY" tal/tools/w6_pruef.py absturz ;;
+    titel) LOG=tal/out/w6_rauch_titel.log FOTOS=tal/fotos/w6/rauch_titel lauf titel 1200 "$PY" tal/tools/spiel_rauch.py titel ;;
   esac
 done
 kill $SRV 2>/dev/null

@@ -12,7 +12,7 @@
 #               liefert derselbe Ursprung den Arbeitsbaum: Abrufe je Dokument (CDP loaderId) mit Fassung (Prüfsumme)
 #   layout      (4) Startbild alte Wiese/Tal in 740×360, 915×412, 390×800: Rechtecke aller Teile, Einstellungen im Tal
 # Aufruf NUR über browser_lauf.sh (Sperre, Speicher-Käfig):
-#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 /home/hermes/standby/skript-venv/bin/python tal/tools/w6_pruef.py frisch
+#   ~/.hermes/profiles/fable/rogwait/browser_lauf.sh 3000 ~/standby/skript-venv/bin/python tal/tools/w6_pruef.py frisch
 # Umgebung: PORT (8793), ALT (Ordner mit dem Stand von main), LOG, Q (Hebel fürs Tal im Testbrowser)
 import base64, functools, hashlib, http.server, json, os, re, sys, threading, time
 from playwright.sync_api import sync_playwright
