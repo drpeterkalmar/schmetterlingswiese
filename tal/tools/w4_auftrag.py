@@ -30,8 +30,7 @@ proj(v){const q=v.clone().project(__app.camera);return [Math.round((q.x+1)/2*inn
 vor(d,h){const g=__app.game,pl=__app.player,p=g.guideTarget();if(!p)return 'kein Ziel';const dx=p.x-pl.pos.x,dz=p.z-pl.pos.z,L=Math.hypot(dx,dz)||1;const v=pl.pos.clone().set(p.x-dx/L*d,p.y+h,p.z-dz/L*d);pl.reset(v,Math.atan2(dx,dz));window.__t0=__app.t;return 1},
 merk(n){const K=__talKern,c=__app.camera,m=K.U4.uTalMond.value,v=c.position.clone();v.x+=m.x*800;v.y+=m.y*800;v.z+=m.z*800;
 const t=__app.game.guideTarget&&__app.game.guideTarget(),b=__app.world.benchPos,dir=c.getWorldDirection(c.position.clone());
-W4h.log.push({n,pb:{...K.proBild},welt:K.welt,st:K.stunde,w4:K.w4an,figur:W4h.proj(__app.player.pos),ziel:t?W4h.proj(t):null,
-bank:b?W4h.proj(b):null,mond:K.U4.uTalNacht.value?W4h.proj(v):null,blick:[dir.x,dir.y,dir.z].map(x=>+x.toFixed(2)),pos:[c.position.x,c.position.y,c.position.z].map(x=>+x.toFixed(1))});return 1}};
+W4h.log.push([n,K.proBild.calls,K.proBild.tris,K.w4an?1:0,K.U4.uTalNacht.value?W4h.proj(v):0,t?W4h.proj(t):0,b?W4h.proj(b):0,[dir.x,dir.z].map(x=>+x.toFixed(2))]);return 1}};
 return 1})()"""
 
 
@@ -71,11 +70,13 @@ c.position.set(a.x+a.x/L*7,4.2,a.z+a.z/L*7);c.lookAt(a.x*0.4,0,a.z*0.4);c.fov=55
 
 def auftrag(variante, zusatz=""):
     q = "?welt=tal&q=handy&nosw&bild&tonlos"
-    welt = None
+    welt, mix_welten = None, None
     for t in zusatz.split("&"):
         if t.startswith("welt="):
             welt = t.split("=", 1)[1]
-    z = "&".join(t for t in zusatz.split("&") if t and not t.startswith("welt="))
+        if t.startswith("welten="):
+            mix_welten = t.split("=", 1)[1].split(",")
+    z = "&".join(t for t in zusatz.split("&") if t and not t.startswith("welt=") and not t.startswith("welten="))
     if z:
         q += "&" + z
     bereit = "window.__talKern&&__talKern.fertig===true&&window.__game&&window.__app&&__app.frames>2"
@@ -101,6 +102,15 @@ def auftrag(variante, zusatz=""):
             {"name": "abend_ziel_an", "vor": "(W4h.merk('abend_bank_an'),__talKern.w4(true),W4h.weiter(),1)", "bedingung": ziel_bed("5-1", 13, 0.3), "warte_s": 12},
             {"name": "abend_ziel_aus", "vor": AUS.format("abend_ziel_an")},
         ]
+    elif variante == "mix":
+        # Startblick je Welt an/aus (eingefroren, Schalter zur Laufzeit), Welten aus zusatz welten=abend,kirsch,sonne
+        lv = {"sonne": "2-1", "kirsch": "4-1", "wiese": "1-1", "abend": "5-1", "teich": "3-1"}
+        schritte, prev = [], None
+        for w in (mix_welten or ["abend", "kirsch", "sonne"]):
+            vor = helfer(f"__game.start('{lv[w]}','leicht')") if prev is None else start(lv[w], True, prev)
+            schritte.append({"name": f"{w}_start_an", "vor": vor, "bedingung": start_bed(lv[w]), "warte_s": 20 if prev is None else 12})
+            schritte.append({"name": f"{w}_start_aus", "vor": AUS.format(f"{w}_start_an")})
+            prev = f"{w}_start_aus"
     elif variante == "teich_ab":
         schritte = [
             {"name": "teich_start_aus", "vor": helfer("__talKern.w4(false);__game.start('3-1','leicht')"), "bedingung": start_bed("3-1"), "warte_s": 20},
@@ -133,7 +143,7 @@ def auftrag(variante, zusatz=""):
                 assert len(s[k]) <= 2000, (s["name"], k, len(s[k]))
     letzter = schritte[-1]["name"]
     return {
-        "id": "w4-" + variante + ("-" + welt if welt else ""),
+        "id": "w4-" + variante + ("-" + welt if welt else "") + ("-" + "-".join(mix_welten) if mix_welten else ""),
         "url": BASIS + q,
         "bedingung": bereit,
         "warte_s": 60,
@@ -146,8 +156,8 @@ def auftrag(variante, zusatz=""):
         "quelle": "canvas",
         "schritte": schritte,
         "info": f"(window.W4h&&W4h.merk('{letzter}'),{{log:(window.W4h&&W4h.log)||null,fehler:(window.__errors||[]).slice(0,5).map(String),"
-                "kern:window.__talKern?{bereitMs:(__talKern.timings||{}).bereitMs,timings:__talKern.timings,weltBau:__talKern.weltBau,bauZahl:__talKern.bauZahl,"
-                "fehler:(__talKern.fehler||[]).slice(0,3),w4:__talKern.w4an}:null,frames:__app.frames,zustand:__game.state().screen})",
+                "kern:window.__talKern?{bereit:(__talKern.timings||{}).bereitMs,bau:__talKern.weltBau.map(w=>w.welt[0]+w.ms+'/'+w.stundeMs).join(' '),bauZahl:__talKern.bauZahl,"
+                "fehler:(__talKern.fehler||[]).slice(0,2).map(x=>String(x).slice(0,160))}:null,zustand:__game.state().screen})",
     }
 
 
