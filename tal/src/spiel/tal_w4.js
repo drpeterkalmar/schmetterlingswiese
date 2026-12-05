@@ -19,7 +19,7 @@ const num = (k, d) => (Q.has(k) && Number.isFinite(Number(Q.get(k))) ? Number(Q.
 export const W4 = {
   an: Q.get('w4') !== '0',
   // (1) Nacht
-  nachtMond: num('nachtMond', 0.65), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
+  nachtMond: num('nachtMond', 0.8), // Stärke des Mondlichts (Sonnen-Ersatz) auf Wiese, Bäumen, Bergen
   nachtHimmel: num('nachtHimmel', 0.6), // Stärke des Himmelslichts (Umgebung)
   nachtLichtEl: num('nachtLichtEl', 34), // Höhe des Mondlichts in Grad (Licht für Wiese und Baumschatten)
   mondEl: num('mondEl', 14), // Höhe des gemalten Monds in Grad (Kamera sieht am Startplatz bis etwa 13° über den Horizont)
@@ -31,11 +31,11 @@ export const W4 = {
   dunst: num('nachtDunst', 1.4), // Dichte des Dunsts (Faktor auf den Wert bei Sonnenuntergang)
   belicht: num('nachtBelicht', 0.95), // Belichtung des Endbilds
   saett: num('nachtSaett', 0.55),
-  kontrast: num('nachtKontrast', 1.12), // Kontrast im Endbild um ein mittleres Grau (r2: „kontrastarme, grau-grüne Fläche“)
+  kontrast: num('nachtKontrast', 1.22), // Kontrast im Endbild um ein mittleres Grau (r2: „kontrastarme, grau-grüne Fläche“)
   blumeNacht: num('blumeNacht', 0.5), // Licht auf Blumen/Bank in der Nacht (Anteil des Figurenlichts; r2: „selbstleuchtend, aufgeklebt“) // Sättigung im Endbild
   blau: num('nachtBlau', 1.5), // Stärke der kühlen Tönung im Endbild
   heben: num('nachtHeben', 0.5), // Anhebung der dunkelsten Töne (Lesbarkeit von Bäumen und Schatten)
-  figur: num('nachtFigur', 0.72), // Helligkeit des Figurenlichts in der Nacht (1 = wie die alte Spielwelt)
+  figur: num('nachtFigur', 0.9), // Helligkeit des Figurenlichts in der Nacht (1 = wie die alte Spielwelt)
   glueh: num('glueh', 1.5), // Größe der Glühwürmchen (Faktor)
   gluehHell: num('gluehHell', 1.2), // Helligkeit der Glühwürmchen
   gluehZahl: num('gluehZahl', 1.5), // Anzahl der Glühwürmchen (Faktor, höchstens 700 Punkte; Stufe handy: 160 × 0,85)
@@ -43,12 +43,12 @@ export const W4 = {
   wolkeNacht: num('wolkeNacht', 0.75), // Deckkraft der Wolken in der Nacht (r1: dunkle Wolken mit Treppen-Rändern)
   wolkenSchatten: num('wolkenSchatten', 0.5), // Wolkenschatten im Mondlicht (Spender 0,15): helle und dunkle Flecken auf der Wiese
   mondX: num('mondX', -0.946), mondZ: num('mondZ', 0.324), // waagrechte Richtung des Monds im Tal (0/0 = mondAz); Standard: im Startblick von 5-1, 22° rechts der Mitte
-  zielWarm: num('zielWarm', 1), // Glühwürmchen-Ziele (Lichthof) in der Nacht warm golden statt gelbgrün (r1: „gelbgrün auf grün“)
+  zielWarm: num('zielWarm', 0), // Glühwürmchen-Ziele (Lichthof) in der Nacht warm golden statt gelbgrün (r1: „gelbgrün auf grün“)
   lampe: num('lampe', 2.4), // warmes Licht der Laterne im Gras (field.setLamp)
   lampeHof: num('lampeHof', 2.2), // Lichthof der Laterne (Faktor auf die Stärke)
   // (2) Seerosenteich
   teichR: num('teichR', 34), // Radius des Spiel-Teichs (W3: 40 m; Start des Spiels = Radius + 14 m vom Seemittelpunkt), 0 = wie W3
-  lotusK: num('lotusK', 1.5), // Größe der Seerosenblüten (nur Darstellung)
+  lotusK: num('lotusK', 2.0), // Größe der Seerosenblüten (nur Darstellung)
   // (4) Kirschblütenhain
   rosa: num('rosa', 1), // Kronen der Tal-Bäume im Umkreis rosa (Stärke)
   rosaR: num('rosaR', 140), // Umkreis in m um den Spiel-Ursprung (Spielgrenze 108 m)
@@ -56,8 +56,8 @@ export const W4 = {
   blattZahl: num('blattZahl', 1.3), // Anzahl der Blütenblätter (Faktor, höchstens 700)
   // (5) Morgen (Welt wiese)
   morgen: num('morgen', 1), // 1 = Morgenstimmung an
-  morgenStunde: num('morgenStunde', 17.4), // Spender-Stunde für Sonnenhöhe und Farben (≈ 29° hoch), Richtung gespiegelt
-  morgenDunst: num('morgenDunst', 1.8), // Dunst im Tal (Faktor auf den Wert der Stunde)
+  morgenStunde: num('morgenStunde', 18.2), // Spender-Stunde für Sonnenhöhe und Farben (≈ 29° hoch), Richtung gespiegelt
+  morgenDunst: num('morgenDunst', 2.3), // Dunst im Tal (Faktor auf den Wert der Stunde)
   // (3) Sonnenblumenfeld
   feldAbstand: num('feldAbstand', 0.8), // Abstand der Kulissen-Sonnenblumen (Faktor; 1 = 1,75 m in der Reihe, 2,05 m zwischen den Reihen)
 };
@@ -75,8 +75,8 @@ export const U4 = {
   uTalAmb: { value: 0 }, // Glühwürmchen/Blütenblätter um den Ort O verschoben (1; W3: 0 = unsichtbar, lagen neben dem Bild)
   uTalRosa: { value: new THREE.Vector4(0, 0, 1, 0) }, // Kirschblüten: Mitte x, z im Tal, Umkreis, Stärke (0 = aus)
   uTalGluehK: { value: 1 }, // Größe
-  uTalGluehA: { value: new THREE.Color(1.0, 0.62, 0.2) },
-  uTalGluehB: { value: new THREE.Color(1.0, 0.84, 0.42) },
+  uTalGluehA: { value: new THREE.Color(1.0, 0.5, 0.12) },
+  uTalGluehB: { value: new THREE.Color(1.0, 0.72, 0.28) },
 };
 
 // Welche Stimmung je Welt (W4.an): null = Spender-Stunde unverändert
@@ -280,8 +280,10 @@ export function gluehPatch(ambient) {
   // (Diagnose r4, Signalfarbe magenta: 0 Bildpunkte – die Partikel rechnen ihre Lage in Weltkoordinaten ohne modelMatrix;
   //  im Tal hängt die Spiel-Szene am Ort O, also lagen sie Hunderte Meter neben dem Bild → mit uTalAmb = 1 um O verschoben)
   const WP = 'vec4 wp = bendW(vec4(p, 1.0));';
+  const PY = 'p.y = uCenter.y - 3.0 + mod(base.y + drift.y, 9.0);';
   if (!m.vertexShader.includes(WP)) { console.warn('TAL W4: Partikel-Lage nicht gefunden'); return false; }
-  m.vertexShader = 'uniform float uTalGlueh, uTalGluehK, uTalBlattK, uTalAmb;\n' + m.vertexShader.replace(WP, 'vec4 wp = bendW(mix(vec4(p, 1.0), modelMatrix * vec4(p, 1.0), uTalAmb)); // TAL W4').replace(PS, PS + '\n  gl_PointSize *= uMode > 1.5 ? uTalBlattK : mix(1.0, uTalGluehK, uTalGlueh); // TAL W4');
+  // (r5: Glühwürmchen „bis hoch in den Himmel, vermischen sich mit den Sternen“ → im Tal ein flacheres Band über dem Gras)
+  m.vertexShader = 'uniform float uTalGlueh, uTalGluehK, uTalBlattK, uTalAmb;\n' + m.vertexShader.replace(PY, 'p.y = uCenter.y - mix(3.0, 2.8, uTalGlueh) + mod(base.y + drift.y, mix(9.0, 4.2, uTalGlueh)); // TAL W4').replace(WP, 'vec4 wp = bendW(mix(vec4(p, 1.0), modelMatrix * vec4(p, 1.0), uTalAmb)); // TAL W4').replace(PS, PS + '\n  gl_PointSize *= uMode > 1.5 ? uTalBlattK : mix(1.0, uTalGluehK, uTalGlueh); // TAL W4');
   m.fragmentShader = 'uniform float uTalGlueh; uniform vec3 uTalGluehA, uTalGluehB;\n' + m.fragmentShader.replace(FC, `${FC}
   if (uTalGlueh > 0.5 && uMode > 0.5 && uMode < 1.5) { // TAL W4: warmer Leuchtpunkt
     // (r2: im Bild nicht zu finden – Blinken des Spiels meist bei 0,1, der Pinsel des Endbilds glättete die kleinen Höfe weg:
@@ -308,8 +310,9 @@ function gluehAnwenden(ambient) {
   const an = W4.an && U4.uTalNacht.value > 0 && !blatt;
   U4.uTalGlueh.value = an ? 1 : 0;
   U4.uTalGluehK.value = W4.glueh;
-  U4.uTalGluehA.value.setRGB(1.0 * W4.gluehHell, 0.62 * W4.gluehHell, 0.2 * W4.gluehHell);
-  U4.uTalGluehB.value.setRGB(1.0 * W4.gluehHell, 0.84 * W4.gluehHell, 0.42 * W4.gluehHell);
+  // (r5: gleiche Farbe wie die Ziele → Glühwürmchen orange-gold, Ziele behalten ihr Gelbgrün)
+  U4.uTalGluehA.value.setRGB(1.0 * W4.gluehHell, 0.5 * W4.gluehHell, 0.12 * W4.gluehHell);
+  U4.uTalGluehB.value.setRGB(1.0 * W4.gluehHell, 0.72 * W4.gluehHell, 0.28 * W4.gluehHell);
   for (const m of gluehMats) {
     if (m.uniforms.uMode.value === 2) continue;
     if (an) {
