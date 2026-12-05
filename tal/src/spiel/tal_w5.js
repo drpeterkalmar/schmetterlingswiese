@@ -55,7 +55,7 @@ export function schattenForm(hh, r0, d0, an) {
   if (!an || hh <= SCHATTEN.ab) return w3;
   return [r0 * Math.min(SCHATTEN.rMax, 1 + 0.04 * hh + SCHATTEN.wachsen * (hh - SCHATTEN.ab)), d0 * Math.min(1, Math.max(SCHATTEN.dMin, 1 - hh / 22))];
 }
-export const SPEICHER = { bild: 'wiese_tal_bild', autoDpr: 'wiese_tal_auto_dpr', zeiten: 'wiese_tal_zeiten', zurueck: 'wiese_tal_zurueck' };
+export const SPEICHER = { cacheDa: 'wiese_tal_cache', bild: 'wiese_tal_bild', autoDpr: 'wiese_tal_auto_dpr', zeiten: 'wiese_tal_zeiten', zurueck: 'wiese_tal_zurueck' };
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* voll oder gesperrt */ } },
@@ -327,6 +327,13 @@ export function talDaten(K, o) {
   const t0 = performance.now();
   const param = { boden: o.GROUND.extentRes + 'x' + o.GROUND.extent, ebene: String(o.boden), horizont: String(o.inner) };
   const schluessel = (f, teil) => teil + '|' + f + '|' + param[teil];
+  // Ahnung (synchron, localStorage): liegt überhaupt etwas im Zwischenspeicher? Wenn nicht (erster Start), rechnen die
+  // Threads SOFORT – sonst warteten sie auf Fassung (5 Dateien holen + SHA-256) und IndexedDB (Mac-Lauf 10: 1,9 s, und der
+  // Haupt-Thread ist beim Start ohnehin voll). Falsche Ahnung kostet nur Zeit: „ja“ ohne Eintrag → wie bisher neu
+  // rechnen; „nein“ mit Eintrag → neu gerechnet und frisch gemerkt.
+  let ahnung = true;
+  try { ahnung = !W5.cache || localStorage.getItem(SPEICHER.cacheDa) === '1'; } catch (e) { /* kein localStorage: wie bisher */ }
+  T.ahnung = ahnung ? 'ja' : 'nein';
   const vorab = (async () => {
     if (!W5.cache) return { f: null, keys: new Set() };
     try {
@@ -337,12 +344,15 @@ export function talDaten(K, o) {
       return { f, keys };
     } catch (e) { T.fehler.push('Zwischenspeicher: ' + (e && e.message || e)); return { f: null, keys: new Set() }; }
   })();
-  const plan = vorab.then(({ f, keys }) => {
-    T.vorabMs = Math.round(performance.now() - t0);
-    const fehlt = TEILE.filter((n) => !(f && keys.has(schluessel(f, n))));
-    return { f, keys, rechner: fehlt.length ? rechnerStarten(o, new Set(fehlt), T, o.hilfen) : {} };
-  });
-  const teil = (name) => plan.then(async ({ f, keys, rechner }) => {
+  const plan = !ahnung
+    ? Promise.resolve({ f: null, keys: new Set(), rechner: rechnerStarten(o, new Set(TEILE), T, o.hilfen), spaet: vorab })
+    : vorab.then(({ f, keys }) => {
+      T.vorabMs = Math.round(performance.now() - t0);
+      const fehlt = TEILE.filter((n) => !(f && keys.has(schluessel(f, n))));
+      return { f, keys, rechner: fehlt.length ? rechnerStarten(o, new Set(fehlt), T, o.hilfen) : {} };
+    });
+  if (!ahnung) vorab.then(() => { T.vorabMs = Math.round(performance.now() - t0); });
+  const teil = (name) => plan.then(async ({ f, keys, rechner, spaet }) => {
     const k = f && schluessel(f, name);
     if (k && keys.has(k)) {
       const tl = performance.now();
@@ -361,11 +371,12 @@ export function talDaten(K, o) {
         T.fehler.push(name + ': ' + (err && err.message || err) + ' → neu gerechnet'); T.cache[name] = 'kaputt';
         rechner = rechnerStarten(o, new Set([name]), T, o.hilfen);
       }
-    } else T.cache[name] = W5.cache ? (f ? 'neu' : 'fehler') : 'aus';
+    } else T.cache[name] = W5.cache ? (f || spaet ? 'neu' : 'fehler') : 'aus';
     const tr = performance.now();
     const erg = await rechner[name];
     T.rechneMs[name] = Math.round(performance.now() - tr);
     if (f) frisch[name] = { k, erg };
+    else if (spaet) { const v = await spaet; if (v.f) frisch[name] = { k: schluessel(v.f, name), erg }; }
     return erg;
   });
   const out = { boden: teil('boden'), ebene: teil('ebene'), horizont: teil('horizont') };
@@ -405,6 +416,7 @@ async function merken(K, behalte) {
     for (const [k, v] of eintraege) s.put(v, k);
     await fertigTx(t);
     T.gemerkt = { teile: namen, bytes, ms: Math.round(performance.now() - t0) };
+    try { localStorage.setItem(SPEICHER.cacheDa, '1'); } catch (e) { /* egal: dann nur ohne Ahnung */ }
     for (const n of namen) delete frisch[n];
   } catch (e) { T.fehler.push('Merken: ' + (e && e.message || e)); }
 }
@@ -423,6 +435,7 @@ export async function cacheGroesse() {
   return { eintraege: out, bytes: summe };
 }
 export async function cacheLeeren() {
+  try { localStorage.removeItem(SPEICHER.cacheDa); } catch (e) { /* egal */ }
   const d = await db();
   const t = d.transaction(DB_STORE, 'readwrite');
   t.objectStore(DB_STORE).clear();
