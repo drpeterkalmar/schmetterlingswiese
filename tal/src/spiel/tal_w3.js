@@ -22,7 +22,7 @@ const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** Stärken (URL-Regler zum Abstimmen, Standard = abgestimmter Stand) */
 export const W3 = {
   an: Q.get('w3') !== '0',
-  schatten: num('schatten', 0.85), // Dunkelheit des Kontaktschattens am Boden (Anteil der Sonne, der fehlt)
+  schatten: num('schatten', 0.72), // Dunkelheit des Kontaktschattens am Boden (Anteil der Sonne, der fehlt)
   schattenR: num('schattenR', 0.9), // Radius am Boden je Figurengröße (m); r6: 0,62 las sich „schmaler als die Flügel“
   tuscheB: num('tuscheB', 1.2), // Breite der Tusche-Linie in Bildpunkten (Original am Handy 2,8)
   tuscheK: num('tuscheK', 0.78), // Deckkraft der Tusche-Linie (Original 0,92)
@@ -32,10 +32,11 @@ export const W3 = {
   dunst: num('dunst', 0.55), // Luftperspektive für Tiere und Mitbewohner ab 20 m (höchstens dieser Anteil Dunstfarbe)
   saum: num('saum', 0.35), // kühler Himmelssaum oben an der Figur
   halo: num('halo', 1.6), // Lichthof der Ziele: Stärke-Faktor
-  haloMin: num('haloMin', 0.07), // Mindest-Durchmesser des Lichthofs als Anteil der Bildhöhe (0,07 = 27 von 390 Zeilen)
+  haloMin: num('haloMin', 0.09), // Mindest-Durchmesser des Lichthofs als Anteil der Bildhöhe (0,07 = 27 von 390 Zeilen)
   tierSchieb: num('tierSchieb', 0.3), // Radius, in dem Tiere das Gras teilen (je Größe; W2: 0,5 → Füße standen auf platt gedrücktem Gras)
   werkD: num('werkD', 3.8), // Werkstatt quer: Kameraabstand je Figurengröße (Spiel: 6,0 → Figur klein; r8 mit 4,2: 6/10 „noch zu klein“)
   werkH: num('werkH', 1.75), // Werkstatt quer: Kamerahöhe über der Figur (Spiel: 0,9 → Flügel nur von der Kante; r8 mit 1,45: „fast frontal“)
+  tierS: num('tierS', 0.9), // Dunkelheit des Tierschattens (r9: im Seitenblick sonst nicht erkennbar)
   tierR: num('tierR', 1.35), // Kontaktschatten der Tiere: Radius je Schattenradius des Spiels (Rand ums Tier im Gras)
 };
 
@@ -63,9 +64,11 @@ float talSchatten(vec2 xz) {
     vec2 d = xz - p.xy;
     float r = length(vec2(dot(d, ax) / uTalSchattenR.z, dot(d, ay))) / p.z;
     if (r >= 1.0) continue;
-    // am Boden fast der klare Rand eines gemalten Schattens, mit der Höhe (kleine Dunkelheit) weicher
+    // r9 (Mac): mit Kern bis 0,62 r las sich der Schatten als „harter schwarzer Kreis“ (Profil: Kante in 15 px) →
+    // weicher Verlauf über den ganzen Radius, mit der Höhe (kleine Dunkelheit) noch weicher
     float k = clamp(p.w / 0.8, 0.0, 1.0);
-    s *= 1.0 - p.w * (1.0 - smoothstep(mix(0.0, 0.62, k), 1.0, r));
+    float f = 1.0 - smoothstep(mix(0.0, 0.3, k), 1.0, r);
+    s *= 1.0 - p.w * f * f * (3.0 - 2.0 * f);
   }
   return s;
 }
@@ -254,7 +257,7 @@ export function proBild(app, focus, K) {
       _kand.push({ x: B.pos.x, z: B.pos.z, r: (life.bunShadowR || 0.45) * 0.75 * W3.tierR * (1 - Math.min(0.45, (B.hop || 0) * 0.8)), d: (B.pos.x - cam.x) ** 2 + (B.pos.z - cam.z) ** 2 });
     }
     _kand.sort((a, b) => a.d - b.d);
-    for (const t of _kand) { if (n >= 8) break; S[n++].set(t.x + ORT.x, t.z + ORT.z, t.r, Math.min(0.95, W3.schatten * 1.1)); }
+    for (const t of _kand) { if (n >= 8) break; S[n++].set(t.x + ORT.x, t.z + ORT.z, t.r, W3.tierS); }
   }
   for (; n < 8; n++) S[n].set(0, 0, 0, 0);
 }
